@@ -191,10 +191,20 @@ export function TechBadge({
  * Custom engineered 'SL' Financial Intelligence & BI Logo Mark (matches /public/favicon.svg).
  * Combines geometric S + L monogram with ascending 3D-style BI analytics columns and an upward emerald trend trajectory.
  */
-export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
+export function SlBrandLogo({
+  className = 'w-8 h-8',
+  svgRef,
+  dataTestId,
+}: {
+  className?: string;
+  svgRef?: React.Ref<SVGSVGElement>;
+  dataTestId?: string;
+}) {
   const uid = React.useId();
   return (
     <svg
+      ref={svgRef}
+      data-testid={dataTestId}
       viewBox="0 0 64 64"
       fill="none"
       className={className}
@@ -233,6 +243,7 @@ export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
       </defs>
 
       <rect
+        data-logo-part="outer-rect"
         x="2"
         y="2"
         width="60"
@@ -243,6 +254,7 @@ export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
         strokeWidth="2.5"
       />
       <rect
+        data-logo-part="inner-rect"
         x="6"
         y="6"
         width="52"
@@ -254,12 +266,39 @@ export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
       />
 
       {/* Ascending BI Analytics Columns */}
-      <rect x="37" y="34" width="3.8" height="13" rx="1.5" fill="#10B981" fillOpacity="0.38" />
-      <rect x="42.5" y="27" width="3.8" height="20" rx="1.5" fill="#10B981" fillOpacity="0.62" />
-      <rect x="48" y="19" width="3.8" height="28" rx="1.5" fill={`url(#slEmerald-${uid})`} />
+      <rect
+        data-logo-part="bi-bar"
+        x="37"
+        y="34"
+        width="3.8"
+        height="13"
+        rx="1.5"
+        fill="#10B981"
+        fillOpacity="0.38"
+      />
+      <rect
+        data-logo-part="bi-bar"
+        x="42.5"
+        y="27"
+        width="3.8"
+        height="20"
+        rx="1.5"
+        fill="#10B981"
+        fillOpacity="0.62"
+      />
+      <rect
+        data-logo-part="bi-bar"
+        x="48"
+        y="19"
+        width="3.8"
+        height="28"
+        rx="1.5"
+        fill={`url(#slEmerald-${uid})`}
+      />
 
       {/* Geometric 'S' Monogram */}
       <path
+        data-logo-part="monogram"
         d="M28.5 20.5H17.5C15.567 20.5 14 22.067 14 24V27.5C14 29.433 15.567 31 17.5 31H25C26.933 31 28.5 32.567 28.5 34.5V39.5C28.5 41.433 26.933 43 25 43H14"
         stroke={`url(#slGold-${uid})`}
         strokeWidth="4.2"
@@ -269,6 +308,7 @@ export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
 
       {/* Geometric 'L' Monogram */}
       <path
+        data-logo-part="monogram"
         d="M34 17V43H49.5"
         stroke={`url(#slEmerald-${uid})`}
         strokeWidth="4.2"
@@ -278,13 +318,22 @@ export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
 
       {/* Upward Financial Trend Trajectory & Peak Node */}
       <path
+        data-logo-part="trend"
         d="M15 16L25 12.5L34 15.5L49.5 11.5"
         stroke="#34D399"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="49.5" cy="11.5" r="2.6" fill="#F8FAFC" stroke="#10B981" strokeWidth="1.5" />
+      <circle
+        data-logo-part="trend"
+        cx="49.5"
+        cy="11.5"
+        r="2.6"
+        fill="#F8FAFC"
+        stroke="#10B981"
+        strokeWidth="1.5"
+      />
     </svg>
   );
 }

@@ -5,6 +5,7 @@ import { IDENTITY, PROFILE_IMG, TOOLS_STRIP } from '../../data/content';
 import { prefersReducedMotion } from '../../utils/device';
 import { isPlaceholderUrl, type ThemeMode } from '../../utils/portfolioLogic';
 import { HeroReportCanvas } from '../charts/HeroReportCanvas';
+import { HeroFloatingPolyhedrons } from '../three/HeroFloatingPolyhedrons';
 import { SlBrandLogo, TECH_ICONS } from '../ui/BrandIcons';
 import {
   BentoTiltCard,
@@ -24,6 +25,7 @@ interface HeroSectionProps {
 export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSectionProps) {
   const reduced = prefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const pointerNdcRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [portraitError, setPortraitError] = useState(false);
   const showPortrait = !isPlaceholderUrl(PROFILE_IMG) && !portraitError;
 
@@ -36,12 +38,20 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
     el.style.setProperty('--hero-spot-x', `${x}px`);
     el.style.setProperty('--hero-spot-y', `${y}px`);
     el.style.setProperty('--hero-spot-opacity', '0.95');
+
+    const safeW = Math.max(1, rect.width);
+    const safeH = Math.max(1, rect.height);
+    pointerNdcRef.current = {
+      x: Math.max(-1, Math.min(1, (x / safeW) * 2 - 1)),
+      y: Math.max(-1, Math.min(1, -((y / safeH) * 2 - 1))),
+    };
   }, []);
 
   const handleHeroPointerLeave = useCallback(() => {
     const el = sectionRef.current;
     if (!el) return;
     el.style.setProperty('--hero-spot-opacity', '0.55');
+    pointerNdcRef.current = { x: 0, y: 0 };
   }, []);
 
   const enter = (delay: number) =>
@@ -62,13 +72,16 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
       onPointerLeave={handleHeroPointerLeave}
       className="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-18 lg:pt-14 lg:pb-20 border-b border-[var(--border)]"
     >
-      {/* Realistic 3D Architectural BI Command Studio Background Layer + Interactive Cursor Spotlight */}
+      {/* Realistic 3D Architectural BI Command Studio Background Layer + Interactive Cursor Spotlight + Three.js Floating Polyhedrons */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
         {/* Interactive Cursor-Following Spotlight */}
         <div data-testid="hero-cursor-spotlight" className="hero-cursor-spotlight" />
+
+        {/* Lightweight Three.js Interactive Floating 3D Geometric Polyhedrons */}
+        <HeroFloatingPolyhedrons theme={theme} pointerNdcRef={pointerNdcRef} />
 
         {/* Architectural Studio Spotlight & Rim Glow */}
         <div

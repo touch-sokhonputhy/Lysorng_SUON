@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import {
   computeDivisionNodes3D,
@@ -12,7 +11,7 @@ import {
   type ThemeMode,
 } from '../../utils/portfolioLogic';
 
-interface Architecture3DSceneProps {
+export interface Architecture3DSceneProps {
   theme: ThemeMode;
   cameraPreset: ArchCameraPreset;
   selectedDivisionId: string | null;
@@ -29,20 +28,55 @@ interface Architecture3DSceneProps {
 const _camPos = new THREE.Vector3();
 const _camTarget = new THREE.Vector3();
 
-function StudioEnv() {
+/**
+ * Procedural Studio Environment Map (PMREM) with 4 Studio Softboxes
+ * for realistic PBR metallic & glass reflections (from power_platform_finance_bi_3d_ecosystem__1__).
+ */
+function StudioSoftboxEnv() {
   const { gl, scene } = useThree();
+
   useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const envRT = pmrem.fromScene(room, 0.04);
-    scene.environment = envRT.texture;
-    room.dispose();
-    pmrem.dispose();
+    const pmremGenerator = new THREE.PMREMGenerator(gl);
+    pmremGenerator.compileEquirectangularShader();
+
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x0b1120);
+
+    const softboxes: { color: number; pos: [number, number, number]; scale: [number, number, number] }[] = [
+      { color: 0xffffff, pos: [0, 12, 6], scale: [18, 8, 1] },
+      { color: 0x10b981, pos: [-12, 4, 4], scale: [10, 10, 1] },
+      { color: 0xe2e8f0, pos: [12, 6, -4], scale: [12, 8, 1] },
+      { color: 0x059669, pos: [0, -8, 8], scale: [14, 6, 1] },
+    ];
+
+    const disposables: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = [];
+
+    for (const sb of softboxes) {
+      const geo = new THREE.PlaneGeometry(1, 1);
+      const mat = new THREE.MeshBasicMaterial({ color: sb.color, side: THREE.DoubleSide });
+      const box = new THREE.Mesh(geo, mat);
+      box.position.set(...sb.pos);
+      box.scale.set(...sb.scale);
+      box.lookAt(0, 0, 0);
+      envScene.add(box);
+      disposables.push({ geo, mat });
+    }
+
+    const envRenderTarget = pmremGenerator.fromScene(envScene, 0.04);
+    scene.environment = envRenderTarget.texture;
+
+    for (const d of disposables) {
+      d.geo.dispose();
+      d.mat.dispose();
+    }
+    pmremGenerator.dispose();
+
     return () => {
       scene.environment = null;
-      envRT.dispose();
+      envRenderTarget.dispose();
     };
   }, [gl, scene]);
+
   return null;
 }
 
@@ -68,116 +102,134 @@ function drawRoundedRect(
 }
 
 /**
- * Generates the high-res 1024x640 Power BI Holographic Glass Board texture
- * populated with Suon Lysorng's real Comin Asia metrics (8 Divisions, 36 Forms, -50% Turnaround).
+ * High-DPI 1600x1000 Main Power BI Dashboard Texture with 4 KPI Metric Cards Row
+ * + 8 Real Comin Asia Division Labels (from power_platform_finance_bi_3d_ecosystem__1__).
  */
-function createPowerBIBoardTexture(
+function createMainPowerBITexture(
   nodes: DivisionNode3D[],
   selectedDivisionId: string | null,
-  theme: ThemeMode,
   maxAnisotropy: number
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 640;
+  canvas.width = 1600;
+  canvas.height = 1000;
   const ctx = canvas.getContext('2d');
+
   if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 1024, 640);
-    if (theme === 'dark') {
-      grad.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
-      grad.addColorStop(0.5, 'rgba(9, 13, 22, 0.98)');
-      grad.addColorStop(1, 'rgba(16, 42, 36, 0.95)');
-    } else {
-      grad.addColorStop(0, 'rgba(15, 23, 42, 0.94)');
-      grad.addColorStop(0.5, 'rgba(17, 24, 39, 0.96)');
-      grad.addColorStop(1, 'rgba(13, 45, 38, 0.94)');
-    }
-    drawRoundedRect(ctx, 12, 12, 1000, 616, 34);
-    ctx.fillStyle = grad;
-    ctx.fill();
+    // Deep Matte Slate Glass Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 1600, 1000);
+    bgGrad.addColorStop(0, 'rgba(13, 19, 33, 0.96)');
+    bgGrad.addColorStop(0.5, 'rgba(17, 24, 39, 0.95)');
+    bgGrad.addColorStop(1, 'rgba(9, 13, 22, 0.98)');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, 1600, 1000);
 
-    // Glowing emerald border
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = '#10B981';
-    ctx.stroke();
-
-    // Inner subtle slate frame
-    drawRoundedRect(ctx, 26, 26, 972, 588, 24);
+    // Subtle Vertical Architectural Grid Pattern
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
     ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-    ctx.stroke();
-
-    // Top Header Bar
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.84)';
-    drawRoundedRect(ctx, 44, 42, 936, 68, 14);
-    ctx.fill();
-
-    // Traffic / Status Indicator Dots
-    const dotColors = ['#10B981', '#34D399', '#64748B'];
-    dotColors.forEach((col, i) => {
+    for (let x = 0; x < 1600; x += 40) {
       ctx.beginPath();
-      ctx.arc(78 + i * 24, 76, 7, 0, Math.PI * 2);
-      ctx.fillStyle = col;
-      ctx.fill();
-    });
-
-    // Header Title
-    ctx.font = 'bold 21px "Inter", system-ui, sans-serif';
-    ctx.fillStyle = '#F8FAFC';
-    ctx.textAlign = 'left';
-    ctx.fillText('POWER BI · COMIN ASIA FINANCE & BI ECOSYSTEM', 162, 83);
-
-    // Live Metric Pill right
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.18)';
-    drawRoundedRect(ctx, 736, 54, 224, 44, 10);
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = '#10B981';
-    ctx.stroke();
-    ctx.font = 'bold 17px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#34D399';
-    ctx.fillText('36 FORMS · -50% TIME', 752, 82);
-
-    // Chart Grid Lines inside the board
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
-    ctx.lineWidth = 1.5;
-    for (let y = 165; y <= 515; y += 70) {
-      ctx.beginPath();
-      ctx.moveTo(74, y);
-      ctx.lineTo(950, y);
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 1000);
       ctx.stroke();
     }
 
-    // Left Axis Labels
-    ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#94A3B8';
-    ctx.textAlign = 'left';
-    const yLabels = ['SAP GL', 'API', 'FLOW', 'APPS', 'BASE'];
-    yLabels.forEach((lbl, idx) => {
-      ctx.fillText(lbl, 46, 170 + idx * 70);
-    });
+    // Outer Luminous Emerald Frame
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(12, 12, 1576, 976);
 
-    // Bottom X-axis labels for the 8 real Comin Asia divisions
+    // Top Header Bar
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 50px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('POWER BI', 64, 92);
+
+    // Vertical Divider
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(345, 50, 3, 48);
+
+    ctx.fillStyle = '#34D399';
+    ctx.font = '700 28px Inter, system-ui, sans-serif';
+    ctx.fillText('ENTERPRISE FINANCE & BI DIVISION', 375, 88);
+
+    // Corporate Status Pill Top Right
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+    drawRoundedRect(ctx, 1085, 44, 450, 58, 14);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#F8FAFC';
+    ctx.font = '600 22px Inter, system-ui, sans-serif';
+    ctx.fillText('POWER PLATFORM • LIVE TELEMETRY', 1115, 80);
+
+    // KPI Metric Cards Row (Verified Portfolio Metrics + Executive Telemetry)
+    const drawKpiCard = (
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      label: string,
+      value: string,
+      delta: string,
+      highlight: boolean
+    ) => {
+      ctx.fillStyle = highlight ? 'rgba(6, 78, 59, 0.45)' : 'rgba(30, 41, 59, 0.52)';
+      drawRoundedRect(ctx, x, y, w, h, 16);
+      ctx.fill();
+      ctx.strokeStyle = highlight ? '#10B981' : 'rgba(148, 163, 184, 0.28)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '700 20px Inter, system-ui, sans-serif';
+      ctx.fillText(label, x + 26, y + 40);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 42px Inter, system-ui, sans-serif';
+      ctx.fillText(value, x + 26, y + 92);
+
+      ctx.fillStyle = highlight ? '#34D399' : '#E2E8F0';
+      ctx.font = '700 20px Inter, system-ui, sans-serif';
+      ctx.fillText(delta, x + 26, y + 126);
+    };
+
+    drawKpiCard(64, 138, 345, 145, 'FORMS DIGITIZED', '36 Forms', '▲ 8 EPC Divisions', true);
+    drawKpiCard(435, 138, 345, 145, 'REPORTING TIME', '-50% Cut', '▲ Multi-Entity BI', false);
+    drawKpiCard(806, 138, 345, 145, 'STUDENTS TRAINED', '3,000+', '● IFA & Corporate', false);
+    drawKpiCard(1177, 138, 358, 145, 'ACCA / FIA & SAP', 'FA1 + API', '✓ Verified Ledger', true);
+
+    // Chart Plot Reference Grid Lines
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const y = 365 + i * 125;
+      ctx.beginPath();
+      ctx.moveTo(64, y);
+      ctx.lineTo(1535, y);
+      ctx.stroke();
+    }
+
+    // X-Axis Labels (8 Comin Asia Divisions)
     ctx.textAlign = 'center';
     nodes.forEach((node, idx) => {
-      const xPos = 148 + idx * 104;
       const isSel = selectedDivisionId === node.id;
-      ctx.font = isSel ? 'bold 17px "JetBrains Mono", monospace' : '600 15px "JetBrains Mono", monospace';
-      ctx.fillStyle = isSel ? '#34D399' : '#CBD5E1';
-      ctx.fillText(node.shortCode, xPos, 560);
+      ctx.fillStyle = isSel ? '#34D399' : '#94A3B8';
+      ctx.font = isSel ? '800 25px Inter, system-ui, sans-serif' : '700 22px Inter, system-ui, sans-serif';
+      ctx.fillText(node.shortCode, 175 + idx * 178, 932);
     });
 
-    // Selected Division Banner at bottom of holographic screen
     const activeNode = nodes.find((n) => n.id === selectedDivisionId);
-    ctx.font = '600 14px "JetBrains Mono", monospace';
     ctx.fillStyle = '#34D399';
+    ctx.font = '600 20px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(
       activeNode
-        ? `ACTIVE MODULE: ${activeNode.name.toUpperCase()} · ${activeNode.metricBadge} · SAP B1 SERVICE LAYER`
-        : '8 DIVISIONS INTEGRATED · POWER APPS + AUTOMATE + SHAREPOINT + SAP B1 CORE',
-      512,
-      592
+        ? `ACTIVE DIVISION: ${activeNode.name.toUpperCase()} • ${activeNode.metricBadge} • SAP B1 SERVICE LAYER`
+        : '8 DIVISIONS INTEGRATED • POWER APPS + AUTOMATE + SHAREPOINT + SAP B1 SERVICE LAYER',
+      800,
+      972
     );
   }
 
@@ -188,105 +240,127 @@ function createPowerBIBoardTexture(
   return tex;
 }
 
+type AppTileIconType = 'powerbi' | 'powerapps' | 'automate' | 'dataverse' | 'acca' | 'forecast';
+
 /**
- * Generates high-res satellite display textures for Power Platform & SAP nodes
+ * High-DPI 512x512 App Tile Texture with crisp vector icon emblems
+ * (from power_platform_finance_bi_3d_ecosystem__1__).
  */
-function createBadgeTexture(
+function createAppTileTexture(
+  iconType: AppTileIconType,
   title: string,
   subtitle: string,
-  accentHex: string,
-  iconType: 'apps' | 'automate' | 'sap' | 'sharepoint' | 'finance',
+  accentColor: string,
   maxAnisotropy: number
 ): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext('2d');
+
   if (ctx) {
-    const bgGrad = ctx.createRadialGradient(256, 256, 30, 256, 256, 250);
-    bgGrad.addColorStop(0, 'rgba(30, 41, 59, 0.97)');
-    bgGrad.addColorStop(1, 'rgba(9, 13, 22, 0.99)');
-
-    drawRoundedRect(ctx, 24, 24, 464, 464, 68);
-    ctx.fillStyle = bgGrad;
+    const grad = ctx.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, 'rgba(20, 29, 47, 0.96)');
+    grad.addColorStop(1, 'rgba(9, 13, 22, 0.98)');
+    ctx.fillStyle = grad;
+    drawRoundedRect(ctx, 18, 18, 476, 476, 72);
     ctx.fill();
-    ctx.lineWidth = 8;
-    ctx.strokeStyle = accentHex;
-    ctx.stroke();
 
-    // Inner ring glow
-    ctx.beginPath();
-    ctx.arc(256, 205, 96, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = accentHex;
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 10;
     ctx.stroke();
 
     ctx.save();
-    ctx.strokeStyle = '#F8FAFC';
-    ctx.fillStyle = accentHex;
-    ctx.lineWidth = 10;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    if (iconType === 'apps') {
-      ctx.beginPath();
-      ctx.moveTo(256, 135);
-      ctx.lineTo(318, 205);
-      ctx.lineTo(256, 275);
-      ctx.lineTo(194, 205);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(256, 205, 22, 0, Math.PI * 2);
+    ctx.translate(256, 185);
+    if (iconType === 'powerbi') {
+      ctx.fillStyle = '#64748B';
+      drawRoundedRect(ctx, -65, -20, 32, 90, 8);
+      ctx.fill();
+      ctx.fillStyle = '#E2E8F0';
+      drawRoundedRect(ctx, -16, -50, 32, 120, 8);
+      ctx.fill();
+      ctx.fillStyle = '#10B981';
+      drawRoundedRect(ctx, 33, -80, 32, 150, 8);
+      ctx.fill();
+    } else if (iconType === 'powerapps') {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#10B981';
+      drawRoundedRect(ctx, -55, -55, 75, 75, 14);
+      ctx.fill();
+      ctx.fillStyle = '#F8FAFC';
+      drawRoundedRect(ctx, -15, -15, 75, 75, 14);
       ctx.fill();
     } else if (iconType === 'automate') {
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 16;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(195, 165);
-      ctx.lineTo(260, 165);
-      ctx.lineTo(308, 205);
-      ctx.lineTo(260, 245);
-      ctx.lineTo(195, 245);
-      ctx.lineTo(238, 205);
+      ctx.moveTo(-60, -45);
+      ctx.lineTo(15, -45);
+      ctx.lineTo(65, 0);
+      ctx.lineTo(15, 45);
+      ctx.lineTo(-60, 45);
+      ctx.lineTo(-10, 0);
       ctx.closePath();
-      ctx.fill();
       ctx.stroke();
-    } else if (iconType === 'sap') {
-      for (let i = 0; i < 3; i++) {
-        const y = 160 + i * 44;
-        drawRoundedRect(ctx, 186, y, 140, 30, 12);
-        ctx.fill();
+    } else if (iconType === 'dataverse') {
+      const pts: [number, number][] = [
+        [0, 0],
+        [-58, -42],
+        [58, -42],
+        [-58, 42],
+        [58, 42],
+      ];
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 8;
+      pts.slice(1).forEach(([nx, ny]) => {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(nx, ny);
         ctx.stroke();
-      }
-    } else if (iconType === 'sharepoint') {
-      ctx.beginPath();
-      ctx.arc(256, 195, 36, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(212, 238, 22, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(300, 238, 22, 0, Math.PI * 2);
-      ctx.stroke();
-    } else {
-      ctx.font = 'bold 104px "Inter", system-ui, sans-serif';
-      ctx.fillStyle = '#34D399';
+      });
+      pts.forEach(([nx, ny], idx) => {
+        ctx.fillStyle = idx === 0 ? '#10B981' : '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(nx, ny, idx === 0 ? 22 : 15, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    } else if (iconType === 'acca') {
+      ctx.strokeStyle = '#10B981';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(-58, -58, 116, 116);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 44px Inter, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('$', 256, 210);
+      ctx.fillText('ACCA', 0, 16);
+    } else if (iconType === 'forecast') {
+      ctx.strokeStyle = '#34D399';
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-60, 40);
+      ctx.lineTo(-20, 0);
+      ctx.lineTo(15, 22);
+      ctx.lineTo(60, -42);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(28, -42);
+      ctx.lineTo(60, -42);
+      ctx.lineTo(60, -10);
+      ctx.stroke();
     }
     ctx.restore();
 
-    ctx.font = 'bold 36px "Inter", system-ui, sans-serif';
-    ctx.fillStyle = '#F8FAFC';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 42px Inter, system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(title, 256, 372);
+    ctx.fillText(title, 256, 355);
 
-    ctx.font = '600 23px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#34D399';
-    ctx.fillText(subtitle, 256, 418);
+    ctx.fillStyle = accentColor;
+    ctx.font = '700 28px Inter, system-ui, sans-serif';
+    ctx.fillText(subtitle, 256, 408);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -294,6 +368,22 @@ function createBadgeTexture(
   tex.anisotropy = Math.min(8, maxAnisotropy);
   tex.needsUpdate = true;
   return tex;
+}
+
+function createRoundedBoxShape(w: number, h: number, r: number): THREE.Shape {
+  const shape = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  shape.moveTo(x, y + r);
+  shape.lineTo(x, y + h - r);
+  shape.quadraticCurveTo(x, y + h, x + r, y + h);
+  shape.lineTo(x + w - r, y + h);
+  shape.quadraticCurveTo(x + w, y + h, x + w, y + h - r);
+  shape.lineTo(x + w, y + r);
+  shape.quadraticCurveTo(x + w, y, x + w - r, y);
+  shape.lineTo(x + r, y);
+  shape.quadraticCurveTo(x, y, x, y + r);
+  return shape;
 }
 
 /**
@@ -352,375 +442,179 @@ function SoftwareArchPacer({
 }
 
 /**
- * Reusable 3D procedural gear component with physical axle shaft
+ * Precision-Machined Interlocking Gear with Emerald Bearing Torus Ring
+ * (from power_platform_finance_bi_3d_ecosystem__1__).
  */
-function ProceduralGear({
-  outerRadius,
-  thickness,
-  teethCount,
-  bodyColor,
-  hubColor,
-  metalness = 0.72,
-  roughness = 0.25,
-  emissive = '#000000',
-  emissiveIntensity = 0,
+function PrecisionGear({
   gearRef,
   position,
+  radius,
+  teeth,
+  thickness,
+  colorHex,
+  emissiveHex,
 }: {
-  outerRadius: number;
-  thickness: number;
-  teethCount: number;
-  bodyColor: string;
-  hubColor: string;
-  metalness?: number;
-  roughness?: number;
-  emissive?: string;
-  emissiveIntensity?: number;
   gearRef: React.RefObject<THREE.Group | null>;
   position: [number, number, number];
+  radius: number;
+  teeth: number;
+  thickness: number;
+  colorHex: string;
+  emissiveHex: string;
 }) {
-  const teethAngles = useMemo(
-    () => Array.from({ length: teethCount }, (_, i) => (i / teethCount) * Math.PI * 2),
-    [teethCount]
-  );
+  const toothPositions = useMemo(() => {
+    return Array.from({ length: teeth }, (_, i) => {
+      const angle = (i / teeth) * Math.PI * 2;
+      return {
+        angle,
+        x: Math.cos(angle) * radius * 0.88,
+        y: Math.sin(angle) * radius * 0.88,
+      };
+    });
+  }, [radius, teeth]);
 
   return (
-    <group position={position}>
-      {/* Fixed Physical Steel Axle Shaft connecting gear to backplate */}
-      <mesh position={[0, 0, -0.14]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[outerRadius * 0.16, outerRadius * 0.16, 0.34, 16]} />
-        <meshStandardMaterial color="#94A3B8" metalness={0.9} roughness={0.18} />
+    <group ref={gearRef} position={position}>
+      {/* Outer Machined Rim */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[radius * 0.8, radius * 0.8, thickness, 32]} />
+        <meshStandardMaterial
+          color={colorHex}
+          emissive={emissiveHex}
+          emissiveIntensity={0.25}
+          roughness={0.2}
+          metalness={0.9}
+        />
       </mesh>
-      <group ref={gearRef}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[outerRadius * 0.82, outerRadius * 0.82, thickness, 28]} />
+
+      {/* Matte Black Inner Core */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[radius * 0.36, radius * 0.36, thickness + 0.04, 24]} />
+        <meshStandardMaterial color="#090D16" roughness={0.35} metalness={0.92} />
+      </mesh>
+
+      {/* Luminous Emerald Bearing Ring */}
+      <mesh position={[0, 0, thickness * 0.52]}>
+        <torusGeometry args={[radius * 0.38, 0.025, 12, 28]} />
+        <meshStandardMaterial
+          color="#10B981"
+          emissive="#10B981"
+          emissiveIntensity={0.9}
+          roughness={0.2}
+          metalness={0.8}
+        />
+      </mesh>
+
+      {/* Precision Gear Teeth */}
+      {toothPositions.map((t, i) => (
+        <mesh key={i} position={[t.x, t.y, 0]} rotation={[0, 0, t.angle]}>
+          <boxGeometry args={[radius * 0.25, radius * 0.26, thickness]} />
           <meshStandardMaterial
-            color={bodyColor}
-            metalness={metalness}
-            roughness={roughness}
-            emissive={emissive}
-            emissiveIntensity={emissiveIntensity}
+            color={colorHex}
+            emissive={emissiveHex}
+            emissiveIntensity={0.25}
+            roughness={0.2}
+            metalness={0.9}
           />
         </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[outerRadius * 0.36, outerRadius * 0.36, thickness * 1.32, 20]} />
-          <meshStandardMaterial color={hubColor} metalness={0.85} roughness={0.2} />
-        </mesh>
-        {teethAngles.map((angle, idx) => (
-          <mesh
-            key={idx}
-            position={[
-              Math.cos(angle) * (outerRadius * 0.86),
-              Math.sin(angle) * (outerRadius * 0.86),
-              0,
-            ]}
-            rotation={[0, 0, angle]}
-          >
-            <boxGeometry args={[outerRadius * 0.28, outerRadius * 0.22, thickness * 0.92]} />
-            <meshStandardMaterial
-              color={bodyColor}
-              metalness={metalness}
-              roughness={roughness}
-              emissive={emissive}
-              emissiveIntensity={emissiveIntensity}
-            />
-          </mesh>
-        ))}
-      </group>
+      ))}
     </group>
   );
 }
 
-/**
- * Logical, realistic 3D Enterprise BI & SAP Data Command Room Environment:
- * - Architectural acoustic slate back wall with vertical reveals, ceiling soffit, and recessed LED light coves
- * - Left SharePoint Data Server Rack & Right SAP Business One ERP Server Rack Cabinet with status LEDs
- * - Grounded central circular architectural platform dais + side console wing pedestals & VESA mounting arms
- */
-function EnterpriseCommandRoomArchitecture({ accentColor = '#10B981' }: { accentColor?: string }) {
-  const wallPanels = [-6.0, -3.6, -1.2, 1.2, 3.6, 6.0];
-  const serverBlades = [0, 1, 2, 3, 4, 5];
-
-  return (
-    <group>
-      {/* 1. Architectural Studio Floor & Raised Command Platform Dais */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.22, 0]}>
-        <planeGeometry args={[48, 36]} />
-        <meshStandardMaterial color="#0A101D" roughness={0.72} metalness={0.22} />
-      </mesh>
-      <gridHelper args={[32, 32, accentColor, '#172338']} position={[0, -2.2, 0]} />
-
-      {/* Circular Raised Architectural Dais under the Command Station */}
-      <mesh position={[0, -2.16, 0.25]}>
-        <cylinderGeometry args={[5.4, 5.7, 0.1, 64]} />
-        <meshStandardMaterial color="#131E32" metalness={0.62} roughness={0.34} />
-      </mesh>
-      <mesh position={[0, -2.11, 0.25]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[5.42, 0.025, 12, 64]} />
-        <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.65} />
-      </mesh>
-
-      {/* 2. Architectural Slate Back Wall with Panelized Acoustic Columns & Recessed LED Coves */}
-      <group position={[0, 1.4, -3.35]}>
-        {/* Main Back Wall Backing */}
-        <mesh position={[0, 0, -0.15]}>
-          <boxGeometry args={[18, 7.6, 0.2]} />
-          <meshStandardMaterial color="#0C1424" roughness={0.8} metalness={0.18} />
-        </mesh>
-
-        {/* 6 Architectural Slate Wall Panels with vertical reveals */}
-        {wallPanels.map((xPos, idx) => (
-          <group key={idx} position={[xPos, 0, 0]}>
-            <mesh>
-              <boxGeometry args={[2.22, 6.8, 0.12]} />
-              <meshStandardMaterial color="#131F35" roughness={0.65} metalness={0.28} />
-            </mesh>
-            {/* Vertical Recessed Metallic Reveal Strip */}
-            <mesh position={[1.16, 0, -0.02]}>
-              <boxGeometry args={[0.04, 6.8, 0.1]} />
-              <meshStandardMaterial
-                color={accentColor}
-                emissive={accentColor}
-                emissiveIntensity={0.28}
-              />
-            </mesh>
-          </group>
-        ))}
-
-        {/* Upper Architectural Ceiling Soffit & Linear LED Cove Strip */}
-        <mesh position={[0, 3.55, 0.35]}>
-          <boxGeometry args={[18, 0.28, 0.9]} />
-          <meshStandardMaterial color="#17243B" metalness={0.55} roughness={0.35} />
-        </mesh>
-        <mesh position={[0, 3.4, 0.72]}>
-          <boxGeometry args={[15.5, 0.04, 0.06]} />
-          <meshBasicMaterial color={accentColor} />
-        </mesh>
-
-        {/* Lower Architectural Baseboard & Floor LED Cove */}
-        <mesh position={[0, -3.45, 0.12]}>
-          <boxGeometry args={[18, 0.24, 0.24]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.68} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, -3.32, 0.25]}>
-          <boxGeometry args={[15.5, 0.03, 0.04]} />
-          <meshBasicMaterial color={accentColor} />
-        </mesh>
-      </group>
-
-      {/* 3. Left & Right Enterprise Data Server Rack Cabinets (SharePoint & SAP B1 Service Layer Bays) */}
-      {[-5.65, 5.65].map((xPos, rackIdx) => (
-        <group
-          key={rackIdx}
-          position={[xPos, -0.1, -2.35]}
-          rotation={[0, rackIdx === 0 ? 0.24 : -0.24, 0]}
-        >
-          {/* Server Cabinet Chassis */}
-          <mesh>
-            <boxGeometry args={[1.55, 4.2, 0.95]} />
-            <meshStandardMaterial color="#111A2E" metalness={0.75} roughness={0.28} />
-          </mesh>
-          {/* Smoked Glass Front Door Frame */}
-          <mesh position={[0, 0, 0.49]}>
-            <boxGeometry args={[1.42, 3.95, 0.04]} />
-            <meshPhysicalMaterial
-              color="#0B1322"
-              metalness={0.3}
-              roughness={0.15}
-              transmission={0.4}
-              transparent
-              opacity={0.88}
-            />
-          </mesh>
-          {/* Horizontal Server Blade Units + Status LED Indicators */}
-          {serverBlades.map((bIdx) => {
-            const yBlade = -1.4 + bIdx * 0.54;
-            return (
-              <group key={bIdx} position={[0, yBlade, 0.46]}>
-                <mesh>
-                  <boxGeometry args={[1.24, 0.34, 0.06]} />
-                  <meshStandardMaterial color="#1E293B" metalness={0.8} roughness={0.25} />
-                </mesh>
-                <mesh position={[-0.46, 0, 0.04]}>
-                  <boxGeometry args={[0.18, 0.05, 0.02]} />
-                  <meshBasicMaterial color={accentColor} />
-                </mesh>
-                <mesh position={[0.42, 0, 0.04]}>
-                  <sphereGeometry args={[0.032, 8, 8]} />
-                  <meshBasicMaterial color={bIdx % 2 === 0 ? '#34D399' : '#38BDF8'} />
-                </mesh>
-              </group>
-            );
-          })}
-        </group>
-      ))}
-
-      {/* 4. Grounded Physical Side Console Pedestals & Structural Mounting Arms */}
-      {/* Left Finance Wing Floor Pedestal & Bridge Arm */}
-      <group position={[-3.45, -1.7, 0.75]}>
-        <mesh position={[0, -0.18, 0]}>
-          <cylinderGeometry args={[0.42, 0.62, 0.72, 24]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.78} roughness={0.28} />
-        </mesh>
-        <mesh position={[0.85, 0.02, -0.18]} rotation={[0, 0.2, 0]}>
-          <boxGeometry args={[1.6, 0.12, 0.32]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.75} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* Right Automation Wing Floor Pedestal, Bridge Arm & Gear Housing Backplate */}
-      <group position={[3.55, -1.7, 0.65]}>
-        {/* Pedestal Column resting on floor */}
-        <mesh position={[0, -0.18, 0]}>
-          <cylinderGeometry args={[0.45, 0.65, 0.72, 24]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.78} roughness={0.28} />
-        </mesh>
-        {/* Top Deck under Gear Assembly */}
-        <mesh position={[0, 0.22, 0]}>
-          <cylinderGeometry args={[1.15, 1.25, 0.14, 32]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.78} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 0.29, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.16, 0.028, 12, 48]} />
-          <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={0.6} />
-        </mesh>
-        {/* Structural Gear-Housing Backplate Frame supporting the 3 gear axles */}
-        <mesh position={[0.08, 1.05, -0.26]}>
-          <boxGeometry args={[2.55, 1.65, 0.12]} />
-          <meshStandardMaterial color="#162238" metalness={0.72} roughness={0.3} />
-        </mesh>
-        <mesh position={[0.08, 0.55, -0.26]}>
-          <boxGeometry args={[0.48, 0.75, 0.16]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.8} roughness={0.25} />
-        </mesh>
-        {/* Bridge Arm to Central Console */}
-        <mesh position={[-0.9, 0.02, -0.14]} rotation={[0, -0.2, 0]}>
-          <boxGeometry args={[1.7, 0.12, 0.32]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.75} roughness={0.3} />
-        </mesh>
-      </group>
-
-      {/* 5. Dual VESA Structural Monitor Columns connecting Central Console Deck to Upright Display */}
-      {[-1.45, 1.45].map((xCol, idx) => (
-        <mesh key={idx} position={[xCol, -1.1, -0.06]}>
-          <boxGeometry args={[0.24, 1.15, 0.18]} />
-          <meshStandardMaterial color="#334155" metalness={0.82} roughness={0.24} />
-        </mesh>
-      ))}
-
-      {/* 6. Articulating Structural Mounting Stanchions supporting the 4 Satellite Display Cards */}
-      {/* Top-Left Card Stanchion */}
-      <mesh position={[-1.72, 2.68, -0.12]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.75, 12]} />
-        <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.22} />
-      </mesh>
-      {/* Top-Right Card Stanchion */}
-      <mesh position={[1.72, 2.68, -0.12]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.75, 12]} />
-        <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.22} />
-      </mesh>
-      {/* Far-Left Card Stanchion */}
-      <mesh position={[-3.15, 2.15, 0.04]} rotation={[0, 0, -0.75]}>
-        <cylinderGeometry args={[0.055, 0.055, 1.15, 12]} />
-        <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.22} />
-      </mesh>
-      {/* Far-Right Card Stanchion */}
-      <mesh position={[3.15, 2.15, 0.04]} rotation={[0, 0, 0.75]}>
-        <cylinderGeometry args={[0.055, 0.055, 1.15, 12]} />
-        <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.22} />
-      </mesh>
-    </group>
-  );
-}
-
-interface FloatingCardSpec {
-  id: string;
+const TILE_CONFIGS: {
+  icon: AppTileIconType;
   title: string;
-  subtitle: string;
-  accentHex: string;
-  iconType: 'apps' | 'automate' | 'sap' | 'sharepoint';
-  basePos: [number, number, number];
-  phase: number;
-}
-
-const FLOATING_ECOSYSTEM_CARDS: FloatingCardSpec[] = [
+  sub: string;
+  pos: [number, number, number];
+  accent: string;
+}[] = [
   {
-    id: 'power-apps',
+    icon: 'powerbi',
+    title: 'POWER BI',
+    sub: 'DAX & Reporting',
+    pos: [-2.15, 3.55, 0.22],
+    accent: '#34D399',
+  },
+  {
+    icon: 'powerapps',
     title: 'POWER APPS',
-    subtitle: '36 Digital Forms',
-    accentHex: '#10B981',
-    iconType: 'apps',
-    basePos: [-1.72, 3.02, -0.05],
-    phase: 0.4,
+    sub: '36 Digital Forms',
+    pos: [-0.72, 3.72, 0.25],
+    accent: '#10B981',
   },
   {
-    id: 'power-automate',
+    icon: 'automate',
     title: 'AUTOMATE',
-    subtitle: 'Approval Workflows',
-    accentHex: '#34D399',
-    iconType: 'automate',
-    basePos: [1.72, 3.02, -0.05],
-    phase: 1.7,
+    sub: 'Cloud Workflows',
+    pos: [0.72, 3.72, 0.25],
+    accent: '#34D399',
   },
   {
-    id: 'sap-b1',
-    title: 'SAP B1 CORE',
-    subtitle: 'Service Layer API',
-    accentHex: '#10B981',
-    iconType: 'sap',
-    basePos: [3.7, 2.38, 0.15],
-    phase: 2.9,
+    icon: 'dataverse',
+    title: 'SAP B1 API',
+    sub: 'Service Layer',
+    pos: [2.15, 3.55, 0.22],
+    accent: '#E2E8F0',
   },
   {
-    id: 'sharepoint',
-    title: 'SHAREPOINT',
-    subtitle: '8-Division Lists',
-    accentHex: '#34D399',
-    iconType: 'sharepoint',
-    basePos: [-3.7, 2.38, 0.15],
-    phase: 4.1,
+    icon: 'acca',
+    title: 'ACCA / FIA',
+    sub: 'Audit & Ledger',
+    pos: [-3.95, 2.35, 0.45],
+    accent: '#10B981',
+  },
+  {
+    icon: 'forecast',
+    title: 'FORECAST BI',
+    sub: '-50% Turnaround',
+    pos: [3.95, 2.35, 0.45],
+    accent: '#34D399',
   },
 ];
 
-function HolographicEcosystemRig({
-  theme,
+const BAR_BASE_HEIGHTS = [0.58, 0.92, 0.72, 1.18, 0.96, 1.46, 1.26, 1.78];
+const BAR_BASE_Y = -1.35;
+const BAR_START_X = -2.22;
+const BAR_GAP = 0.635;
+
+function StudioEcosystemRig({
   cameraPreset,
   selectedDivisionId,
   onSelectDivision,
+  isVisible,
   isSoftwareGl,
   reducedMotion,
   autoOrbit,
   isPlaying = true,
   flowSpeed = 1,
   burstTrigger = 0,
-}: Omit<Architecture3DSceneProps, 'isVisible'>) {
+}: Architecture3DSceneProps) {
+  const { gl, camera, invalidate } = useThree();
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const transitioningCamRef = useRef(false);
+
   const mainBoardGroupRef = useRef<THREE.Group | null>(null);
   const barMeshRefs = useRef<(THREE.Mesh | null)[]>([]);
   const trendNodeRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const floatingCardRefs = useRef<(THREE.Group | null)[]>([]);
-  const haloRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const mainGearRef = useRef<THREE.Group | null>(null);
-  const emeraldGearRef = useRef<THREE.Group | null>(null);
-  const whiteGearRef = useRef<THREE.Group | null>(null);
-  const financeMiniCardRef = useRef<THREE.Mesh | null>(null);
+  const floatingTileRefs = useRef<(THREE.Group | null)[]>([]);
+  const primaryGearRef = useRef<THREE.Group | null>(null);
+  const secondaryEmeraldGearRef = useRef<THREE.Group | null>(null);
+  const tertiaryWhiteGearRef = useRef<THREE.Group | null>(null);
+  const ledgerCrystalRef = useRef<THREE.Mesh | null>(null);
+  const coinStackARef = useRef<THREE.Group | null>(null);
+  const coinStackBRef = useRef<THREE.Group | null>(null);
   const pulseMeshRefs = useRef<(THREE.Mesh | null)[]>([]);
   const dustPointsRef = useRef<THREE.Points | null>(null);
-  const rimLightRef = useRef<THREE.PointLight | null>(null);
-  const leftFloatingGyroRef = useRef<THREE.Group | null>(null);
-  const rightFloatingGyroRef = useRef<THREE.Group | null>(null);
-  const leftGyroRingRef = useRef<THREE.Mesh | null>(null);
-  const rightGyroRingRef = useRef<THREE.Mesh | null>(null);
+  const coreLightRef = useRef<THREE.PointLight | null>(null);
 
-  const transitioningCamRef = useRef(false);
   const simTimeRef = useRef(0);
   const burstIntensityRef = useRef(0);
 
-  const { gl, camera, invalidate } = useThree();
-  const maxAniso = gl.capabilities.getMaxAnisotropy();
+  const nodes = useMemo(() => computeDivisionNodes3D(2.62), []);
+  const maxAniso = useMemo(() => gl.capabilities.getMaxAnisotropy() || 1, [gl]);
 
-  const divisionNodes = useMemo(() => computeDivisionNodes3D(2.62), []);
-
+  // Trigger pipeline burst when burstTrigger increments
   useEffect(() => {
     if (burstTrigger > 0) {
       burstIntensityRef.current = 1.0;
@@ -728,419 +622,459 @@ function HolographicEcosystemRig({
     }
   }, [burstTrigger, invalidate]);
 
-  const boardTexture = useMemo(
-    () => createPowerBIBoardTexture(divisionNodes, selectedDivisionId, theme, maxAniso),
-    [divisionNodes, selectedDivisionId, theme, maxAniso]
-  );
-
+  // Camera preset transition trigger
   useEffect(() => {
-    return () => {
-      boardTexture.dispose();
-    };
+    transitioningCamRef.current = true;
+    invalidate();
+  }, [cameraPreset, selectedDivisionId, invalidate]);
+
+  // High-DPI Main Power BI Dashboard Texture
+  const boardTexture = useMemo(
+    () => createMainPowerBITexture(nodes, selectedDivisionId, maxAniso),
+    [nodes, selectedDivisionId, maxAniso]
+  );
+  useEffect(() => {
+    return () => boardTexture.dispose();
   }, [boardTexture]);
 
-  const badgeTextures = useMemo(() => {
-    return FLOATING_ECOSYSTEM_CARDS.map((card) =>
-      createBadgeTexture(card.title, card.subtitle, card.accentHex, card.iconType, maxAniso)
-    );
-  }, [maxAniso]);
-
-  const financeCardTexture = useMemo(
-    () => createBadgeTexture('$142.8M', 'SME PORTFOLIO', '#10B981', 'finance', maxAniso),
+  // 6 Floating Extruded Tile Textures & Shared Extruded Geometry
+  const tileTextures = useMemo(
+    () =>
+      TILE_CONFIGS.map((cfg) =>
+        createAppTileTexture(cfg.icon, cfg.title, cfg.sub, cfg.accent, maxAniso)
+      ),
     [maxAniso]
   );
-
   useEffect(() => {
     return () => {
-      badgeTextures.forEach((t) => t.dispose());
-      financeCardTexture.dispose();
+      tileTextures.forEach((t) => t.dispose());
     };
-  }, [badgeTextures, financeCardTexture]);
+  }, [tileTextures]);
 
-  const barUnitGeo = useMemo(() => {
-    const geo = new THREE.BoxGeometry(0.42, 1, 0.24);
-    geo.translate(0, 0.5, 0);
+  const roundedTileGeo = useMemo(() => {
+    const geo = new THREE.ExtrudeGeometry(createRoundedBoxShape(1.16, 1.16, 0.16), {
+      depth: 0.12,
+      bevelEnabled: true,
+      bevelSegments: 3,
+      steps: 1,
+      bevelSize: 0.02,
+      bevelThickness: 0.02,
+    });
+    geo.center();
     return geo;
   }, []);
+  useEffect(() => {
+    return () => roundedTileGeo.dispose();
+  }, [roundedTileGeo]);
 
-  const trendLineData = useMemo(() => {
-    const points = divisionNodes.map((node, i) => {
-      const xPos = -1.96 + i * 0.56;
-      const yPos = -0.98 + node.height + 0.22;
-      return new THREE.Vector3(xPos, yPos, 0.34);
-    });
-    const curve = new THREE.CatmullRomCurve3(points);
-    const tubeGeo = new THREE.TubeGeometry(curve, 64, 0.042, 12, false);
-    const lastPt = points[points.length - 1];
-    return { points, tubeGeo, lastPt };
-  }, [divisionNodes]);
+  // Bottom-anchored 3D bar geometry
+  const barBoxGeo = useMemo(() => {
+    const g = new THREE.BoxGeometry(0.36, 1, 0.24);
+    g.translate(0, 0.5, 0);
+    return g;
+  }, []);
+  useEffect(() => {
+    return () => barBoxGeo.dispose();
+  }, [barBoxGeo]);
 
-  const conduitPipes = useMemo(() => {
-    const definitions: [number, number, number][][] = [
-      // Left Finance Coin Stacks -> Left Frame Edge of Power BI Board
-      [
-        [-3.45, -0.45, 0.75],
-        [-2.95, -0.05, 0.3],
-        [-2.62, 0.35, -0.04],
-      ],
-      // Right Automation Gears -> Right Frame Edge of Power BI Board
-      [
-        [3.55, -0.35, 0.65],
-        [3.0, 0.05, 0.25],
-        [2.62, 0.45, -0.04],
-      ],
-      // Power Apps -> Top-Left Frame Edge of Power BI Board
-      [
-        [-1.72, 3.02, -0.05],
-        [-1.45, 2.78, -0.06],
-        [-1.25, 2.62, -0.04],
-      ],
-      // Power Automate -> Top-Right Frame Edge of Power BI Board
-      [
-        [1.72, 3.02, -0.05],
-        [1.45, 2.78, -0.06],
-        [1.25, 2.62, -0.04],
-      ],
-      // SAP B1 Core -> Automation Gears
-      [
-        [3.7, 2.38, 0.15],
-        [3.88, 1.1, 0.42],
-        [3.55, 0.15, 0.65],
-      ],
+  // Smooth 3D Spline Trendline Geometry
+  const trendTubeGeo = useMemo(() => {
+    const pts = BAR_BASE_HEIGHTS.map(
+      (h, idx) => new THREE.Vector3(BAR_START_X + idx * BAR_GAP, BAR_BASE_Y + h + 0.24, 0.34)
+    );
+    const curve = new THREE.CatmullRomCurve3(pts);
+    return new THREE.TubeGeometry(curve, 64, 0.032, 12, false);
+  }, []);
+  useEffect(() => {
+    return () => trendTubeGeo.dispose();
+  }, [trendTubeGeo]);
+
+  // 7 Fiber-Optic Glass Conduits & High-Speed Stream Pulses
+  const conduitData = useMemo(() => {
+    const curves = [
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-2.15, 2.95, 0.2),
+        new THREE.Vector3(-2.15, 2.55, 0.05),
+        new THREE.Vector3(-1.35, 2.55, 0.0),
+        new THREE.Vector3(-1.35, 2.88, 0.0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.72, 3.12, 0.22),
+        new THREE.Vector3(-0.72, 2.75, 0.05),
+        new THREE.Vector3(-0.45, 2.75, 0.0),
+        new THREE.Vector3(-0.45, 2.88, 0.0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.72, 3.12, 0.22),
+        new THREE.Vector3(0.72, 2.75, 0.05),
+        new THREE.Vector3(0.45, 2.75, 0.0),
+        new THREE.Vector3(0.45, 2.88, 0.0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(2.15, 2.95, 0.2),
+        new THREE.Vector3(2.15, 2.55, 0.05),
+        new THREE.Vector3(1.35, 2.55, 0.0),
+        new THREE.Vector3(1.35, 2.88, 0.0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-3.65, -0.25, 0.7),
+        new THREE.Vector3(-2.35, -0.25, 0.25),
+        new THREE.Vector3(-2.35, 0.45, 0.05),
+        new THREE.Vector3(-2.88, 0.45, 0.0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(3.65, 0.05, 0.65),
+        new THREE.Vector3(2.35, 0.05, 0.25),
+        new THREE.Vector3(2.35, 0.75, 0.05),
+        new THREE.Vector3(2.88, 0.75, 0.0),
+      ]),
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -1.05, 0.35),
+        new THREE.Vector3(0, -0.7, 0.1),
+        new THREE.Vector3(0, -0.65, 0.0),
+      ]),
     ];
 
-    const curves = definitions.map(
-      (pts) => new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)))
-    );
-    const tubeGeos = curves.map((curve) => new THREE.TubeGeometry(curve, 44, 0.038, 10, false));
-
+    const tubeGeos = curves.map((c) => new THREE.TubeGeometry(c, 36, 0.042, 10, false));
     const pulses: {
-      curveIndex: number;
-      offset: number;
+      curve: THREE.CatmullRomCurve3;
+      progress: number;
       speed: number;
+      isWhite: boolean;
       initialPos: [number, number, number];
     }[] = [];
+
     curves.forEach((curve, cIdx) => {
       for (let i = 0; i < 4; i++) {
-        const offset = i / 4;
-        const pt = curve.getPointAt(offset);
+        const progress = i / 4;
+        const pt = curve.getPointAt(progress);
         pulses.push({
-          curveIndex: cIdx,
-          offset,
-          speed: 0.24 + (cIdx % 2) * 0.04,
+          curve,
+          progress,
+          speed: 0.26 + ((cIdx * 3 + i) % 5) * 0.03,
+          isWhite: i % 2 === 0,
           initialPos: [pt.x, pt.y, pt.z],
         });
       }
     });
 
-    return { curves, tubeGeos, pulses };
-  }, []);
-
-  const dustData = useMemo(() => {
-    const count = 80;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const seed1 = Math.sin(i * 12.9898) * 43758.5453;
-      const seed2 = Math.sin(i * 78.233) * 43758.5453;
-      const seed3 = Math.sin(i * 39.425) * 43758.5453;
-      const r1 = seed1 - Math.floor(seed1);
-      const r2 = seed2 - Math.floor(seed2);
-      const r3 = seed3 - Math.floor(seed3);
-
-      positions[i * 3] = (r1 - 0.5) * 14;
-      positions[i * 3 + 1] = r2 * 6.0 - 1.5;
-      positions[i * 3 + 2] = (r3 - 0.5) * 6;
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    return geo;
+    return { tubeGeos, pulses };
   }, []);
 
   useEffect(() => {
     return () => {
-      barUnitGeo.dispose();
-      trendLineData.tubeGeo.dispose();
-      conduitPipes.tubeGeos.forEach((g) => g.dispose());
-      dustData.dispose();
+      conduitData.tubeGeos.forEach((g) => g.dispose());
     };
-  }, [barUnitGeo, trendLineData, conduitPipes, dustData]);
+  }, [conduitData]);
 
+  // Ambient Floating Data Dust
+  const dustGeo = useMemo(() => {
+    const count = 160;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const s1 = Math.sin(i * 12.9898) * 43758.5453;
+      const s2 = Math.sin(i * 78.233) * 43758.5453;
+      const s3 = Math.sin(i * 39.425) * 43758.5453;
+      const r1 = s1 - Math.floor(s1);
+      const r2 = s2 - Math.floor(s2);
+      const r3 = s3 - Math.floor(s3);
+      positions[i * 3] = (r1 - 0.5) * 20;
+      positions[i * 3 + 1] = (r2 - 0.25) * 11;
+      positions[i * 3 + 2] = (r3 - 0.5) * 15;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    return g;
+  }, []);
   useEffect(() => {
-    transitioningCamRef.current = true;
-    invalidate();
-  }, [cameraPreset, invalidate]);
+    return () => dustGeo.dispose();
+  }, [dustGeo]);
 
+  // Coin Stacks Configuration (Left Wing)
+  const coinStacks = useMemo(
+    () => [
+      { id: 'stackA', x: -0.55, z: 0.15, count: 8, isEmerald: true },
+      { id: 'stackB', x: 0.32, z: 0.42, count: 6, isEmerald: false },
+      { id: 'stackC', x: 0.15, z: -0.45, count: 10, isEmerald: true },
+    ],
+    []
+  );
+
+  // Demand-driven continuous request loop for hardware WebGL when visible
   useEffect(() => {
-    invalidate();
-  }, [selectedDivisionId, theme, autoOrbit, isPlaying, flowSpeed, invalidate]);
+    if (!isVisible || isSoftwareGl || reducedMotion || !isPlaying) return;
+    let rafId = 0;
+    const tick = () => {
+      invalidate();
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isVisible, isSoftwareGl, reducedMotion, isPlaying, invalidate]);
 
-  useFrame((state, rawDelta) => {
-    const dt = Math.min(rawDelta, 0.1);
-    let needsMoreFrames = false;
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
 
+    // Smooth camera preset interpolation
     if (transitioningCamRef.current && controlsRef.current) {
-      const targetCam = getArchCameraTarget(cameraPreset);
-      _camPos.set(...targetCam.position);
-      _camTarget.set(...targetCam.target);
+      const targetRig = getArchCameraTarget(cameraPreset);
+      _camPos.set(...targetRig.position);
+      _camTarget.set(...targetRig.target);
 
-      if (reducedMotion) {
+      const lerpAlpha = isSoftwareGl || reducedMotion ? 0.48 : 1 - Math.exp(-6.5 * dt);
+      camera.position.lerp(_camPos, lerpAlpha);
+      controlsRef.current.target.lerp(_camTarget, lerpAlpha);
+      controlsRef.current.update();
+
+      if (
+        camera.position.distanceTo(_camPos) < 0.03 &&
+        controlsRef.current.target.distanceTo(_camTarget) < 0.03
+      ) {
         camera.position.copy(_camPos);
         controlsRef.current.target.copy(_camTarget);
+        controlsRef.current.update();
         transitioningCamRef.current = false;
       } else {
-        camera.position.x = THREE.MathUtils.damp(camera.position.x, _camPos.x, 6.5, dt);
-        camera.position.y = THREE.MathUtils.damp(camera.position.y, _camPos.y, 6.5, dt);
-        camera.position.z = THREE.MathUtils.damp(camera.position.z, _camPos.z, 6.5, dt);
-        controlsRef.current.target.x = THREE.MathUtils.damp(
-          controlsRef.current.target.x,
-          _camTarget.x,
-          6.5,
-          dt
-        );
-        controlsRef.current.target.y = THREE.MathUtils.damp(
-          controlsRef.current.target.y,
-          _camTarget.y,
-          6.5,
-          dt
-        );
-        controlsRef.current.target.z = THREE.MathUtils.damp(
-          controlsRef.current.target.z,
-          _camTarget.z,
-          6.5,
-          dt
-        );
-
-        if (
-          camera.position.distanceTo(_camPos) < 0.03 &&
-          controlsRef.current.target.distanceTo(_camTarget) < 0.02
-        ) {
-          transitioningCamRef.current = false;
-        } else {
-          needsMoreFrames = true;
-        }
+        invalidate();
       }
-      controlsRef.current.update();
     }
 
-    const activeAnim = (isPlaying && !isSoftwareGl && !reducedMotion) || burstIntensityRef.current > 0.01;
-    if (activeAnim) {
-      const effectiveSpeed = flowSpeed * (1 + burstIntensityRef.current * 2.4);
-      simTimeRef.current += dt * effectiveSpeed;
-      const t = simTimeRef.current;
+    if (burstIntensityRef.current > 0) {
+      burstIntensityRef.current = Math.max(0, burstIntensityRef.current - dt * 0.85);
+    }
 
-      if (burstIntensityRef.current > 0.005) {
-        burstIntensityRef.current = Math.max(0, burstIntensityRef.current - dt * 0.9);
+    const activePlay = isPlaying && !reducedMotion;
+    const speedMult = activePlay ? flowSpeed + burstIntensityRef.current * 3.4 : 0;
+    simTimeRef.current += dt * speedMult;
+    const t = simTimeRef.current;
+
+    // Subtle Hover on Main Power BI Dashboard
+    if (mainBoardGroupRef.current) {
+      mainBoardGroupRef.current.position.y = 1.12 + (activePlay ? Math.sin(t * 1.35) * 0.045 : 0);
+    }
+
+    // Animate 3D Extruded Power BI Bars & Trendline Spheres
+    for (let i = 0; i < BAR_BASE_HEIGHTS.length; i++) {
+      const baseH = BAR_BASE_HEIGHTS[i];
+      const node = nodes[i];
+      const isSel = selectedDivisionId === node?.id;
+      const wave = activePlay ? Math.sin(t * 2.1 + i * 0.6) * 0.13 : 0;
+      const boost = burstIntensityRef.current * 0.24 + (isSel ? 0.18 : 0);
+      const h = Math.max(0.24, baseH + wave + boost);
+
+      const barMesh = barMeshRefs.current[i];
+      if (barMesh) {
+        barMesh.scale.y = h;
       }
-
-      if (rimLightRef.current) {
-        rimLightRef.current.intensity = 3.2 + burstIntensityRef.current * 4.2;
-      }
-
-      // Subtle pointer-reactive parallax tilt on the central holographic monitor
-      if (mainBoardGroupRef.current) {
-        const targetRotY = state.pointer.x * 0.045;
-        const targetRotX = -state.pointer.y * 0.03;
-        mainBoardGroupRef.current.rotation.y = THREE.MathUtils.damp(
-          mainBoardGroupRef.current.rotation.y,
-          targetRotY,
-          5,
-          dt
-        );
-        mainBoardGroupRef.current.rotation.x = THREE.MathUtils.damp(
-          mainBoardGroupRef.current.rotation.x,
-          targetRotX,
-          5,
-          dt
-        );
-      }
-
-      divisionNodes.forEach((node, idx) => {
-        const barMesh = barMeshRefs.current[idx];
-        const isSel = selectedDivisionId === node.id;
-        const pulseScale =
+      const sphereMesh = trendNodeRefs.current[i];
+      if (sphereMesh) {
+        sphereMesh.position.y = BAR_BASE_Y + h + 0.24;
+        const pulse =
           1 +
-          Math.sin(t * 2.5 + idx * 0.65) * (0.05 + burstIntensityRef.current * 0.14) +
-          (isSel ? 0.14 : 0);
-        if (barMesh) {
-          barMesh.scale.y = node.height * pulseScale;
-        }
-        const tNode = trendNodeRefs.current[idx];
-        if (tNode) {
-          const s =
-            1 +
-            Math.sin(t * 3.8 + idx) * 0.16 +
-            burstIntensityRef.current * 0.35 +
-            (isSel ? 0.25 : 0);
-          tNode.scale.setScalar(s);
-        }
-      });
-
-      FLOATING_ECOSYSTEM_CARDS.forEach((spec, idx) => {
-        const cardGroup = floatingCardRefs.current[idx];
-        if (cardGroup) {
-          cardGroup.position.y = spec.basePos[1] + Math.sin(t * 1.6 + spec.phase) * 0.045;
-          cardGroup.rotation.y = THREE.MathUtils.damp(
-            cardGroup.rotation.y,
-            Math.sin(t * 1.1 + spec.phase) * 0.06 + state.pointer.x * 0.08,
-            5,
-            dt
-          );
-        }
-        const halo = haloRefs.current[idx];
-        if (halo) {
-          const hs = 1 + Math.sin(t * 2.8 + spec.phase) * 0.05 + burstIntensityRef.current * 0.12;
-          halo.scale.setScalar(hs);
-        }
-      });
-
-      // Interactive 3D Floating Gyroscope Nodes (natural floating, rotation, depth)
-      if (leftFloatingGyroRef.current) {
-        leftFloatingGyroRef.current.position.y = 1.52 + Math.sin(t * 1.8) * 0.11;
-        leftFloatingGyroRef.current.rotation.y += dt * 0.85;
-        leftFloatingGyroRef.current.rotation.x = Math.sin(t * 1.2) * 0.25 + state.pointer.y * 0.18;
+          (activePlay ? Math.sin(t * 4 + i) * 0.18 : 0) +
+          burstIntensityRef.current * 0.45 +
+          (isSel ? 0.25 : 0);
+        sphereMesh.scale.setScalar(pulse);
       }
-      if (leftGyroRingRef.current) {
-        leftGyroRingRef.current.rotation.z -= dt * 1.4;
-      }
-      if (rightFloatingGyroRef.current) {
-        rightFloatingGyroRef.current.position.y = 1.52 + Math.cos(t * 1.75) * 0.11;
-        rightFloatingGyroRef.current.rotation.y -= dt * 0.9;
-        rightFloatingGyroRef.current.rotation.x = Math.cos(t * 1.25) * 0.25 - state.pointer.y * 0.18;
-      }
-      if (rightGyroRingRef.current) {
-        rightGyroRingRef.current.rotation.z += dt * 1.45;
-      }
-
-      const gearMultiplier = 1 + burstIntensityRef.current * 2.8;
-      if (mainGearRef.current) mainGearRef.current.rotation.z -= dt * 0.95 * gearMultiplier;
-      if (emeraldGearRef.current) emeraldGearRef.current.rotation.z += dt * 1.38 * gearMultiplier;
-      if (whiteGearRef.current) whiteGearRef.current.rotation.z += dt * 1.72 * gearMultiplier;
-
-      conduitPipes.pulses.forEach((p, idx) => {
-        const mesh = pulseMeshRefs.current[idx];
-        if (!mesh) return;
-        const progress = (p.offset + t * p.speed) % 1;
-        const pt = conduitPipes.curves[p.curveIndex].getPointAt(progress);
-        mesh.position.copy(pt);
-        const s = 1 + Math.sin((t * 6 + idx) % Math.PI) * 0.28 + burstIntensityRef.current * 0.55;
-        mesh.scale.setScalar(s);
-      });
-
-      if (dustPointsRef.current) {
-        dustPointsRef.current.rotation.y = t * 0.025;
-      }
-
-      needsMoreFrames = true;
     }
 
-    if (needsMoreFrames && !isSoftwareGl) {
-      invalidate();
+    // Float 6 Glassmorphic App Tiles
+    for (let i = 0; i < TILE_CONFIGS.length; i++) {
+      const tileGroup = floatingTileRefs.current[i];
+      if (tileGroup) {
+        tileGroup.position.y =
+          TILE_CONFIGS[i].pos[1] + (activePlay ? Math.sin(t * 1.75 + i * 0.95) * 0.08 : 0);
+      }
+    }
+
+    // Rotate Precision-Machined Interlocking Gears
+    if (primaryGearRef.current) {
+      primaryGearRef.current.rotation.z -= dt * 0.72 * speedMult;
+    }
+    if (secondaryEmeraldGearRef.current) {
+      secondaryEmeraldGearRef.current.rotation.z += dt * 0.98 * speedMult;
+    }
+    if (tertiaryWhiteGearRef.current) {
+      tertiaryWhiteGearRef.current.rotation.z += dt * 1.12 * speedMult;
+    }
+
+    // Rotate & Hover Financial Ledger Crystal + Coin Stacks
+    if (ledgerCrystalRef.current) {
+      ledgerCrystalRef.current.rotation.y += dt * 0.85 * speedMult;
+      ledgerCrystalRef.current.position.y = 1.85 + (activePlay ? Math.sin(t * 1.8) * 0.09 : 0);
+    }
+    if (coinStackARef.current) {
+      coinStackARef.current.rotation.y = activePlay ? Math.sin(t * 0.7) * 0.12 : 0;
+    }
+    if (coinStackBRef.current) {
+      coinStackBRef.current.rotation.y = activePlay ? -Math.sin(t * 0.7) * 0.12 : 0;
+    }
+
+    // Advance Fiber-Optic Conduit Pulses
+    for (let i = 0; i < conduitData.pulses.length; i++) {
+      const p = conduitData.pulses[i];
+      const mesh = pulseMeshRefs.current[i];
+      if (mesh) {
+        if (speedMult > 0) {
+          p.progress = (p.progress + dt * p.speed * speedMult) % 1;
+        }
+        const pt = p.curve.getPointAt(p.progress);
+        mesh.position.copy(pt);
+        mesh.scale.setScalar(1 + burstIntensityRef.current * 0.85);
+      }
+    }
+
+    if (dustPointsRef.current) {
+      dustPointsRef.current.rotation.y = t * 0.035;
+    }
+
+    if (coreLightRef.current) {
+      coreLightRef.current.intensity =
+        3.4 + (activePlay ? Math.sin(t * 2.4) * 0.55 : 0) + burstIntensityRef.current * 3.8;
     }
   });
 
-  const bgFogColor = '#0A101D';
-  const coinHeights = [5, 8, 11];
-
   return (
     <>
-      <StudioEnv />
-      <color attach="background" args={[bgFogColor]} />
-      <fogExp2 attach="fog" args={[bgFogColor, 0.024]} />
+      <color attach="background" args={['#090D16']} />
+      <fogExp2 attach="fog" args={['#090D16', 0.026]} />
+      <StudioSoftboxEnv />
 
-      {/* Realistic Studio & Command Room Architectural Lighting */}
-      <ambientLight color="#DBEAFE" intensity={0.75} />
-      <directionalLight position={[6, 11, 8]} intensity={2.2} color="#FFFFFF" />
+      {/* Studio Three-Point & Emerald Rim Lighting */}
+      <hemisphereLight args={['#F8FAFC', '#0F172A', 0.65]} />
+      <directionalLight position={[7, 13, 9]} intensity={1.85} color="#FFFFFF" />
       <pointLight
-        ref={rimLightRef}
-        position={[0, 2.4, -2.1]}
+        ref={coreLightRef}
+        position={[0, 2.2, 2.2]}
+        intensity={3.6}
+        distance={20}
         color="#10B981"
-        intensity={3.2}
-        distance={24}
       />
-      <directionalLight position={[-7, 4, -4]} intensity={1.2} color="#38BDF8" />
-      <pointLight position={[0, -1.1, 2.6]} color="#34D399" intensity={1.5} distance={14} />
+      <directionalLight position={[-8, 5, -7]} intensity={1.15} color="#34D399" />
 
-      {/* Realistic 3D Enterprise BI & SAP Data Command Room Background & Structural Mounts */}
-      <EnterpriseCommandRoomArchitecture accentColor="#10B981" />
+      {/* Studio Reflective Floor & Architectural Grid */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.35, 0]}>
+        <planeGeometry args={[48, 48]} />
+        <meshStandardMaterial color="#090D16" roughness={0.24} metalness={0.82} />
+      </mesh>
+      <gridHelper args={[36, 36, '#10B981', '#1E293B']} position={[0, -2.34, 0]} />
 
-      {/* 1. Sleek Executive Console Pedestal Base */}
-      <group position={[0, -1.75, 0.4]}>
-        <mesh position={[0, -0.22, -0.4]}>
-          <cylinderGeometry args={[0.92, 1.38, 0.5, 32]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.78} roughness={0.26} />
+      {/* Frosted Glass Architectural Backdrop Partition */}
+      <mesh position={[0, 1.4, -2.4]}>
+        <boxGeometry args={[14, 7.5, 0.14]} />
+        <meshPhysicalMaterial
+          color="#1E293B"
+          roughness={0.18}
+          metalness={0.2}
+          transmission={0.45}
+          transparent
+          opacity={0.32}
+        />
+      </mesh>
+
+      {/* Executive Matte-Black & Brushed-Steel Workstation Console */}
+      <group position={[0, -1.75, 0.45]}>
+        {/* Pedestal */}
+        <mesh position={[0, -0.05, 0]}>
+          <cylinderGeometry args={[0.68, 1.15, 1.2, 36]} />
+          <meshStandardMaterial color="#111827" roughness={0.28} metalness={0.85} />
         </mesh>
-        <mesh position={[0, 0.08, 0]}>
-          <boxGeometry args={[5.5, 0.16, 2.05]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.75} roughness={0.25} />
+
+        {/* Brushed Steel & Matte Black Desk Surface */}
+        <mesh position={[0, 0.56, 0]}>
+          <boxGeometry args={[6.2, 0.16, 2.25]} />
+          <meshStandardMaterial color="#1E293B" roughness={0.22} metalness={0.88} />
         </mesh>
-        <mesh position={[0, 0.08, 0]}>
-          <boxGeometry args={[5.58, 0.045, 2.12]} />
+
+        {/* Crisp White Top Inlay */}
+        <mesh position={[0, 0.65, 0]}>
+          <boxGeometry args={[5.95, 0.03, 2.0]} />
+          <meshStandardMaterial color="#F8FAFC" roughness={0.3} metalness={0.2} />
+        </mesh>
+
+        {/* Emerald LED Edge Strip */}
+        <mesh position={[0, 0.49, 0]}>
+          <boxGeometry args={[6.26, 0.045, 2.31]} />
           <meshStandardMaterial
             color="#10B981"
-            emissive="#059669"
-            emissiveIntensity={0.65}
-            metalness={0.4}
+            emissive="#10B981"
+            emissiveIntensity={1.1}
             roughness={0.2}
           />
         </mesh>
-        <mesh position={[0, 0.23, 0.56]} rotation={[-0.36, 0, 0]}>
-          <boxGeometry args={[1.85, 0.06, 0.72]} />
-          <meshStandardMaterial color="#334155" metalness={0.55} roughness={0.35} />
+
+        {/* Executive Command Tablet on Desk */}
+        <mesh
+          position={[0, 0.72, 0.18]}
+          rotation={[0.22, 0, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            burstIntensityRef.current = 1.0;
+            invalidate();
+          }}
+        >
+          <boxGeometry args={[1.9, 0.07, 1.25]} />
+          <meshStandardMaterial color="#090D16" roughness={0.18} metalness={0.92} />
         </mesh>
-        <mesh position={[0, 0.26, 0.56]} rotation={[-0.36 - Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.68, 0.58]} />
-          <meshBasicMaterial color="#10B981" transparent opacity={0.42} />
+        <mesh position={[0, 0.76, 0.17]} rotation={[-Math.PI / 2 + 0.22, 0, 0]}>
+          <planeGeometry args={[1.76, 1.12]} />
+          <meshStandardMaterial
+            color="#10B981"
+            emissive="#059669"
+            emissiveIntensity={0.55}
+            roughness={0.1}
+          />
         </mesh>
       </group>
 
-      {/* 2. Central Power BI Upright Glass Monitor + 8 Interactive Extruded 3D Division Bars */}
-      <group ref={mainBoardGroupRef} position={[0, 1.05, 0]}>
+      {/* Central Power BI Glassmorphic Dashboard & Extruded 3D Chart */}
+      <group ref={mainBoardGroupRef} position={[0, 1.12, 0]}>
+        {/* Main Glass Panel with High-DPI Power BI Canvas Texture */}
         <mesh
           onClick={(e) => {
             e.stopPropagation();
             onSelectDivision(null);
           }}
         >
-          <boxGeometry args={[5.35, 3.32, 0.14]} />
+          <boxGeometry args={[5.75, 3.55, 0.12]} />
           <meshPhysicalMaterial
-            color="#0F172A"
-            metalness={0.2}
+            map={boardTexture}
+            color="#FFFFFF"
             roughness={0.14}
-            transmission={0.35}
+            metalness={0.08}
+            transmission={0.18}
             transparent
-            opacity={0.95}
+            opacity={0.98}
           />
         </mesh>
 
-        <mesh position={[0, 0, -0.02]}>
-          <boxGeometry args={[5.48, 3.45, 0.1]} />
-          <meshStandardMaterial color="#334155" metalness={0.68} roughness={0.3} />
+        {/* Brushed Aluminum Bezel Frame */}
+        <mesh position={[0, 0, -0.04]}>
+          <boxGeometry args={[5.91, 3.71, 0.08]} />
+          <meshStandardMaterial color="#64748B" roughness={0.22} metalness={0.9} />
         </mesh>
 
-        <mesh position={[0, 0, 0.08]}>
-          <planeGeometry args={[5.18, 3.18]} />
-          <meshBasicMaterial map={boardTexture} transparent />
-        </mesh>
-
-        {/* 8 Extruded 3D Rising Bars on the Board Face */}
-        {divisionNodes.map((node, idx) => {
-          const xPos = -1.96 + idx * 0.56;
-          const isSelected = selectedDivisionId === node.id;
-          const isDimmed = selectedDivisionId !== null && !isSelected;
-          const isEmeraldBar = idx % 2 === 1 || isSelected;
-
+        {/* 3D Extruded Financial Bars (Alternating Crisp White & Luminous Emerald) */}
+        {BAR_BASE_HEIGHTS.map((h, idx) => {
+          const node = nodes[idx];
+          const isSelected = selectedDivisionId === node?.id;
+          const isEmerald = idx % 2 === 1 || idx === BAR_BASE_HEIGHTS.length - 1 || isSelected;
           return (
             <mesh
-              key={node.id}
+              key={node?.id ?? idx}
               ref={(el) => {
                 barMeshRefs.current[idx] = el;
               }}
-              geometry={barUnitGeo}
-              position={[xPos, -0.98, 0.16]}
-              scale={[1, node.height, 1]}
+              geometry={barBoxGeo}
+              position={[BAR_START_X + idx * BAR_GAP, BAR_BASE_Y, 0.18]}
+              scale={[1, h, 1]}
               onClick={(e) => {
                 e.stopPropagation();
-                onSelectDivision(isSelected ? null : node);
+                if (node) {
+                  onSelectDivision(isSelected ? null : node);
+                }
+                burstIntensityRef.current = 0.85;
+                invalidate();
               }}
               onPointerOver={() => {
                 document.body.style.cursor = 'pointer';
@@ -1149,313 +1083,224 @@ function HolographicEcosystemRig({
                 document.body.style.cursor = 'auto';
               }}
             >
-              <meshStandardMaterial
-                color={isSelected ? '#34D399' : isEmeraldBar ? '#10B981' : '#E2E8F0'}
-                emissive={isSelected ? '#10B981' : isEmeraldBar ? '#059669' : '#1E293B'}
-                emissiveIntensity={isSelected ? 0.85 : isEmeraldBar ? 0.5 : 0.18}
-                metalness={isEmeraldBar ? 0.4 : 0.25}
-                roughness={0.2}
-                transparent={isDimmed}
-                opacity={isDimmed ? 0.42 : 1}
+              <meshPhysicalMaterial
+                color={isSelected ? '#34D399' : isEmerald ? '#10B981' : '#F8FAFC'}
+                emissive={isSelected ? '#10B981' : isEmerald ? '#059669' : '#334155'}
+                emissiveIntensity={isSelected ? 0.85 : isEmerald ? 0.52 : 0.18}
+                roughness={0.18}
+                metalness={0.35}
+                clearcoat={0.8}
               />
             </mesh>
           );
         })}
 
-        {/* 3D Glowing Emerald Trend Line Tube + Pulsing Nodes + Peak Arrow Cone */}
-        <mesh geometry={trendLineData.tubeGeo}>
+        {/* Smooth 3D Spline Trendline & Data Spheres */}
+        <mesh geometry={trendTubeGeo}>
           <meshStandardMaterial
             color="#34D399"
             emissive="#10B981"
-            emissiveIntensity={0.85}
-            roughness={0.18}
-            metalness={0.3}
+            emissiveIntensity={1.4}
+            roughness={0.1}
           />
         </mesh>
 
-        {trendLineData.points.map((pt, idx) => {
-          const node = divisionNodes[idx];
-          const isSelected = selectedDivisionId === node.id;
-          return (
-            <mesh
-              key={node.id}
-              ref={(el) => {
-                trendNodeRefs.current[idx] = el;
-              }}
-              position={pt}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectDivision(isSelected ? null : node);
-              }}
-            >
-              <sphereGeometry args={[0.088, 16, 16]} />
-              <meshStandardMaterial
-                color="#F8FAFC"
-                emissive={isSelected ? '#34D399' : '#10B981'}
-                emissiveIntensity={isSelected ? 1.1 : 0.7}
-                roughness={0.15}
-              />
-            </mesh>
-          );
-        })}
-
-        <mesh
-          position={[
-            trendLineData.lastPt.x + 0.16,
-            trendLineData.lastPt.y + 0.12,
-            trendLineData.lastPt.z,
-          ]}
-          rotation={[0, 0, -Math.PI / 5]}
-        >
-          <coneGeometry args={[0.12, 0.28, 16]} />
-          <meshStandardMaterial
-            color="#10B981"
-            emissive="#059669"
-            emissiveIntensity={0.65}
-            roughness={0.2}
-          />
-        </mesh>
+        {BAR_BASE_HEIGHTS.map((h, idx) => (
+          <mesh
+            key={`trend-node-${idx}`}
+            ref={(el) => {
+              trendNodeRefs.current[idx] = el;
+            }}
+            position={[BAR_START_X + idx * BAR_GAP, BAR_BASE_Y + h + 0.24, 0.34]}
+          >
+            <sphereGeometry args={[0.068, 18, 18]} />
+            <meshStandardMaterial
+              color="#FFFFFF"
+              emissive="#10B981"
+              emissiveIntensity={1.5}
+              roughness={0.15}
+            />
+          </mesh>
+        ))}
       </group>
 
-      {/* 3. Stanchion-Mounted Power Platform & SAP Business One Satellite Display Panels */}
-      {FLOATING_ECOSYSTEM_CARDS.map((card, idx) => (
+      {/* 6 Floating Glassmorphic App Tiles (Power BI, Power Apps, Automate, SAP B1 API, ACCA/FIA, Forecast BI) */}
+      {TILE_CONFIGS.map((cfg, idx) => (
         <group
-          key={card.id}
+          key={cfg.title}
           ref={(el) => {
-            floatingCardRefs.current[idx] = el;
+            floatingTileRefs.current[idx] = el;
           }}
-          position={card.basePos}
+          position={cfg.pos}
+          onClick={(e) => {
+            e.stopPropagation();
+            burstIntensityRef.current = 1.0;
+            invalidate();
+          }}
+          onPointerOver={() => {
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            document.body.style.cursor = 'auto';
+          }}
         >
-          <mesh>
-            <boxGeometry args={[1.14, 1.14, 0.08]} />
-            <meshStandardMaterial color="#1E293B" metalness={0.75} roughness={0.26} />
+          <mesh geometry={roundedTileGeo}>
+            <meshPhysicalMaterial
+              color="#1E293B"
+              roughness={0.18}
+              metalness={0.75}
+              clearcoat={1.0}
+            />
           </mesh>
-          <mesh
-            ref={(el) => {
-              haloRefs.current[idx] = el;
-            }}
-            position={[0, 0, -0.02]}
-          >
-            <ringGeometry args={[0.64, 0.69, 32]} />
-            <meshBasicMaterial color="#10B981" side={THREE.DoubleSide} transparent opacity={0.68} />
-          </mesh>
-          <mesh position={[0, 0, 0.05]}>
-            <planeGeometry args={[1.06, 1.06]} />
-            <meshBasicMaterial map={badgeTextures[idx]} transparent />
+          <mesh position={[0, 0, 0.085]}>
+            <planeGeometry args={[1.1, 1.1]} />
+            <meshBasicMaterial map={tileTextures[idx]} transparent />
           </mesh>
         </group>
       ))}
 
-      {/* 4. Left Finance Wing: Pedestal-Mounted Coin Cylinders + Stanchion-Mounted Portfolio Display */}
-      <group position={[-3.45, -1.15, 0.75]}>
-        <mesh position={[0, -0.1, 0]}>
-          <cylinderGeometry args={[1.12, 1.26, 0.2, 32]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.78} roughness={0.25} />
-        </mesh>
-        <mesh position={[0, 0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.15, 0.03, 16, 48]} />
-          <meshStandardMaterial color="#10B981" emissive="#059669" emissiveIntensity={0.65} />
-        </mesh>
+      {/* Left Wing: Photorealistic Finance Coins & Crystalline Ledger Octahedron */}
+      <group
+        position={[-3.75, -1.25, 0.85]}
+        onClick={(e) => {
+          e.stopPropagation();
+          const finNode = nodes.find((n) => n.id === 'fin') ?? nodes[0] ?? null;
+          onSelectDivision(finNode);
+          burstIntensityRef.current = 1.0;
+          invalidate();
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto';
+        }}
+      >
+        {coinStacks.map((st, sIdx) => (
+          <group
+            key={st.id}
+            ref={sIdx === 0 ? coinStackARef : sIdx === 1 ? coinStackBRef : undefined}
+            position={[st.x, 0, st.z]}
+          >
+            {Array.from({ length: st.count }, (_, cIdx) => (
+              <mesh key={cIdx} position={[0, cIdx * 0.115, 0]}>
+                <cylinderGeometry args={[0.42, 0.42, 0.095, 36]} />
+                <meshStandardMaterial
+                  color={st.isEmerald ? '#10B981' : '#F8FAFC'}
+                  emissive={st.isEmerald ? '#064E3B' : '#1E293B'}
+                  emissiveIntensity={0.3}
+                  roughness={0.18}
+                  metalness={0.92}
+                />
+              </mesh>
+            ))}
+          </group>
+        ))}
 
-        {coinHeights.map((count, stackIdx) => {
-          const x = -0.46 + stackIdx * 0.46;
-          const z = stackIdx === 1 ? -0.18 : 0.14;
-          return (
-            <group key={stackIdx} position={[x, 0, z]}>
-              {Array.from({ length: count }).map((_, coinIdx) => {
-                const isTopOrAccent = coinIdx === count - 1 || coinIdx % 3 === 0;
-                return (
-                  <mesh key={coinIdx} position={[0, coinIdx * 0.095 + 0.04, 0]}>
-                    <cylinderGeometry args={[0.31, 0.31, 0.078, 24]} />
-                    <meshStandardMaterial
-                      color={isTopOrAccent ? '#10B981' : '#E2E8F0'}
-                      emissive={isTopOrAccent ? '#059669' : '#000000'}
-                      emissiveIntensity={isTopOrAccent ? 0.48 : 0}
-                      metalness={isTopOrAccent ? 0.45 : 0.88}
-                      roughness={0.2}
-                    />
-                  </mesh>
-                );
-              })}
-            </group>
-          );
-        })}
-
-        {/* Physical Support Pole for Mini Finance Badge */}
-        <mesh position={[0, 0.85, -0.35]}>
-          <cylinderGeometry args={[0.04, 0.04, 1.65, 12]} />
-          <meshStandardMaterial color="#475569" metalness={0.85} roughness={0.22} />
-        </mesh>
-        <mesh ref={financeMiniCardRef} position={[0, 1.68, -0.32]}>
-          <planeGeometry args={[0.92, 0.92]} />
-          <meshBasicMaterial map={financeCardTexture} transparent side={THREE.DoubleSide} />
-        </mesh>
-      </group>
-
-      {/* 5. Right Automation Wing: Axle-Mounted Counter-Rotating Interlocking 3D Gears */}
-      <group position={[3.55, -0.45, 0.65]}>
-        <ProceduralGear
-          gearRef={mainGearRef}
-          position={[0, 0.18, 0]}
-          outerRadius={0.86}
-          thickness={0.22}
-          teethCount={12}
-          bodyColor="#334155"
-          hubColor="#F8FAFC"
-        />
-        <ProceduralGear
-          gearRef={emeraldGearRef}
-          position={[0.96, -0.42, 0.12]}
-          outerRadius={0.56}
-          thickness={0.22}
-          teethCount={9}
-          bodyColor="#10B981"
-          hubColor="#1E293B"
-          emissive="#059669"
-          emissiveIntensity={0.55}
-        />
-        <ProceduralGear
-          gearRef={whiteGearRef}
-          position={[-0.78, -0.58, -0.08]}
-          outerRadius={0.46}
-          thickness={0.18}
-          teethCount={8}
-          bodyColor="#F8FAFC"
-          hubColor="#10B981"
-        />
-      </group>
-
-      {/* 6. Translucent Emerald Glass Conduits + 20 Flowing Energy Pulse Particles */}
-      {conduitPipes.tubeGeos.map((geo, idx) => (
-        <mesh key={idx} geometry={geo}>
+        {/* Floating Crystalline Emerald Octahedron (ACCA / IFRS Ledger Core) */}
+        <mesh ref={ledgerCrystalRef} position={[-0.1, 1.85, 0.1]}>
+          <octahedronGeometry args={[0.58, 0]} />
           <meshPhysicalMaterial
             color="#10B981"
             emissive="#059669"
-            emissiveIntensity={0.32}
-            roughness={0.2}
-            transmission={0.6}
+            emissiveIntensity={0.35}
+            roughness={0.08}
+            metalness={0.15}
+            transmission={0.65}
+            thickness={0.8}
+            ior={1.5}
+          />
+        </mesh>
+      </group>
+
+      {/* Right Wing: Precision-Machined Interlocking Power Automate Gears */}
+      <group
+        position={[3.8, -0.45, 0.75]}
+        onClick={(e) => {
+          e.stopPropagation();
+          burstIntensityRef.current = 1.0;
+          invalidate();
+        }}
+        onPointerOver={() => {
+          document.body.style.cursor = 'pointer';
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = 'auto';
+        }}
+      >
+        <PrecisionGear
+          gearRef={primaryGearRef}
+          position={[0, 0.48, 0]}
+          radius={0.78}
+          teeth={12}
+          thickness={0.2}
+          colorHex="#94A3B8"
+          emissiveHex="#1E293B"
+        />
+        <PrecisionGear
+          gearRef={secondaryEmeraldGearRef}
+          position={[-0.88, -0.35, 0.08]}
+          radius={0.54}
+          teeth={9}
+          thickness={0.2}
+          colorHex="#10B981"
+          emissiveHex="#059669"
+        />
+        <PrecisionGear
+          gearRef={tertiaryWhiteGearRef}
+          position={[0.78, -0.45, -0.05]}
+          radius={0.46}
+          teeth={8}
+          thickness={0.18}
+          colorHex="#F8FAFC"
+          emissiveHex="#334155"
+        />
+      </group>
+
+      {/* 7 Fiber-Optic Glass Conduits & High-Speed Data Stream Pulses */}
+      {conduitData.tubeGeos.map((geo, idx) => (
+        <mesh key={`conduit-${idx}`} geometry={geo}>
+          <meshPhysicalMaterial
+            color="#10B981"
+            emissive="#059669"
+            emissiveIntensity={0.3}
             transparent
-            opacity={0.45}
+            opacity={0.34}
+            roughness={0.08}
           />
         </mesh>
       ))}
 
-      {conduitPipes.pulses.map((p, idx) => (
+      {conduitData.pulses.map((p, idx) => (
         <mesh
-          key={idx}
+          key={`pulse-${idx}`}
           ref={(el) => {
             pulseMeshRefs.current[idx] = el;
           }}
           position={p.initialPos}
         >
-          <sphereGeometry args={[0.055, 12, 12]} />
-          <meshBasicMaterial color="#6EE7B7" />
+          <sphereGeometry args={[0.052, 12, 12]} />
+          <meshBasicMaterial color={p.isWhite ? '#FFFFFF' : '#34D399'} />
         </mesh>
       ))}
 
-      {/* 7. Interactive 3D Floating Precision Gyroscope Telemetry Nodes */}
-      <group
-        ref={leftFloatingGyroRef}
-        position={[-2.95, 1.52, 0.88]}
-        onClick={(e) => {
-          e.stopPropagation();
-          burstIntensityRef.current = 1.0;
-          invalidate();
-        }}
-        onPointerOver={() => {
-          document.body.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = 'auto';
-        }}
-      >
-        {/* Primary Crystalline Octahedron Core */}
-        <mesh>
-          <octahedronGeometry args={[0.21, 0]} />
-          <meshStandardMaterial
-            color="#34D399"
-            emissive="#10B981"
-            emissiveIntensity={0.75}
-            metalness={0.45}
-            roughness={0.16}
-          />
-        </mesh>
-        {/* Secondary Brushed Titanium Gimbal Ring */}
-        <mesh ref={leftGyroRingRef} rotation={[Math.PI / 3, 0.3, 0]}>
-          <torusGeometry args={[0.34, 0.024, 14, 36]} />
-          <meshStandardMaterial color="#E2E8F0" metalness={0.88} roughness={0.18} />
-        </mesh>
-        {/* Accent Emerald Outer Ring */}
-        <mesh rotation={[-Math.PI / 4, 0, Math.PI / 6]}>
-          <torusGeometry args={[0.42, 0.016, 12, 36]} />
-          <meshStandardMaterial
-            color="#10B981"
-            emissive="#059669"
-            emissiveIntensity={0.6}
-            metalness={0.5}
-            roughness={0.22}
-          />
-        </mesh>
-      </group>
-
-      <group
-        ref={rightFloatingGyroRef}
-        position={[2.95, 1.52, 0.88]}
-        onClick={(e) => {
-          e.stopPropagation();
-          burstIntensityRef.current = 1.0;
-          invalidate();
-        }}
-        onPointerOver={() => {
-          document.body.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          document.body.style.cursor = 'auto';
-        }}
-      >
-        <mesh>
-          <octahedronGeometry args={[0.21, 0]} />
-          <meshStandardMaterial
-            color="#38BDF8"
-            emissive="#0284C7"
-            emissiveIntensity={0.72}
-            metalness={0.45}
-            roughness={0.16}
-          />
-        </mesh>
-        <mesh ref={rightGyroRingRef} rotation={[-Math.PI / 3, -0.3, 0]}>
-          <torusGeometry args={[0.34, 0.024, 14, 36]} />
-          <meshStandardMaterial color="#E2E8F0" metalness={0.88} roughness={0.18} />
-        </mesh>
-        <mesh rotation={[Math.PI / 4, 0, -Math.PI / 6]}>
-          <torusGeometry args={[0.42, 0.016, 12, 36]} />
-          <meshStandardMaterial
-            color="#10B981"
-            emissive="#059669"
-            emissiveIntensity={0.6}
-            metalness={0.5}
-            roughness={0.22}
-          />
-        </mesh>
-      </group>
-
-      {/* 8. Subtle Ambient Data Dust Particles */}
-      <points ref={dustPointsRef} geometry={dustData}>
-        <pointsMaterial color="#34D399" size={0.048} transparent opacity={0.45} />
+      {/* Ambient Floating Data Dust */}
+      <points ref={dustPointsRef} geometry={dustGeo}>
+        <pointsMaterial color="#34D399" size={0.05} transparent opacity={0.5} />
       </points>
 
       <OrbitControls
         ref={controlsRef}
         enableZoom
-        minDistance={4.8}
-        maxDistance={16}
+        minDistance={4.4}
+        maxDistance={18.5}
         enablePan={false}
         enableDamping={!isSoftwareGl}
-        dampingFactor={0.06}
-        autoRotate={autoOrbit && !isSoftwareGl && !reducedMotion}
+        dampingFactor={0.065}
+        autoRotate={autoOrbit && !isSoftwareGl && !reducedMotion && isPlaying}
         autoRotateSpeed={0.45}
-        minPolarAngle={Math.PI * 0.14}
-        maxPolarAngle={Math.PI * 0.49}
+        minPolarAngle={0.32}
+        maxPolarAngle={Math.PI / 1.85}
         onStart={() => {
           transitioningCamRef.current = false;
         }}
@@ -1478,19 +1323,19 @@ export default function Architecture3DScene(props: Architecture3DSceneProps) {
 
   return (
     <Canvas
-      dpr={isSoftwareGl ? 1 : [1, 1.5]}
+      dpr={isSoftwareGl ? 1 : [1, 2]}
       frameloop="demand"
-      camera={{ position: [0, 1.85, 11.2], fov: 40, near: 0.1, far: 60 }}
+      camera={{ position: [0, 2.35, 11.4], fov: 42, near: 0.1, far: 100 }}
       gl={{
         antialias: !isSoftwareGl,
         alpha: false,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.18,
+        toneMappingExposure: 1.22,
       }}
       style={{ width: '100%', height: '100%' }}
     >
-      <HolographicEcosystemRig {...props} />
+      <StudioEcosystemRig {...props} />
       {isSoftwareGl && isVisible && !reducedMotion && (
         <SoftwareArchPacer
           active

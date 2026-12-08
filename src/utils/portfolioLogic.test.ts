@@ -5,11 +5,13 @@ import {
   computeCardTiltAndSpotlight,
   computeDivisionNodes3D,
   computeGanttPercentRange,
+  computePolyhedronFrameState,
   computeStaggerDelay,
   cycleLightboxIndex,
   filterProjectsByCategory,
   filterScreenshotsByCategory,
   getArchCameraTarget,
+  getHeroPolyhedronSpecs,
   getHighlightedVisualsForKpi,
   getIllustrativeScenarioData,
   getScenarioCameraTarget,
@@ -224,5 +226,35 @@ test('3D card tilt, spotlight coordinates, text reveal tokens, and stagger timin
   assert.equal(computeStaggerDelay(3, 0.05, 0.06, 0.4), 0.23);
   assert.equal(computeStaggerDelay(20, 0.05, 0.06, 0.4), 0.4);
 });
+
+test('Hero 3D floating polyhedron specs and frame state react to pointer depth and respect prefers-reduced-motion', () => {
+  const darkSpecs = getHeroPolyhedronSpecs('dark');
+  const lightSpecs = getHeroPolyhedronSpecs('light');
+  assert.equal(darkSpecs.length, 6);
+  assert.equal(lightSpecs.length, 6);
+  assert.ok(darkSpecs.some((s) => s.kind === 'icosahedron'));
+  assert.ok(darkSpecs.some((s) => s.kind === 'octahedron'));
+  assert.ok(darkSpecs.some((s) => s.kind === 'dodecahedron'));
+  assert.ok(darkSpecs.some((s) => s.kind === 'tetrahedron'));
+
+  const spec = darkSpecs[0];
+  // When reducedMotion is true, position and rotation stay frozen at base values
+  const frozenState = computePolyhedronFrameState(spec, 4.5, { x: 0.8, y: -0.6 }, true);
+  assert.deepEqual(frozenState.position, spec.basePosition);
+  assert.deepEqual(frozenState.rotation, spec.initialRotation);
+
+  // When reducedMotion is false, pointer movement shifts position proportionally to depthFactor
+  const neutralAtZero = computePolyhedronFrameState(spec, 0, { x: 0, y: 0 }, false);
+  const pointerRight = computePolyhedronFrameState(spec, 0, { x: 1, y: 0 }, false);
+  assert.ok(
+    pointerRight.position[0] > neutralAtZero.position[0],
+    'positive pointer X should shift polyhedron X positively according to depthFactor'
+  );
+  assert.ok(
+    pointerRight.rotation[1] > neutralAtZero.rotation[1],
+    'positive pointer X should tilt polyhedron Y rotation'
+  );
+});
+
 
 

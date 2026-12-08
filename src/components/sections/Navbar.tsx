@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import gsap from 'gsap';
 import { Download, Menu, X } from 'lucide-react';
 import { CV_URL, IDENTITY, NAV_LINKS } from '../../data/content';
+import { prefersReducedMotion } from '../../utils/device';
 import type { ThemeMode } from '../../utils/portfolioLogic';
 import { SlBrandLogo } from '../ui/BrandIcons';
 import { ThemeToggle } from '../ui/Primitives';
@@ -23,6 +25,84 @@ export function Navbar({
   onNavigate,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const brandLinkRef = useRef<HTMLAnchorElement>(null);
+  const logoSvgRef = useRef<SVGSVGElement>(null);
+  const wordmarkRef = useRef<HTMLDivElement>(null);
+
+  // GSAP entrance animation for the site logo in the header when the page first loads
+  useEffect(() => {
+    const linkEl = brandLinkRef.current;
+    const svgEl = logoSvgRef.current;
+    const wordmarkEl = wordmarkRef.current;
+    if (!linkEl || !svgEl) return;
+
+    if (prefersReducedMotion()) {
+      gsap.set([svgEl, wordmarkEl], { clearProps: 'all', opacity: 1, scale: 1 });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const outerRect = svgEl.querySelector('[data-logo-part="outer-rect"]');
+      const innerRect = svgEl.querySelector('[data-logo-part="inner-rect"]');
+      const biBars = svgEl.querySelectorAll('[data-logo-part="bi-bar"]');
+      const monograms = svgEl.querySelectorAll('[data-logo-part="monogram"], [data-logo-part="trend"]');
+
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      tl.fromTo(
+        svgEl,
+        { opacity: 0, scale: 0.72, rotate: -6, transformOrigin: '50% 50%' },
+        { opacity: 1, scale: 1, rotate: 0, duration: 0.62 }
+      );
+
+      if (outerRect) {
+        tl.fromTo(
+          outerRect,
+          { opacity: 0, scale: 0.84, transformOrigin: '50% 50%' },
+          { opacity: 1, scale: 1, duration: 0.52 },
+          0
+        );
+      }
+
+      if (innerRect) {
+        tl.fromTo(
+          innerRect,
+          { opacity: 0, scale: 0.88, transformOrigin: '50% 50%' },
+          { opacity: 1, scale: 1, duration: 0.48 },
+          0.08
+        );
+      }
+
+      if (biBars.length > 0) {
+        tl.fromTo(
+          biBars,
+          { opacity: 0, scaleY: 0.2, transformOrigin: '50% 100%' },
+          { opacity: 1, scaleY: 1, duration: 0.44, stagger: 0.055 },
+          0.14
+        );
+      }
+
+      if (monograms.length > 0) {
+        tl.fromTo(
+          monograms,
+          { opacity: 0, y: 2 },
+          { opacity: 1, y: 0, duration: 0.42, stagger: 0.04 },
+          0.18
+        );
+      }
+
+      if (wordmarkEl) {
+        tl.fromTo(
+          wordmarkEl,
+          { opacity: 0, x: -8 },
+          { opacity: 1, x: 0, duration: 0.5 },
+          0.16
+        );
+      }
+    }, linkEl);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -56,15 +136,20 @@ export function Navbar({
         />
 
         <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Single-line Brand Wordmark with GSAP Entrance Animation */}
           <a
+            ref={brandLinkRef}
             href="#about"
             onClick={(e) => handleLinkClick(e, 'about')}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
             aria-label="Suon Lysorng — Return to top"
           >
-            <SlBrandLogo className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-105" />
-            <div className="flex flex-col leading-none">
+            <SlBrandLogo
+              svgRef={logoSvgRef}
+              dataTestId="header-brand-logo-svg"
+              className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-105"
+            />
+            <div ref={wordmarkRef} className="flex flex-col leading-none">
               <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)]">
                 {IDENTITY.name}
               </span>

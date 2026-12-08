@@ -696,3 +696,175 @@ export function computeStaggerDelay(
   return Number(Math.min(maxDelaySec, raw).toFixed(3));
 }
 
+export type PolyhedronKind = 'icosahedron' | 'octahedron' | 'dodecahedron' | 'tetrahedron';
+
+export interface HeroPolyhedronSpec {
+  id: string;
+  kind: PolyhedronKind;
+  basePosition: [number, number, number];
+  radius: number;
+  depthFactor: number;
+  floatSpeed: number;
+  floatAmplitude: number;
+  phaseOffset: number;
+  initialRotation: [number, number, number];
+  rotationSpeed: [number, number, number];
+  surfaceColor: string;
+  wireColor: string;
+  opacity: number;
+}
+
+export interface PolyhedronFrameState {
+  position: [number, number, number];
+  rotation: [number, number, number];
+}
+
+/**
+ * Returns 6 subtle floating geometric polyhedron specifications for the HeroSection
+ * Three.js background layer, tuned for dark and light themes.
+ */
+export function getHeroPolyhedronSpecs(theme: ThemeMode): HeroPolyhedronSpec[] {
+  const isDark = theme === 'dark';
+  return [
+    {
+      id: 'poly-nw-icosa',
+      kind: 'icosahedron',
+      basePosition: [-5.1, 2.05, -1.2],
+      radius: 0.46,
+      depthFactor: 0.42,
+      floatSpeed: 0.72,
+      floatAmplitude: 0.16,
+      phaseOffset: 0.2,
+      initialRotation: [0.35, 0.52, 0.18],
+      rotationSpeed: [0.16, 0.24, 0.08],
+      surfaceColor: isDark ? '#112638' : '#E2EDF5',
+      wireColor: isDark ? '#10B981' : '#0F766E',
+      opacity: isDark ? 0.36 : 0.28,
+    },
+    {
+      id: 'poly-sw-octa',
+      kind: 'octahedron',
+      basePosition: [-4.55, -1.75, -0.7],
+      radius: 0.36,
+      depthFactor: 0.56,
+      floatSpeed: 0.86,
+      floatAmplitude: 0.14,
+      phaseOffset: 1.4,
+      initialRotation: [0.62, 0.21, 0.44],
+      rotationSpeed: [-0.21, 0.18, 0.12],
+      surfaceColor: isDark ? '#132B3A' : '#E6F2EE',
+      wireColor: isDark ? '#34D399' : '#10B981',
+      opacity: isDark ? 0.34 : 0.25,
+    },
+    {
+      id: 'poly-mid-dodeca',
+      kind: 'dodecahedron',
+      basePosition: [-0.75, 2.35, -2.1],
+      radius: 0.42,
+      depthFactor: 0.26,
+      floatSpeed: 0.64,
+      floatAmplitude: 0.12,
+      phaseOffset: 2.5,
+      initialRotation: [0.18, 0.74, 0.29],
+      rotationSpeed: [0.12, -0.19, 0.09],
+      surfaceColor: isDark ? '#162233' : '#E8EEF5',
+      wireColor: isDark ? '#38BDF8' : '#0F2942',
+      opacity: isDark ? 0.28 : 0.22,
+    },
+    {
+      id: 'poly-ne-octa',
+      kind: 'octahedron',
+      basePosition: [5.05, 2.15, -1.45],
+      radius: 0.44,
+      depthFactor: 0.38,
+      floatSpeed: 0.78,
+      floatAmplitude: 0.15,
+      phaseOffset: 3.6,
+      initialRotation: [0.48, 0.31, 0.65],
+      rotationSpeed: [0.19, 0.22, -0.11],
+      surfaceColor: isDark ? '#122938' : '#E3EFEA',
+      wireColor: isDark ? '#10B981' : '#0F766E',
+      opacity: isDark ? 0.34 : 0.26,
+    },
+    {
+      id: 'poly-se-icosa',
+      kind: 'icosahedron',
+      basePosition: [5.35, -1.85, -0.85],
+      radius: 0.5,
+      depthFactor: 0.5,
+      floatSpeed: 0.68,
+      floatAmplitude: 0.17,
+      phaseOffset: 4.7,
+      initialRotation: [0.27, 0.58, 0.41],
+      rotationSpeed: [-0.15, 0.21, 0.14],
+      surfaceColor: isDark ? '#102436' : '#E1ECF4',
+      wireColor: isDark ? '#38BDF8' : '#0284C7',
+      opacity: isDark ? 0.32 : 0.24,
+    },
+    {
+      id: 'poly-center-tetra',
+      kind: 'tetrahedron',
+      basePosition: [0.35, -2.2, -1.9],
+      radius: 0.34,
+      depthFactor: 0.3,
+      floatSpeed: 0.92,
+      floatAmplitude: 0.11,
+      phaseOffset: 5.4,
+      initialRotation: [0.51, 0.19, 0.37],
+      rotationSpeed: [0.22, -0.17, 0.15],
+      surfaceColor: isDark ? '#182838' : '#EBF1F6',
+      wireColor: isDark ? '#F2C811' : '#B8920A',
+      opacity: isDark ? 0.28 : 0.22,
+    },
+  ];
+}
+
+/**
+ * Deterministically computes a polyhedron's target 3D position and Euler rotation
+ * at a given timestamp and normalized pointer position (`[-1, 1]`), respecting
+ * `prefers-reduced-motion`.
+ */
+export function computePolyhedronFrameState(
+  spec: HeroPolyhedronSpec,
+  elapsedSec: number,
+  pointerNdc: { x: number; y: number },
+  reducedMotion: boolean
+): PolyhedronFrameState {
+  const [bx, by, bz] = spec.basePosition;
+  const [irx, iry, irz] = spec.initialRotation;
+
+  if (reducedMotion) {
+    return {
+      position: [bx, by, bz],
+      rotation: [irx, iry, irz],
+    };
+  }
+
+  const clampedX = Math.max(-1, Math.min(1, pointerNdc.x));
+  const clampedY = Math.max(-1, Math.min(1, pointerNdc.y));
+
+  const floatY = Math.sin(elapsedSec * spec.floatSpeed + spec.phaseOffset) * spec.floatAmplitude;
+  const floatX =
+    Math.cos(elapsedSec * (spec.floatSpeed * 0.65) + spec.phaseOffset) *
+    (spec.floatAmplitude * 0.45);
+
+  const parallaxX = clampedX * spec.depthFactor;
+  const parallaxY = clampedY * spec.depthFactor * 0.75;
+  const parallaxZ = (Math.abs(clampedX) + Math.abs(clampedY)) * spec.depthFactor * 0.18;
+
+  const [srx, sry, srz] = spec.rotationSpeed;
+  const rx = irx + elapsedSec * srx - clampedY * 0.28 * spec.depthFactor;
+  const ry = iry + elapsedSec * sry + clampedX * 0.35 * spec.depthFactor;
+  const rz = irz + elapsedSec * srz;
+
+  return {
+    position: [
+      Number((bx + floatX + parallaxX).toFixed(4)),
+      Number((by + floatY + parallaxY).toFixed(4)),
+      Number((bz + parallaxZ).toFixed(4)),
+    ],
+    rotation: [Number(rx.toFixed(4)), Number(ry.toFixed(4)), Number(rz.toFixed(4))],
+  };
+}
+
+
