@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Send } from 'lucide-react';
-import { IDENTITY } from '../../data/content';
+import { Check, Copy, ExternalLink, Linkedin, Mail, Send } from 'lucide-react';
+import { IDENTITY, LINKEDIN_URL } from '../../data/content';
 import { buildMailtoHref, type MailtoComposerInput } from '../../utils/portfolioLogic';
 import { Button, Reveal, SectionHeading } from '../ui/Primitives';
 
@@ -18,6 +18,18 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
     message: '',
   });
   const [errors, setErrors] = useState<Partial<Record<keyof MailtoComposerInput, string>>>({});
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(IDENTITY.email);
+      setCopiedEmail(true);
+      onNotify('Email address copied to clipboard.');
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      onNotify('Unable to access clipboard — copy lysorngsuon@gmail.com manually.');
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -38,117 +50,158 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
       className="py-16 sm:py-20 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-      <Reveal>
-        <SectionHeading
-          id="contact-heading"
-          title="Direct Inquiry"
-          subtitle="Available for corporate BI advisory, executive analytics masterclasses, and academic research collaboration."
-        />
-      </Reveal>
+        <Reveal>
+          <SectionHeading
+            id="contact-heading"
+            title="Direct Inquiry"
+            subtitle="Available for corporate BI advisory, executive analytics masterclasses, and academic research collaboration."
+          />
+        </Reveal>
 
-      <Reveal delay={0.04} className="mt-6">
-        <form onSubmit={handleSubmit} noValidate className="exec-card p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-            <h3 className="text-sm font-semibold text-[var(--text)]">
-              Send a message to {IDENTITY.name}
-            </h3>
-            <span className="font-mono-data text-[11px] text-[var(--muted)]">
-              mailto:{IDENTITY.email}
-            </span>
-          </div>
+        <Reveal delay={0.04} className="mt-6">
+          <form onSubmit={handleSubmit} noValidate className="exec-card p-5 sm:p-6 space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--border)]">
+              <div>
+                <h3 className="text-sm font-semibold text-[var(--text)]">
+                  Send a message to {IDENTITY.name}
+                </h3>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)]">
+                  <a
+                    href={`mailto:${IDENTITY.email}`}
+                    className="inline-flex items-center gap-1.5 font-mono-data text-xs text-[var(--accent-text)] hover:underline"
+                  >
+                    <Mail className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
+                    <span>{IDENTITY.email}</span>
+                  </a>
+                  <span aria-hidden="true">·</span>
+                  <span>{IDENTITY.location}</span>
+                </div>
+              </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={2} aria-hidden="true" />
+                      <span>Copied Email</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
+
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors whitespace-nowrap"
+                >
+                  <Linkedin className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.7} aria-hidden="true" />
+                  <span>LinkedIn</span>
+                  <ExternalLink className="w-3 h-3 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  htmlFor="contact-name"
+                  className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                >
+                  Name
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                  placeholder="Your full name"
+                  aria-invalid={Boolean(errors.name)}
+                  className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
+                />
+                {errors.name && (
+                  <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.name}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-org"
+                  className="block text-xs font-medium text-[var(--text)] mb-1.5"
+                >
+                  Organization <span className="text-[var(--muted)]">(optional)</span>
+                </label>
+                <input
+                  id="contact-org"
+                  type="text"
+                  value={form.organization}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, organization: e.target.value }))
+                  }
+                  placeholder="Company or university"
+                  className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
+                />
+              </div>
+            </div>
+
             <div>
               <label
-                htmlFor="contact-name"
+                htmlFor="contact-subject"
                 className="block text-xs font-medium text-[var(--text)] mb-1.5"
               >
-                Name
+                Subject
               </label>
               <input
-                id="contact-name"
+                id="contact-subject"
                 type="text"
-                value={form.name}
-                onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                placeholder="Your full name"
-                aria-invalid={Boolean(errors.name)}
+                value={form.subject}
+                onChange={(e) => setForm((prev) => ({ ...prev, subject: e.target.value }))}
+                placeholder="Corporate BI training, advisory, or academic research"
+                aria-invalid={Boolean(errors.subject)}
                 className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
               />
-              {errors.name && (
-                <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.name}</p>
+              {errors.subject && (
+                <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.subject}</p>
               )}
             </div>
 
             <div>
               <label
-                htmlFor="contact-org"
+                htmlFor="contact-message"
                 className="block text-xs font-medium text-[var(--text)] mb-1.5"
               >
-                Organization <span className="text-[var(--muted)]">(optional)</span>
+                Message
               </label>
-              <input
-                id="contact-org"
-                type="text"
-                value={form.organization}
-                onChange={(e) =>
-                  setForm((prev) => ({ ...prev, organization: e.target.value }))
-                }
-                placeholder="Company or university"
-                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
+              <textarea
+                id="contact-message"
+                rows={4}
+                value={form.message}
+                onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
+                placeholder="Share details about your project, executive workshop, or research collaboration..."
+                aria-invalid={Boolean(errors.message)}
+                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] resize-y"
               />
+              {errors.message && (
+                <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.message}</p>
+              )}
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="contact-subject"
-              className="block text-xs font-medium text-[var(--text)] mb-1.5"
-            >
-              Subject
-            </label>
-            <input
-              id="contact-subject"
-              type="text"
-              value={form.subject}
-              onChange={(e) => setForm((prev) => ({ ...prev, subject: e.target.value }))}
-              placeholder="Corporate BI training, advisory, or academic research"
-              aria-invalid={Boolean(errors.subject)}
-              className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
-            />
-            {errors.subject && (
-              <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.subject}</p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="contact-message"
-              className="block text-xs font-medium text-[var(--text)] mb-1.5"
-            >
-              Message
-            </label>
-            <textarea
-              id="contact-message"
-              rows={4}
-              value={form.message}
-              onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
-              placeholder="Share details about your project, executive workshop, or research collaboration..."
-              aria-invalid={Boolean(errors.message)}
-              className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] resize-y"
-            />
-            {errors.message && (
-              <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.message}</p>
-            )}
-          </div>
-
-          <div className="flex justify-end pt-1">
-            <Button type="submit" variant="primary" size="md">
-              <Send className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
-              <span>Compose Email</span>
-            </Button>
-          </div>
-        </form>
-      </Reveal>
+            <div className="flex justify-end pt-1">
+              <Button type="submit" variant="primary" size="md">
+                <Send className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                <span>Compose Email</span>
+              </Button>
+            </div>
+          </form>
+        </Reveal>
       </div>
     </section>
   );

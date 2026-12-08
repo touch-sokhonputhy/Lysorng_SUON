@@ -196,7 +196,7 @@ function createMainPowerBITexture(
     };
 
     drawKpiCard(64, 138, 345, 145, 'FORMS DIGITIZED', '36 Forms', '▲ 8 EPC Divisions', true);
-    drawKpiCard(435, 138, 345, 145, 'REPORTING TIME', '-50% Cut', '▲ Multi-Entity BI', false);
+    drawKpiCard(435, 138, 345, 145, 'REPORTING TIME', '-75% Cut', '▲ Multi-Entity BI', false);
     drawKpiCard(806, 138, 345, 145, 'STUDENTS TRAINED', '3,000+', '● IFA & Corporate', false);
     drawKpiCard(1177, 138, 358, 145, 'ACCA / FIA & SAP', 'FA1 + API', '✓ Verified Ledger', true);
 
@@ -567,7 +567,7 @@ const TILE_CONFIGS: {
   {
     icon: 'forecast',
     title: 'FORECAST BI',
-    sub: '-50% Turnaround',
+    sub: '-75% Turnaround',
     pos: [3.95, 2.35, 0.45],
     accent: '#34D399',
   },
@@ -966,7 +966,7 @@ function StudioEcosystemRig({
           color="#1E293B"
           roughness={0.18}
           metalness={0.2}
-          transmission={0.45}
+          transmission={isSoftwareGl ? 0 : 0.45}
           transparent
           opacity={0.32}
         />
@@ -1042,7 +1042,7 @@ function StudioEcosystemRig({
             color="#FFFFFF"
             roughness={0.14}
             metalness={0.08}
-            transmission={0.18}
+            clearcoat={0.65}
             transparent
             opacity={0.98}
           />
@@ -1206,7 +1206,9 @@ function StudioEcosystemRig({
             emissiveIntensity={0.35}
             roughness={0.08}
             metalness={0.15}
-            transmission={0.65}
+            transmission={isSoftwareGl ? 0 : 0.65}
+            transparent
+            opacity={isSoftwareGl ? 0.78 : 1}
             thickness={0.8}
             ior={1.5}
           />

@@ -968,9 +968,9 @@ function HolographicScenarioRig({
             color="#0F172A"
             metalness={0.2}
             roughness={0.14}
-            transmission={0.35}
+            clearcoat={0.6}
             transparent
-            opacity={0.95}
+            opacity={0.96}
           />
         </mesh>
 
@@ -1203,7 +1203,7 @@ function HolographicScenarioRig({
             emissive={palette.emissive}
             emissiveIntensity={0.32}
             roughness={0.2}
-            transmission={0.6}
+            transmission={isSoftwareGl ? 0 : 0.6}
             transparent
             opacity={0.45}
           />

@@ -154,9 +154,50 @@ export function HeroFloatingPolyhedrons({ theme, pointerNdcRef }: HeroFloatingPo
     const dampedPointer = { x: 0, y: 0 };
     const startTime = performance.now();
     let rafId: number | null = null;
+    let timeoutId: number | null = null;
     let isHeroVisible = true;
+    let isDisposed = false;
+
+    const afterDraw = (cb: () => void) => {
+      const gl = renderer.getContext() as WebGL2RenderingContext;
+      if (gl && typeof gl.fenceSync === 'function') {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        const poll = () => {
+          if (isDisposed) {
+            if (sync) gl.deleteSync(sync);
+            return;
+          }
+          const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+          if (state === gl.UNSIGNALED) {
+            timeoutId = window.setTimeout(poll, 6);
+          } else {
+            if (sync) gl.deleteSync(sync);
+            timeoutId = window.setTimeout(cb, 85);
+          }
+        };
+        timeoutId = window.setTimeout(poll, 6);
+      } else {
+        timeoutId = window.setTimeout(cb, 90);
+      }
+    };
+
+    const scheduleNextFrame = () => {
+      if (isDisposed || reduced || !isHeroVisible || document.hidden) return;
+      if (caps.isSoftwareGl) {
+        afterDraw(() => {
+          if (!isDisposed && isHeroVisible && !document.hidden) {
+            renderFrame(performance.now());
+          }
+        });
+      } else {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    };
 
     const renderFrame = (now: number) => {
+      rafId = null;
+      timeoutId = null;
       const elapsedSec = (now - startTime) * 0.001;
 
       // Smoothly damp pointer coordinates for natural inertia
@@ -176,11 +217,17 @@ export function HeroFloatingPolyhedrons({ theme, pointerNdcRef }: HeroFloatingPo
       }
 
       renderer.render(scene, camera);
+      scheduleNextFrame();
+    };
 
-      if (!reduced && isHeroVisible && !document.hidden) {
-        rafId = window.requestAnimationFrame(renderFrame);
-      } else {
+    const stopLoop = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
         rafId = null;
+      }
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+        timeoutId = null;
       }
     };
 
@@ -189,13 +236,12 @@ export function HeroFloatingPolyhedrons({ theme, pointerNdcRef }: HeroFloatingPo
         renderFrame(performance.now());
         return;
       }
-      if (rafId === null && isHeroVisible && !document.hidden) {
-        rafId = window.requestAnimationFrame(renderFrame);
+      if (rafId === null && timeoutId === null && isHeroVisible && !document.hidden) {
+        renderFrame(performance.now());
       }
     };
 
     // Always render initial frame immediately
-    renderFrame(performance.now());
     startLoopIfAllowed();
 
     // Pause animation loop when scrolled off-screen to preserve battery & GPU
@@ -207,9 +253,8 @@ export function HeroFloatingPolyhedrons({ theme, pointerNdcRef }: HeroFloatingPo
           isHeroVisible = Boolean(entry?.isIntersecting);
           if (isHeroVisible) {
             startLoopIfAllowed();
-          } else if (rafId !== null) {
-            window.cancelAnimationFrame(rafId);
-            rafId = null;
+          } else {
+            stopLoop();
           }
         },
         { threshold: 0.02 }
@@ -218,10 +263,9 @@ export function HeroFloatingPolyhedrons({ theme, pointerNdcRef }: HeroFloatingPo
     }
 
     const handleVisibilityChange = () => {
-      if (document.hidden && rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      } else if (!document.hidden) {
+      if (document.hidden) {
+        stopLoop();
+      } else {
         startLoopIfAllowed();
       }
     };
@@ -239,9 +283,8 @@ export function HeroFloatingPolyhedrons({ theme, pointerNdcRef }: HeroFloatingPo
     window.addEventListener('resize', handleResize);
 
     return () => {
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-      }
+      isDisposed = true;
+      stopLoop();
       if (observer) {
         observer.disconnect();
       }

@@ -4,7 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  ImagePlus,
+  Layers,
   Maximize2,
   X,
 } from 'lucide-react';
@@ -21,8 +21,8 @@ export interface ProjectGalleryProps {
 
 export function ProjectGallery({
   items,
-  title = 'Project Screenshots & Visuals',
-  subtitle = 'Dashboard previews, workbook layouts, and enterprise Power Apps captures. Click any frame to inspect full-size.',
+  title = 'Project Architecture & Visual Previews',
+  subtitle = 'Structured KPI architecture summaries and dashboard previews. Select any card to inspect full deliverables.',
   activeCategory = 'All',
 }: ProjectGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -95,7 +95,6 @@ export function ProjectGallery({
 
   if (items.length === 0) return null;
 
-  const liveCount = items.filter((item) => hasLiveImage(item)).length;
   const gridColsClass = items.length === 1 ? 'grid-cols-1 max-w-2xl' : 'grid-cols-1 md:grid-cols-2';
 
   return (
@@ -116,16 +115,12 @@ export function ProjectGallery({
 
         <div className="flex items-center gap-2 font-mono-data text-[11px] text-[var(--muted)] shrink-0">
           <span>
-            {items.length} {items.length === 1 ? 'slot' : 'slots'}
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>
-            {liveCount}/{items.length} loaded
+            {items.length} {items.length === 1 ? 'portfolio module' : 'portfolio modules'}
           </span>
         </div>
       </div>
 
-      {/* Responsive Screenshot Grid */}
+      {/* Responsive Executive Preview Grid */}
       <div className={`mt-5 grid ${gridColsClass} gap-5`}>
         {items.map((item, idx) => {
           const isLive = hasLiveImage(item);
@@ -139,16 +134,14 @@ export function ProjectGallery({
                 {/* Frame Meta Strip */}
                 <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--raised)]/60">
                   <span className="font-mono-data text-[10px] text-[var(--muted)] truncate">
-                    {item.expectedFilename.replace('/public', '')}
+                    {item.subtitle}
                   </span>
                   <span
-                    className={`font-mono-data text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
-                      isLive
-                        ? 'border-[var(--data-green)]/40 text-[var(--data-green)] bg-[var(--data-green)]/10'
-                        : 'border-[var(--border-strong)] text-[var(--muted)] bg-[var(--panel)]'
+                    className={`font-mono-data text-[10px] shrink-0 ${
+                      isLive ? 'text-[var(--data-green)] font-medium' : 'text-[var(--muted)]'
                     }`}
                   >
-                    {isLive ? 'Live' : 'Add screenshot'}
+                    {isLive ? 'Live Capture' : 'Dashboard Preview Coming Soon'}
                   </span>
                 </div>
 
@@ -156,35 +149,66 @@ export function ProjectGallery({
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  aria-label={`View ${item.title} screenshot full-size`}
+                  aria-label={`Inspect ${item.title} overview`}
                   className="w-full flex-1 flex flex-col text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]"
                 >
-                  <div className="relative aspect-[16/10] w-full bg-[var(--raised)] border-b border-[var(--border)] overflow-hidden">
+                  <div className="relative w-full bg-[var(--raised)] border-b border-[var(--border)] overflow-hidden">
                     {isLive ? (
-                      <img
-                        src={item.src}
-                        alt={item.alt}
-                        loading="lazy"
-                        onError={() =>
-                          setFailedImages((prev) => ({ ...prev, [item.id]: true }))
-                        }
-                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
+                      <div className="aspect-[16/10] w-full overflow-hidden">
+                        <img
+                          src={item.src}
+                          alt={item.alt}
+                          loading="lazy"
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [item.id]: true }))
+                          }
+                          className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
                     ) : (
-                      <div className="w-full h-full p-4 flex items-center justify-center">
-                        <div className="w-full h-full rounded-[6px] border border-dashed border-[var(--border-strong)] bg-[var(--panel)]/65 flex flex-col items-center justify-center p-5 text-center transition-colors group-hover:border-[var(--accent)]/60">
-                          <div className="w-10 h-10 rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] flex items-center justify-center text-[var(--muted)] group-hover:text-[var(--accent-text)] transition-colors">
-                            <ImagePlus className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-                          </div>
-                          <span className="mt-3 text-xs font-semibold text-[var(--text)]">
-                            Add screenshot
-                          </span>
-                          <span className="mt-1 font-mono-data text-[11px] text-[var(--muted)] break-all">
-                            {item.expectedFilename}
-                          </span>
-                          <span className="mt-2 font-mono-data text-[10px] text-[var(--muted)]">
-                            PROJECT_SCREENSHOTS[&apos;{item.projectId}&apos;]
-                          </span>
+                      <div className="p-4 sm:p-5 flex flex-col justify-between gap-3.5 min-h-[220px] bg-gradient-to-br from-[var(--panel)] via-[var(--raised)] to-[var(--panel)]">
+                        {/* KPI Summary Row */}
+                        <div className="grid grid-cols-3 gap-2 pr-8">
+                          {item.kpis.map((kpi) => (
+                            <div
+                              key={kpi.label}
+                              className="rounded-[6px] border border-[var(--border)] bg-[var(--panel)] px-2.5 py-2"
+                            >
+                              <div className="font-mono-data text-xs font-semibold text-[var(--text)] truncate">
+                                {kpi.value}
+                              </div>
+                              <div className="mt-0.5 text-[10px] text-[var(--muted)] truncate">
+                                {kpi.label}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Architecture Highlights Preview */}
+                        <div className="space-y-1.5">
+                          {item.highlights.slice(0, 2).map((hl) => (
+                            <div
+                              key={hl.label}
+                              className="rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/85 px-3 py-2"
+                            >
+                              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text)]">
+                                <Layers
+                                  className="w-3 h-3 text-[var(--accent-text)] shrink-0"
+                                  strokeWidth={1.6}
+                                  aria-hidden="true"
+                                />
+                                <span className="truncate">{hl.label}</span>
+                              </div>
+                              <p className="mt-0.5 text-[11px] text-[var(--muted)] line-clamp-2 leading-relaxed">
+                                {hl.text}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Stack Summary Footer */}
+                        <div className="pt-2 border-t border-[var(--border)] font-mono-data text-[10px] text-[var(--muted)] truncate">
+                          {item.tags.join(' · ')}
                         </div>
                       </div>
                     )}
@@ -244,7 +268,7 @@ export function ProjectGallery({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-              className="relative z-10 w-full max-w-5xl rounded-[10px] border border-[var(--border-strong)] bg-[var(--panel)] overflow-hidden shadow-2xl"
+              className="relative z-10 w-full max-w-4xl rounded-[10px] border border-[var(--border-strong)] bg-[var(--panel)] overflow-hidden shadow-2xl"
             >
               {/* Lightbox Header */}
               <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[var(--border)]">
@@ -263,7 +287,7 @@ export function ProjectGallery({
                       href={activeItem.src}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Open full-resolution screenshot in new tab"
+                      aria-label="Open full-resolution capture in new tab"
                       className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)]"
                     >
                       <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
@@ -276,7 +300,7 @@ export function ProjectGallery({
                         onClick={() =>
                           setLightboxIndex(cycleLightboxIndex(lightboxIndex, -1, items.length))
                         }
-                        aria-label="Previous project screenshot"
+                        aria-label="Previous project preview"
                         className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
@@ -286,7 +310,7 @@ export function ProjectGallery({
                         onClick={() =>
                           setLightboxIndex(cycleLightboxIndex(lightboxIndex, 1, items.length))
                         }
-                        aria-label="Next project screenshot"
+                        aria-label="Next project preview"
                         className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
                       >
                         <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
@@ -296,7 +320,7 @@ export function ProjectGallery({
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(null)}
-                    aria-label="Close project screenshot lightbox"
+                    aria-label="Close project preview"
                     className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
                   >
                     <X className="w-4 h-4" strokeWidth={1.5} />
@@ -305,39 +329,58 @@ export function ProjectGallery({
               </div>
 
               {/* Lightbox Stage */}
-              <div className="w-full bg-[var(--raised)] flex items-center justify-center min-h-[320px] sm:min-h-[420px] max-h-[72vh] overflow-hidden p-4">
+              <div className="w-full bg-[var(--raised)] flex items-center justify-center max-h-[72vh] overflow-y-auto p-5 sm:p-6">
                 {hasLiveImage(activeItem) ? (
                   <img
                     src={activeItem.src}
                     alt={activeItem.alt}
-                    className="max-h-[68vh] w-auto max-w-full object-contain rounded-[6px] border border-[var(--border)]"
+                    className="max-h-[66vh] w-auto max-w-full object-contain rounded-[6px] border border-[var(--border)]"
                   />
                 ) : (
-                  <div className="w-full max-w-xl rounded-[8px] border border-dashed border-[var(--border-strong)] bg-[var(--panel)] p-8 text-center">
-                    <div className="mx-auto w-12 h-12 rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] flex items-center justify-center text-[var(--accent-text)]">
-                      <ImagePlus className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
+                  <div className="w-full max-w-2xl rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] p-6 space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+                      <span className="font-mono-data text-[11px] font-medium text-[var(--accent-text)]">
+                        {activeItem.subtitle}
+                      </span>
+                      <span className="font-mono-data text-[11px] text-[var(--muted)]">
+                        Dashboard Preview Coming Soon
+                      </span>
                     </div>
-                    <p className="mt-4 text-sm font-semibold text-[var(--text)]">
-                      Add screenshot to enable full-size preview
+
+                    <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                      {activeItem.summary}
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
-                      Drop your Power BI, Excel, or Power Apps capture into the public images folder
-                      and register its path in <code className="font-mono-data text-[var(--text)]">src/data/content.ts</code>.
-                    </p>
-                    <div className="mt-4 rounded-[6px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-left font-mono-data text-[11px] space-y-1">
-                      <div className="text-[var(--muted)]">
-                        File path:{' '}
-                        <span className="text-[var(--text)]">{activeItem.expectedFilename}</span>
-                      </div>
-                      <div className="text-[var(--muted)]">
-                        Config key:{' '}
-                        <span className="text-[var(--accent-text)]">
-                          PROJECT_SCREENSHOTS[&apos;{activeItem.projectId}&apos;]
-                        </span>
-                      </div>
-                      <div className="text-[var(--muted)]">
-                        Recommended ratio: <span className="text-[var(--text)]">16:10 (e.g. 1600×1000)</span>
-                      </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {activeItem.kpis.map((kpi) => (
+                        <div
+                          key={kpi.label}
+                          className="rounded-[6px] border border-[var(--border)] bg-[var(--raised)] p-3"
+                        >
+                          <div className="font-mono-data text-sm font-semibold text-[var(--text)]">
+                            {kpi.value}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-[var(--muted)]">{kpi.label}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      {activeItem.highlights.map((hl) => (
+                        <div
+                          key={hl.label}
+                          className="rounded-[6px] border border-[var(--border)] bg-[var(--raised)]/75 p-3"
+                        >
+                          <div className="text-xs font-semibold text-[var(--text)]">{hl.label}</div>
+                          <p className="mt-0.5 text-xs text-[var(--muted)] leading-relaxed">
+                            {hl.text}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-[var(--border)] font-mono-data text-[11px] text-[var(--muted)]">
+                      Stack: {activeItem.tags.join(' · ')}
                     </div>
                   </div>
                 )}

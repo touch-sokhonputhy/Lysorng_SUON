@@ -150,6 +150,9 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   border-radius: 12px;
+  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 360ms ease,
+    color 320ms ease;
 }
 
 .exec-sidebar-card {
@@ -157,6 +160,8 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sidebar);
   border-radius: 14px;
+  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 360ms ease;
 }
 
 .exec-surface,
@@ -164,6 +169,8 @@
   background-color: var(--raised);
   border: 1px solid var(--border);
   border-radius: 10px;
+  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 360ms ease;
 }
 
 /* Animated connector flow for SAP automation diagram */
@@ -270,7 +277,7 @@
   );
 }
 
-/* View Transitions API smooth theme switch */
+/* View Transitions API radial bloom theme switch */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -283,6 +290,73 @@
 
 ::view-transition-old(root) {
   z-index: 1;
+}
+
+/* Soft feathered radial bloom wave expanding from the ThemeToggle button */
+@keyframes themeBloomExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.02);
+    opacity: 0.72;
+  }
+  45% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.theme-bloom-wave {
+  position: fixed;
+  left: var(--bloom-x, 92%);
+  top: var(--bloom-y, 28px);
+  width: var(--bloom-size, 2200px);
+  height: var(--bloom-size, 2200px);
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 10000;
+  will-change: transform, opacity;
+  animation: themeBloomExpand 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.theme-bloom-wave--dark {
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.22) 0%,
+    rgba(15, 41, 66, 0.26) 44%,
+    rgba(16, 185, 129, 0.3) 68%,
+    transparent 76%
+  );
+}
+
+.theme-bloom-wave--light {
+  background: radial-gradient(
+    circle,
+    rgba(248, 250, 252, 0.48) 0%,
+    rgba(56, 189, 248, 0.2) 45%,
+    rgba(15, 118, 110, 0.24) 68%,
+    transparent 76%
+  );
+}
+
+.theme-toggle-bloom-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    box-shadow 280ms ease,
+    transform 160ms ease;
+}
+
+.theme-toggle-bloom-btn:hover {
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.theme-toggle-bloom-btn:active {
+  transform: scale(0.94);
 }
 
 @media (prefers-reduced-motion: reduce) {

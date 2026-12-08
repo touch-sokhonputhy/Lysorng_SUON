@@ -1,7 +1,19 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Building2, Download, GraduationCap, MapPin, ShieldCheck } from 'lucide-react';
-import { IDENTITY, PROFILE_IMG, TOOLS_STRIP } from '../../data/content';
+import {
+  ArrowUpRight,
+  Building2,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  GraduationCap,
+  Mail,
+  MapPin,
+  Phone,
+  ShieldCheck,
+} from 'lucide-react';
+import { IDENTITY, PROFILE_IMG, SOCIAL_LINKS, TOOLS_STRIP } from '../../data/content';
 import { prefersReducedMotion } from '../../utils/device';
 import { isPlaceholderUrl, type ThemeMode } from '../../utils/portfolioLogic';
 import { HeroReportCanvas } from '../charts/HeroReportCanvas';
@@ -20,13 +32,20 @@ interface HeroSectionProps {
   theme: ThemeMode;
   onDownloadCv: () => void;
   onViewProjects: () => void;
+  onNotify?: (message: string) => void;
 }
 
-export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSectionProps) {
+export function HeroSection({
+  theme,
+  onDownloadCv,
+  onViewProjects,
+  onNotify,
+}: HeroSectionProps) {
   const reduced = prefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const pointerNdcRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [portraitError, setPortraitError] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const showPortrait = !isPlaceholderUrl(PROFILE_IMG) && !portraitError;
 
   const handleHeroPointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
@@ -54,6 +73,17 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
     pointerNdcRef.current = { x: 0, y: 0 };
   }, []);
 
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(IDENTITY.email);
+      setCopiedEmail(true);
+      onNotify?.(`Copied ${IDENTITY.email} to clipboard.`);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      onNotify?.(`Email: ${IDENTITY.email}`);
+    }
+  }, [onNotify]);
+
   const enter = (delay: number) =>
     reduced
       ? { initial: { opacity: 1 }, animate: { opacity: 1 } }
@@ -72,94 +102,82 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
       onPointerLeave={handleHeroPointerLeave}
       className="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-18 lg:pt-14 lg:pb-20 border-b border-[var(--border)]"
     >
-      {/* Realistic 3D Architectural BI Command Studio Background Layer + Interactive Cursor Spotlight + Three.js Floating Polyhedrons */}
+      {/* Clean Subtle Ambient Glow, Architectural Grid & Perimeter 3D Polyhedrons */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
-        {/* Interactive Cursor-Following Spotlight */}
         <div data-testid="hero-cursor-spotlight" className="hero-cursor-spotlight" />
 
-        {/* Lightweight Three.js Interactive Floating 3D Geometric Polyhedrons */}
+        <div
+          className="absolute -top-36 left-1/4 h-[520px] w-[780px] rounded-full opacity-25 blur-3xl"
+          style={{
+            background:
+              theme === 'dark'
+                ? 'radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(15, 41, 66, 0.12) 48%, transparent 75%)'
+                : 'radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(15, 41, 66, 0.06) 48%, transparent 75%)',
+          }}
+        />
+        <div
+          className="absolute -bottom-40 right-10 h-[460px] w-[660px] rounded-full opacity-20 blur-3xl"
+          style={{
+            background:
+              theme === 'dark'
+                ? 'radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(16, 185, 129, 0.08) 50%, transparent 75%)'
+                : 'radial-gradient(circle, rgba(15, 41, 66, 0.08) 0%, rgba(16, 185, 129, 0.06) 50%, transparent 75%)',
+          }}
+        />
+
+        {/* Subtle Architectural Grid */}
+        <div className="absolute inset-0 bi-grid-bg opacity-35 dark:opacity-45" />
+
+        {/* Lightweight Interactive 3D Floating Polyhedrons Along Outer Perimeter */}
         <HeroFloatingPolyhedrons theme={theme} pointerNdcRef={pointerNdcRef} />
-
-        {/* Architectural Studio Spotlight & Rim Glow */}
-        <div
-          className="absolute -top-36 left-1/4 h-[520px] w-[780px] rounded-full opacity-30 blur-3xl"
-          style={{
-            background:
-              theme === 'dark'
-                ? 'radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(15, 41, 66, 0.14) 48%, transparent 75%)'
-                : 'radial-gradient(circle, rgba(16, 185, 129, 0.16) 0%, rgba(15, 41, 66, 0.08) 48%, transparent 75%)',
-          }}
-        />
-        <div
-          className="absolute -bottom-40 right-10 h-[480px] w-[680px] rounded-full opacity-25 blur-3xl"
-          style={{
-            background:
-              theme === 'dark'
-                ? 'radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(16, 185, 129, 0.1) 50%, transparent 75%)'
-                : 'radial-gradient(circle, rgba(15, 41, 66, 0.1) 0%, rgba(16, 185, 129, 0.08) 50%, transparent 75%)',
-          }}
-        />
-
-        {/* Perspective 3D Architectural Studio Floor & Data Grid SVG */}
-        <svg
-          className="absolute inset-0 h-full w-full opacity-[0.22] dark:opacity-[0.28]"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          viewBox="0 0 1440 800"
-        >
-          <defs>
-            <linearGradient id="heroArchLine" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10B981" stopOpacity="0.05" />
-              <stop offset="55%" stopColor="#10B981" stopOpacity="0.24" />
-              <stop offset="100%" stopColor="#0F2942" stopOpacity="0.4" />
-            </linearGradient>
-          </defs>
-          {/* Perspective converging 3D room lines */}
-          <path
-            d="M720 260 L0 780 M720 260 L240 800 M720 260 L480 800 M720 260 L720 800 M720 260 L960 800 M720 260 L1200 800 M720 260 L1440 780"
-            stroke="url(#heroArchLine)"
-            strokeWidth="1"
-          />
-          {/* Horizontal depth planes */}
-          <line x1="0" y1="380" x2="1440" y2="380" stroke="#10B981" strokeOpacity="0.14" strokeWidth="1" />
-          <line x1="0" y1="470" x2="1440" y2="470" stroke="#10B981" strokeOpacity="0.18" strokeWidth="1" />
-          <line x1="0" y1="580" x2="1440" y2="580" stroke="#10B981" strokeOpacity="0.22" strokeWidth="1" />
-          <line x1="0" y1="710" x2="1440" y2="710" stroke="#10B981" strokeOpacity="0.28" strokeWidth="1" />
-        </svg>
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Executive Portrait Identity & Primary Actions */}
+          {/* Left: Executive Keynote Portrait Identity & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              {/* Home Page Executive Headshot & Verified Identity Card with Bento Tilt + Spotlight */}
+              {/* Bloomberg-Style Executive Keynote Portrait Card */}
               <motion.div {...enter(0)} className="mb-5">
                 <BentoTiltCard
                   dataTestId="hero-executive-portrait-card"
-                  maxTiltDeg={2.4}
+                  maxTiltDeg={2.2}
                   className="p-3.5"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="group relative h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-[10px] border-2 border-[#10B981] bg-[var(--raised)] shadow-md">
+                    {/* Transparent Studio Portrait Over Deep-Navy-to-Emerald Radial Studio Frame */}
+                    <div
+                      data-testid="hero-studio-portrait-frame"
+                      className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[12px] border border-[#10B981]/60 ring-1 ring-white/10 bg-gradient-to-br from-[#0B1F33] via-[#102E4A] to-[#0D3B3E] shadow-md"
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          background:
+                            'radial-gradient(circle at 50% 28%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 46, 74, 0.1) 58%, transparent 80%)',
+                        }}
+                      />
                       {showPortrait ? (
                         <img
                           src={PROFILE_IMG}
                           alt={`${IDENTITY.name} — ${IDENTITY.heroTitle}`}
+                          referrerPolicy="no-referrer"
                           onError={() => setPortraitError(true)}
-                          className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                          className="relative z-10 h-full w-full object-contain object-bottom pt-1 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center">
+                        <div className="relative z-10 flex h-full w-full items-center justify-center">
                           <SlBrandLogo className="h-12 w-12" />
                         </div>
                       )}
-                      <span
-                        title="Active Executive Portfolio"
-                        className="absolute bottom-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-[#10B981] ring-2 ring-[var(--panel)]"
+                      {/* Clean Bottom Fade / Mask */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#081523]/80 via-[#081523]/25 to-transparent"
                       />
                     </div>
 
@@ -171,7 +189,7 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
                         </span>
                       </div>
 
-                      <div className="mt-1 text-base sm:text-lg font-bold tracking-[-0.02em] text-[var(--text)] truncate">
+                      <div className="mt-1 text-base sm:text-lg font-bold tracking-[-0.02em] text-[var(--text)]">
                         {IDENTITY.name}
                       </div>
 
@@ -226,7 +244,7 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
                 <span>BSc SME Management</span>
               </motion.div>
 
-              {/* CTAs */}
+              {/* Primary CTAs */}
               <motion.div
                 {...enter(0.24)}
                 className="mt-5 flex flex-wrap items-center gap-3"
@@ -241,10 +259,58 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
                   <ArrowUpRight className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.5} aria-hidden="true" />
                 </Button>
               </motion.div>
+
+              {/* Executive Quick-Links Strip (LinkedIn, GitHub, Copy Email, Phone, Publisher DOI) */}
+              <motion.div
+                {...enter(0.28)}
+                data-testid="hero-quick-links"
+                className="mt-4 flex flex-wrap items-center gap-2"
+              >
+                {SOCIAL_LINKS.map((link) => (
+                  <a
+                    key={link.id}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
+                  >
+                    <span>{link.label}</span>
+                    <ExternalLink className="w-3 h-3 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                  </a>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label={`Copy email address ${IDENTITY.email}`}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors cursor-pointer"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="w-3 h-3 text-[#10B981]" strokeWidth={2} aria-hidden="true" />
+                      <span>Copied Email</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                      <span>{IDENTITY.email}</span>
+                      <Copy className="w-2.5 h-2.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                    </>
+                  )}
+                </button>
+
+                <a
+                  href={IDENTITY.phoneHref}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
+                >
+                  <Phone className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                  <span>{IDENTITY.phoneDisplay}</span>
+                </a>
+              </motion.div>
             </div>
 
-            {/* Verified Tools Strip with Scroll-Triggered Stagger & Hover Micro-Interactions */}
-            <div className="mt-7 pt-5 border-t border-[var(--border)]">
+            {/* Verified Tools Strip (Zero Truncation) */}
+            <div className="mt-6 pt-5 border-t border-[var(--border)]">
               <div className="font-mono-data text-[11px] text-[var(--muted)] mb-2.5">
                 Core Stack
               </div>
@@ -267,7 +333,7 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
                       >
                         {TECH_ICONS[tool.iconKey].render('w-4 h-4')}
                       </span>
-                      <span className="text-xs font-medium text-[var(--text)] truncate">
+                      <span className="text-xs font-medium text-[var(--text)] leading-snug">
                         {tool.name}
                       </span>
                     </div>
@@ -277,7 +343,7 @@ export function HeroSection({ theme, onDownloadCv, onViewProjects }: HeroSection
             </div>
           </div>
 
-          {/* Right: Interactive Power BI-Style Report Canvas */}
+          {/* Right: Interactive Power BI Executive Console */}
           <motion.div {...enter(0.12)} className="lg:col-span-7">
             <HeroReportCanvas theme={theme} />
           </motion.div>

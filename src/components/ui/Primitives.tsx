@@ -750,7 +750,7 @@ export function Toast({
 }
 
 /* ============================================================================
-   ThemeToggle (Light / Dark Mode)
+   ThemeToggle (Light / Dark Mode with Smooth Icon Morph & Radial Bloom Origin)
    ============================================================================ */
 export function ThemeToggle({
   theme,
@@ -760,19 +760,41 @@ export function ThemeToggle({
   onToggle: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   const isDark = theme === 'dark';
+  const reduced = prefersReducedMotion();
+
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
       title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:bg-[var(--raised)] transition-colors flex items-center justify-center cursor-pointer shrink-0"
+      className="theme-toggle-bloom-btn w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:bg-[var(--raised)] hover:border-[var(--accent-border)] flex items-center justify-center cursor-pointer shrink-0"
     >
-      {isDark ? (
-        <Sun className="w-4 h-4 text-emerald-400" strokeWidth={1.6} />
-      ) : (
-        <Moon className="w-4 h-4 text-[#0F2942]" strokeWidth={1.6} />
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {isDark ? (
+          <motion.span
+            key="sun"
+            initial={reduced ? false : { opacity: 0, rotate: -75, scale: 0.55 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, rotate: 75, scale: 0.55 }}
+            transition={{ duration: 0.28, ease: EASE_PRODUCT }}
+            className="inline-flex items-center justify-center"
+          >
+            <Sun className="w-4 h-4 text-emerald-400" strokeWidth={1.7} />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="moon"
+            initial={reduced ? false : { opacity: 0, rotate: 75, scale: 0.55 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, rotate: -75, scale: 0.55 }}
+            transition={{ duration: 0.28, ease: EASE_PRODUCT }}
+            className="inline-flex items-center justify-center"
+          >
+            <Moon className="w-4 h-4 text-[#0F2942]" strokeWidth={1.7} />
+          </motion.span>
+        )}
+      </AnimatePresence>
     </button>
   );
 }

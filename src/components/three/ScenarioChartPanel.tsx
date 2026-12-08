@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -14,9 +14,10 @@ import {
   Box,
   ChevronDown,
   ChevronUp,
-  Maximize2,
-  RotateCw,
-  Spline,
+  Compass,
+  Eye,
+  Layers,
+  TrendingUp,
   Zap,
 } from 'lucide-react';
 import { detectRenderCapabilities, prefersReducedMotion } from '../../utils/device';
@@ -27,57 +28,59 @@ import {
   type ScenarioKey,
   type ThemeMode,
 } from '../../utils/portfolioLogic';
-import { Modal } from '../ui/Primitives';
-import type { SelectedScenarioCell } from './ScenarioSurface3D';
+import ScenarioSurface3D, { type SelectedScenarioCell } from './ScenarioSurface3D';
 
-const LazyScenarioSurface3D = lazy(() => import('./ScenarioSurface3D'));
-
-class WebGLErrorBoundary extends React.Component<
-  { fallback: React.ReactNode; children: React.ReactNode },
-  { hasError: boolean }
-> {
-  constructor(props: { fallback: React.ReactNode; children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) return this.props.fallback;
-    return this.props.children;
-  }
+export interface SelectedScenarioRatio {
+  code: 'LIQ' | 'SOL' | 'PROF' | 'EFF';
+  dimension: string;
+  metricName: string;
+  y1Metric: string;
+  y2Metric: string;
+  y3Metric: string;
+  y1: number;
+  y2: number;
+  y3: number;
+  scorecardWeight: string;
+  thresholdRule: string;
+  scenario: ScenarioKey;
 }
 
 export function ScenarioStaticChart({
   scenario,
   theme,
+  selectedCode,
 }: {
   scenario: ScenarioKey;
   theme: ThemeMode;
+  selectedCode?: 'LIQ' | 'SOL' | 'PROF' | 'EFF' | null;
 }) {
-  const data = useMemo(() => getIllustrativeScenarioData(scenario), [scenario]);
-  const axisColor = theme === 'dark' ? '#8B93A5' : '#5A6272';
-  const gridColor = theme === 'dark' ? '#232835' : '#E3E6EC';
-  const tooltipBg = theme === 'dark' ? '#181C25' : '#FFFFFF';
-  const tooltipBorder = theme === 'dark' ? '#343B4D' : '#CBD1DD';
+  const allRows = useMemo(() => getIllustrativeScenarioData(scenario), [scenario]);
+  const data = useMemo(
+    () => (selectedCode ? allRows.filter((r) => r.code === selectedCode) : allRows),
+    [allRows, selectedCode]
+  );
+
+  const axisColor = theme === 'dark' ? '#94A3B8' : '#475569';
+  const gridColor = theme === 'dark' ? '#1E293B' : '#E2E8F0';
+  const tooltipBg = theme === 'dark' ? '#0F172A' : '#FFFFFF';
+  const tooltipBorder = theme === 'dark' ? '#334155' : '#CBD5E1';
 
   const colors =
     scenario === 'Bull'
-      ? ['#14B8A6', '#21A366', '#22C55E']
+      ? ['#14B8A6', '#10B981', '#22C55E']
       : scenario === 'Bear'
       ? ['#3B82F6', '#F97362', '#EF4444']
       : ['#3B82F6', '#14B8A6', '#10B981'];
 
   return (
     <div
-      data-testid="scenario-static-fallback-chart"
-      className="h-full w-full p-2.5 bg-[var(--panel)]"
+      data-testid="scenario-interactive-chart"
+      className="h-full w-full p-3 bg-[var(--panel)]"
       role="img"
-      aria-label={`Static forecast chart for ${scenario} scenario across Liquidity (CR), Solvency (D/E), Profitability (NPM), and Efficiency (T/O) over FY25 to FY27F.`}
+      aria-label={`Interactive forecast chart for ${scenario} scenario across Liquidity (CR), Solvency (D/E), Profitability (NPM), and Efficiency (T/O) over FY25 to FY27F.`}
     >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 10, right: 14, left: -12, bottom: 2 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
           <XAxis
             dataKey="dimension"
@@ -116,9 +119,9 @@ export function ScenarioStaticChart({
             }}
           />
           <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'JetBrains Mono' }} />
-          <Bar dataKey="y1" name="2025 Base" fill={colors[0]} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="y2" name="2026 Forecast" fill={colors[1]} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="y3" name="2027 Forecast" fill={colors[2]} radius={[3, 3, 0, 0]} />
+          <Bar dataKey="y1" name="2025 Base" fill={colors[0]} radius={[3, 3, 0, 0]} maxBarSize={36} />
+          <Bar dataKey="y2" name="2026 Forecast" fill={colors[1]} radius={[3, 3, 0, 0]} maxBarSize={36} />
+          <Bar dataKey="y3" name="2027 Forecast" fill={colors[2]} radius={[3, 3, 0, 0]} maxBarSize={36} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -135,83 +138,141 @@ const SCENARIOS: { key: ScenarioKey; shortRate: string }[] = [
   { key: 'Bear', shortRate: '0%' },
 ];
 
-const CAMERA_PRESETS: { id: ScenarioCameraPreset; label: string }[] = [
-  { id: 'iso', label: 'Overview' },
-  { id: 'front', label: 'Board' },
-  { id: 'top', label: 'Angle' },
+const CAMERA_PRESETS: { key: ScenarioCameraPreset; label: string }[] = [
+  { key: 'iso', label: 'Isometric' },
+  { key: 'front', label: 'Front' },
+  { key: 'top', label: 'Top-Down' },
 ];
 
 export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const caps = useMemo(() => detectRenderCapabilities(), []);
+  const reducedMotion = prefersReducedMotion();
+
   const [scenario, setScenario] = useState<ScenarioKey>('Base');
-  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
-  const [cameraPreset, setCameraPreset] = useState<ScenarioCameraPreset>('iso');
-  const [showRibbons, setShowRibbons] = useState(true);
-  const [autoOrbit, setAutoOrbit] = useState(false);
-  const [burstTrigger, setBurstTrigger] = useState(0);
+  const [viewMode, setViewMode] = useState<'studio3d' | 'chart2d'>(() =>
+    caps.hasWebGL ? 'studio3d' : 'chart2d'
+  );
+  const [chartMode, setChartMode] = useState<'trajectory' | 'comparison'>('trajectory');
+  const [selectedRatio, setSelectedRatio] = useState<SelectedScenarioRatio | null>(null);
   const [selectedCell, setSelectedCell] = useState<SelectedScenarioCell | null>(null);
-  const [studioOpen, setStudioOpen] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const [capabilities, setCapabilities] = useState(() => ({
-    hasWebGL: false,
-    isSoftwareGl: false,
-    isLowEndDevice: false,
-    isTouchDevice: false,
-  }));
-  const [reducedMotion, setReducedMotion] = useState(false);
+
+  // 3D Command Room Controls
+  const [cameraPreset, setCameraPreset] = useState<ScenarioCameraPreset>('iso');
+  const [showRibbons, setShowRibbons] = useState<boolean>(true);
+  const [autoOrbit, setAutoOrbit] = useState<boolean>(false);
+  const [burstTrigger, setBurstTrigger] = useState<number>(0);
+  const [dockCollapsed, setDockCollapsed] = useState<boolean>(false);
+  const [isVisible, setIsVisible] = useState<boolean>(true);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setCapabilities(detectRenderCapabilities());
-    setReducedMotion(prefersReducedMotion());
-
     const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
     const obs = new IntersectionObserver(
-      (entries) => setIsVisible(entries[0]?.isIntersecting ?? true),
+      (entries) => {
+        setIsVisible(Boolean(entries[0]?.isIntersecting));
+      },
       { threshold: 0.05 }
     );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
-  // Keep selected cell value & real metric label synchronized when switching Base / Bull / Bear
+  const scenarioData = useMemo(() => getIllustrativeScenarioData(scenario), [scenario]);
+  const macroSummary = useMemo(() => getScenarioMacroSummary(scenario), [scenario]);
+
+  // Cross-scenario comparison data for 2027F across Base / Bull / Bear
+  const comparisonData = useMemo(() => {
+    const baseRows = getIllustrativeScenarioData('Base');
+    const bullRows = getIllustrativeScenarioData('Bull');
+    const bearRows = getIllustrativeScenarioData('Bear');
+    const rows = baseRows.map((b, idx) => ({
+      code: b.code,
+      dimension: b.dimension,
+      metricName: b.metricName,
+      Bear: bearRows[idx]?.y3 ?? 0,
+      Base: b.y3,
+      Bull: bullRows[idx]?.y3 ?? 0,
+      bearMetric: bearRows[idx]?.y3Metric ?? '',
+      baseMetric: b.y3Metric,
+      bullMetric: bullRows[idx]?.y3Metric ?? '',
+    }));
+    return selectedRatio ? rows.filter((r) => r.code === selectedRatio.code) : rows;
+  }, [selectedRatio]);
+
+  // Keep selected ratio & 3D cell synchronized when switching Base / Bull / Bear
   useEffect(() => {
-    setSelectedCell((prev) => {
+    setSelectedRatio((prev) => {
       if (!prev) return null;
-      const rows = getIllustrativeScenarioData(scenario);
-      const row = rows.find((r) => r.dimension === prev.dimension);
+      const row = scenarioData.find((r) => r.code === prev.code);
       if (!row) return null;
-      const isY1 = prev.yearLabel === '2025 Base';
-      const isY2 = prev.yearLabel === '2026 Forecast';
-      const value = isY1 ? row.y1 : isY2 ? row.y2 : row.y3;
-      const metricLabel = isY1 ? row.y1Metric : isY2 ? row.y2Metric : row.y3Metric;
       return {
-        ...prev,
-        value,
-        metricLabel,
-        thresholdRule: row.thresholdRule,
+        ...row,
         scenario,
       };
     });
-  }, [scenario]);
+    setSelectedCell((prev) => {
+      if (!prev) return null;
+      const row = scenarioData.find((r) => r.dimension === prev.dimension);
+      if (!row) return null;
+      return {
+        ...prev,
+        metricLabel: row.y3Metric,
+        value: row.y3,
+        scenario,
+      };
+    });
+  }, [scenario, scenarioData]);
 
-  const canUse3D = capabilities.hasWebGL && !capabilities.isLowEndDevice && viewMode === '3d';
-  const scenarioData = useMemo(() => getIllustrativeScenarioData(scenario), [scenario]);
-  const macroSummary = useMemo(() => getScenarioMacroSummary(scenario), [scenario]);
+  const handleSelectRatioButton = (row: (typeof scenarioData)[number]) => {
+    const isAlready = selectedRatio?.code === row.code;
+    if (isAlready) {
+      setSelectedRatio(null);
+      setSelectedCell(null);
+    } else {
+      setSelectedRatio({ ...row, scenario });
+      setSelectedCell({
+        key: `${row.dimension}-y3`,
+        dimension: row.dimension,
+        metricName: row.metricName,
+        metricLabel: row.y3Metric,
+        scorecardWeight: row.scorecardWeight,
+        thresholdRule: row.thresholdRule,
+        yearLabel: '2027 Forecast',
+        value: row.y3,
+        scenario,
+      });
+    }
+    setBurstTrigger((b) => b + 1);
+  };
+
+  const handleSelect3DCell = (cell: SelectedScenarioCell | null) => {
+    setSelectedCell(cell);
+    if (!cell) {
+      setSelectedRatio(null);
+      return;
+    }
+    const found = scenarioData.find((r) => r.dimension === cell.dimension);
+    if (found) {
+      setSelectedRatio({ ...found, scenario });
+    }
+  };
+
+  const axisColor = theme === 'dark' ? '#94A3B8' : '#475569';
+  const gridColor = theme === 'dark' ? '#1E293B' : '#E2E8F0';
+  const tooltipBg = theme === 'dark' ? '#0F172A' : '#FFFFFF';
+  const tooltipBorder = theme === 'dark' ? '#334155' : '#CBD5E1';
 
   return (
     <div
       ref={containerRef}
-      data-testid="scenario-3d-panel"
-      data-render-mode={canUse3D ? 'webgl' : 'recharts-fallback'}
+      data-testid="scenario-forecast-console"
       className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] overflow-hidden flex flex-col"
     >
       {/* Panel Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--panel)]">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="h-2 w-2 rounded-full bg-[#10B981] shrink-0" />
-          <span className="text-xs font-semibold text-[var(--text)] truncate">
+          <span className="text-xs font-semibold text-[var(--text)]">
             3-Scenario Forecast Console
           </span>
           <span className="font-mono-data text-[10px] px-1.5 py-0.5 rounded border border-[var(--border-strong)] bg-[var(--raised)] text-[var(--muted)] shrink-0">
@@ -226,7 +287,7 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
             aria-label="Select forecast scenario"
             className="flex items-center gap-0.5 rounded-[6px] border border-[var(--border)] bg-[var(--raised)] p-0.5"
           >
-            {SCENARIOS.map(({ key }) => {
+            {SCENARIOS.map(({ key, shortRate }) => {
               const active = scenario === key;
               return (
                 <button
@@ -234,101 +295,72 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
                   type="button"
                   onClick={() => setScenario(key)}
                   aria-pressed={active}
-                  className={`px-2 py-0.5 rounded-[4px] font-mono-data text-[11px] transition-colors cursor-pointer ${
+                  className={`px-2 py-0.5 rounded-[4px] font-mono-data text-[11px] transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-[#10B981] text-[#04130D] font-semibold'
                       : 'text-[var(--muted)] hover:text-[var(--text)]'
                   }`}
                 >
-                  {key}
+                  {key} ({shortRate})
                 </button>
               );
             })}
           </div>
 
-          {/* 3D Camera Presets + Sync Burst + Ribbon Toggle */}
-          {canUse3D && (
-            <>
-              <div
-                role="group"
-                aria-label="3D scenario camera angle"
-                className="hidden sm:flex items-center gap-0.5 rounded-[6px] border border-[var(--border)] bg-[var(--raised)] p-0.5"
-              >
-                {CAMERA_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => setCameraPreset(preset.id)}
-                    aria-pressed={cameraPreset === preset.id}
-                    className={`px-1.5 py-0.5 rounded-[4px] font-mono-data text-[10px] transition-colors cursor-pointer ${
-                      cameraPreset === preset.id
-                        ? 'bg-[var(--panel)] text-[var(--text)] font-semibold border border-[var(--border-strong)]'
-                        : 'text-[var(--muted)] hover:text-[var(--text)]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
+          {/* 3D Studio vs 2D Chart Mode Toggle */}
+          {caps.hasWebGL && (
+            <div
+              role="group"
+              aria-label="Toggle between 3D Command Room and 2D Analytical Chart"
+              className="flex items-center gap-0.5 rounded-[6px] border border-[var(--border)] bg-[var(--raised)] p-0.5"
+            >
               <button
                 type="button"
-                onClick={() => setBurstTrigger((c) => c + 1)}
-                title="Trigger holographic forecast pulse"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] border border-[#10B981]/50 bg-[#10B981]/15 font-mono-data text-[10px] font-semibold text-[#10B981] hover:bg-[#10B981]/25 cursor-pointer"
-              >
-                <Zap className="w-3 h-3" strokeWidth={1.8} />
-                <span className="hidden sm:inline">Sync</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowRibbons((v) => !v)}
-                aria-pressed={showRibbons}
-                title="Toggle 3D trajectory line"
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-[6px] border font-mono-data text-[10px] transition-colors cursor-pointer ${
-                  showRibbons
-                    ? 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
-                    : 'border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--text)]'
+                onClick={() => setViewMode('studio3d')}
+                aria-pressed={viewMode === 'studio3d'}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] font-mono-data text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
+                  viewMode === 'studio3d'
+                    ? 'bg-[#10B981] text-[#04130D] font-semibold'
+                    : 'text-[var(--muted)] hover:text-[var(--text)]'
                 }`}
               >
-                <Spline className="w-3 h-3" strokeWidth={1.6} />
+                <Box className="w-3 h-3" strokeWidth={1.7} />
+                <span>3D Studio</span>
               </button>
-
               <button
                 type="button"
-                data-testid="open-scenario-virtual-studio"
-                onClick={() => {
-                  setDockCollapsed(false);
-                  setStudioOpen(true);
-                }}
-                aria-label="Open fullscreen 3D Virtual Studio"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] border border-[var(--border-strong)] bg-[var(--panel)] font-mono-data text-[10px] font-medium text-[var(--text)] hover:bg-[var(--raised)] cursor-pointer"
+                onClick={() => setViewMode('chart2d')}
+                aria-pressed={viewMode === 'chart2d'}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] font-mono-data text-[10px] transition-colors cursor-pointer whitespace-nowrap ${
+                  viewMode === 'chart2d'
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-semibold'
+                    : 'text-[var(--muted)] hover:text-[var(--text)]'
+                }`}
               >
-                <Maximize2 className="w-3 h-3" strokeWidth={1.6} />
-                <span>Studio</span>
+                <BarChart2 className="w-3 h-3" strokeWidth={1.7} />
+                <span>2D Chart</span>
               </button>
-            </>
+            </div>
           )}
 
-          {/* 3D WebGL / 2D Static Chart View Switch */}
-          {capabilities.hasWebGL && !capabilities.isLowEndDevice && (
+          {/* 2D Sub-Mode: Trajectory vs Cross-Scenario Comparison */}
+          {viewMode === 'chart2d' && (
             <button
               type="button"
-              data-testid="toggle-scenario-view-mode"
-              onClick={() => setViewMode((m) => (m === '3d' ? '2d' : '3d'))}
-              aria-label={viewMode === '3d' ? 'Switch to 2D static bar chart' : 'Switch to 3D WebGL scenario surface'}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] font-mono-data text-[10px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+              onClick={() =>
+                setChartMode((m) => (m === 'trajectory' ? 'comparison' : 'trajectory'))
+              }
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] font-mono-data text-[10px] text-[var(--muted)] hover:text-[var(--text)] cursor-pointer whitespace-nowrap"
             >
-              {viewMode === '3d' ? (
+              {chartMode === 'trajectory' ? (
                 <>
-                  <BarChart2 className="w-3 h-3" strokeWidth={1.5} />
-                  <span>2D</span>
+                  <Layers className="w-3 h-3" strokeWidth={1.6} />
+                  <span>Compare All 3</span>
                 </>
               ) : (
                 <>
-                  <Box className="w-3 h-3" strokeWidth={1.5} />
-                  <span>3D</span>
+                  <BarChart2 className="w-3 h-3" strokeWidth={1.6} />
+                  <span>FY25–27F View</span>
                 </>
               )}
             </button>
@@ -375,69 +407,198 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
         </div>
       </div>
 
-      {/* Viewport (On-Demand WebGL Holographic Console with Static Chart Fallback) */}
-      <div
-        className={`relative h-[280px] sm:h-[315px] w-full ${
-          canUse3D ? 'bg-[#090D16]' : 'bi-grid-bg'
-        }`}
-      >
-        {canUse3D ? (
-          !studioOpen ? (
-            <WebGLErrorBoundary fallback={<ScenarioStaticChart scenario={scenario} theme={theme} />}>
-              <Suspense fallback={<ScenarioStaticChart scenario={scenario} theme={theme} />}>
-                <div className="w-full h-full" aria-hidden="true">
-                  <LazyScenarioSurface3D
-                    scenario={scenario}
-                    theme={theme}
-                    cameraPreset={cameraPreset}
-                    showRibbons={showRibbons}
-                    autoOrbit={autoOrbit}
-                    selectedCellKey={selectedCell?.key ?? null}
-                    onSelectCell={setSelectedCell}
-                    isVisible={isVisible}
-                    isSoftwareGl={capabilities.isSoftwareGl}
-                    reducedMotion={reducedMotion}
-                    burstTrigger={burstTrigger}
-                  />
-                </div>
-              </Suspense>
-            </WebGLErrorBoundary>
-          ) : (
-            <div className="w-full h-full flex items-center justify-center font-mono-data text-xs text-[#94A3B8]">
-              3D Holographic Studio active in fullscreen modal
+      {/* Interactive 3D Command Room OR 2D Recharts Forecast Chart Viewport */}
+      <div className="relative h-[300px] sm:h-[340px] w-full bg-[#0A101D]">
+        {viewMode === 'studio3d' && caps.hasWebGL ? (
+          <>
+            <div data-testid="scenario-3d-viewport" className="h-full w-full">
+              <ScenarioSurface3D
+                scenario={scenario}
+                theme={theme}
+                cameraPreset={cameraPreset}
+                showRibbons={showRibbons}
+                autoOrbit={autoOrbit}
+                selectedCellKey={selectedCell?.key ?? null}
+                onSelectCell={handleSelect3DCell}
+                isVisible={isVisible && viewMode === 'studio3d'}
+                isSoftwareGl={caps.isSoftwareGl}
+                reducedMotion={reducedMotion}
+                burstTrigger={burstTrigger}
+              />
             </div>
-          )
+
+            {/* Unified Collapsible Bottom Control Dock (Zero Backdrop-Filter Over WebGL) */}
+            <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-10 w-[96%] max-w-[660px] flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => setDockCollapsed((c) => !c)}
+                aria-expanded={!dockCollapsed}
+                className="pointer-events-auto mb-1 inline-flex items-center gap-1 rounded-t-[6px] border border-b-0 border-[#1E293B] bg-[#0A101D]/95 px-2.5 py-0.5 font-mono-data text-[10px] text-[#94A3B8] hover:text-white cursor-pointer"
+              >
+                {dockCollapsed ? (
+                  <>
+                    <ChevronUp className="w-3 h-3 text-[#10B981]" />
+                    <span>Show 3D Forecast Controls</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="w-3 h-3 text-[#10B981]" />
+                    <span>Hide Controls</span>
+                  </>
+                )}
+              </button>
+
+              {!dockCollapsed && (
+                <div
+                  data-testid="scenario-3d-control-dock"
+                  className="pointer-events-auto w-full rounded-[9px] border border-[#1E293B] bg-[#0A101D]/95 px-2.5 py-1.5 shadow-xl flex flex-wrap items-center justify-between gap-1.5"
+                >
+                  <div
+                    role="group"
+                    aria-label="3D scenario camera presets"
+                    className="flex items-center gap-1"
+                  >
+                    {CAMERA_PRESETS.map((p) => {
+                      const active = cameraPreset === p.key;
+                      return (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setCameraPreset(p.key)}
+                          aria-pressed={active}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] font-mono-data text-[10px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#10B981] text-[#04130D]'
+                              : 'bg-[#111827] text-[#CBD5E1] hover:bg-[#1E293B] border border-[#1E293B]'
+                          }`}
+                        >
+                          <Eye className="w-3 h-3" />
+                          <span>{p.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-1 ml-auto">
+                    <button
+                      type="button"
+                      onClick={() => setShowRibbons((r) => !r)}
+                      aria-pressed={showRibbons}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] font-mono-data text-[10px] font-semibold border transition-colors cursor-pointer ${
+                        showRibbons
+                          ? 'border-[#10B981] bg-[#10B981]/20 text-[#34D399]'
+                          : 'border-[#1E293B] bg-[#111827] text-[#94A3B8] hover:text-white'
+                      }`}
+                    >
+                      <TrendingUp className="w-3 h-3" />
+                      <span>Trajectory</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setAutoOrbit((o) => !o)}
+                      aria-pressed={autoOrbit}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] font-mono-data text-[10px] font-semibold border transition-colors cursor-pointer ${
+                        autoOrbit
+                          ? 'border-[#10B981] bg-[#10B981]/20 text-[#34D399]'
+                          : 'border-[#1E293B] bg-[#111827] text-[#94A3B8] hover:text-white'
+                      }`}
+                    >
+                      <Compass className="w-3 h-3" />
+                      <span>Orbit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setBurstTrigger((b) => b + 1)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] bg-white hover:bg-[#ECFDF5] text-[#090D16] font-mono-data text-[10px] font-bold transition-colors cursor-pointer"
+                    >
+                      <Zap className="w-3 h-3 text-[#059669]" />
+                      <span>Stress-Test</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
+        ) : chartMode === 'trajectory' ? (
+          <ScenarioStaticChart
+            scenario={scenario}
+            theme={theme}
+            selectedCode={selectedRatio?.code ?? null}
+          />
         ) : (
-          <ScenarioStaticChart scenario={scenario} theme={theme} />
+          <div
+            data-testid="scenario-comparison-chart"
+            className="h-full w-full p-3 bg-[var(--panel)]"
+            role="img"
+            aria-label="Interactive bar chart comparing 2027 forecast ratio scorecard indices across Bear, Base, and Bull scenarios."
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={comparisonData}
+                margin={{ top: 10, right: 14, left: -12, bottom: 2 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={gridColor} />
+                <XAxis
+                  dataKey="dimension"
+                  tick={{ fill: axisColor, fontSize: 11 }}
+                  axisLine={{ stroke: gridColor }}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={[0, 100]}
+                  tick={{ fill: axisColor, fontSize: 10, fontFamily: 'JetBrains Mono' }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: tooltipBg,
+                    border: `1px solid ${tooltipBorder}`,
+                    borderRadius: '6px',
+                    fontSize: '11px',
+                    fontFamily: 'JetBrains Mono',
+                  }}
+                  formatter={(value, name, item) => {
+                    const payload = item?.payload as
+                      | { bearMetric?: string; baseMetric?: string; bullMetric?: string }
+                      | undefined;
+                    const metric =
+                      name === 'Bear (0%)'
+                        ? payload?.bearMetric
+                        : name === 'Base (+8%)'
+                        ? payload?.baseMetric
+                        : payload?.bullMetric;
+                    return [
+                      `${metric ?? ''} (Index ${value ?? 0}/100)`,
+                      `2027F ${String(name ?? '')}`,
+                    ];
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: '11px', fontFamily: 'JetBrains Mono' }} />
+                <Bar dataKey="Bear" name="Bear (0%)" fill="#F97362" radius={[3, 3, 0, 0]} maxBarSize={34} />
+                <Bar dataKey="Base" name="Base (+8%)" fill="#3B82F6" radius={[3, 3, 0, 0]} maxBarSize={34} />
+                <Bar dataKey="Bull" name="Bull (+15%)" fill="#10B981" radius={[3, 3, 0, 0]} maxBarSize={34} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         )}
       </div>
 
-      {/* Interactive 4-Ratio Quick Readout Pills (Click to highlight bar in 3D or inspect 2027F target) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 px-3.5 py-2 border-t border-[var(--border)] bg-[var(--raised)]">
+      {/* Interactive 4-Ratio Quick Readout Buttons (LIQ / SOL / PROF / EFF) */}
+      <div
+        role="group"
+        aria-label="Filter by financial ratio family"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 px-3.5 py-2 border-t border-[var(--border)] bg-[var(--raised)]"
+      >
         {scenarioData.map((row) => {
-          const targetKey = `${row.dimension}-y3`;
-          const isSelected = selectedCell?.key === targetKey;
+          const isSelected = selectedRatio?.code === row.code;
           return (
             <button
               key={row.code}
               type="button"
-              onClick={() =>
-                setSelectedCell(
-                  isSelected
-                    ? null
-                    : {
-                        key: targetKey,
-                        dimension: row.dimension,
-                        metricName: row.metricName,
-                        metricLabel: row.y3Metric,
-                        scorecardWeight: row.scorecardWeight,
-                        thresholdRule: row.thresholdRule,
-                        yearLabel: '2027 Forecast',
-                        value: row.y3,
-                        scenario,
-                      }
-                )
-              }
+              onClick={() => handleSelectRatioButton(row)}
               aria-pressed={isSelected}
               className={`text-left rounded-[6px] border px-2.5 py-1.5 transition-colors cursor-pointer ${
                 isSelected
@@ -457,23 +618,29 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
         })}
       </div>
 
-      {/* Axis Legend & Selected Bar Telemetry Bar */}
+      {/* Selected Ratio or Scenario Status Readout Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-t border-[var(--border)] bg-[var(--panel)] font-mono-data text-[10px] text-[var(--muted)]">
-        {selectedCell ? (
+        {selectedRatio ? (
           <div className="flex flex-wrap items-center gap-2 text-[var(--text)]">
             <span className="font-semibold text-[#10B981]">
-              {selectedCell.dimension} ({selectedCell.metricName}) · {selectedCell.yearLabel}:
+              {selectedRatio.dimension} ({selectedRatio.metricName}):
             </span>
-            <span className="font-semibold">{selectedCell.metricLabel}</span>
+            <span className="font-semibold">
+              {selectedRatio.y1Metric} (FY25) → {selectedRatio.y2Metric} (FY26F) →{' '}
+              {selectedRatio.y3Metric} (FY27F)
+            </span>
             <span className="text-[var(--muted)]">
-              · Scorecard Index {selectedCell.value}/100 ({selectedCell.thresholdRule})
+              · {selectedRatio.thresholdRule}
             </span>
             <button
               type="button"
-              onClick={() => setSelectedCell(null)}
-              className="text-[var(--muted)] hover:text-[var(--text)] underline cursor-pointer"
+              onClick={() => {
+                setSelectedRatio(null);
+                setSelectedCell(null);
+              }}
+              className="text-[var(--accent-text)] hover:underline cursor-pointer"
             >
-              Reset
+              Show all 4 ratios
             </button>
           </div>
         ) : (
@@ -482,147 +649,8 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
             Page 13)
           </span>
         )}
-        <span>{canUse3D ? 'On-demand WebGL · Click 3D bars or ratio pills' : '2D Static Fallback'}</span>
+        <span>Click Base / Bull / Bear, 3D bars, or LIQ / SOL / PROF / EFF to inspect</span>
       </div>
-
-      {/* Fullscreen 3D Scenario Virtual Studio Modal with Collapsible Bottom Dock */}
-      <Modal
-        open={studioOpen}
-        onClose={() => setStudioOpen(false)}
-        title="Cambodia SME 3-Scenario 3D Holographic Forecast Studio (2025–2027F)"
-        subtitle={`Table 6 (${macroSummary.reportLabel} ${macroSummary.growthRate}) · 2027F Revenue ${macroSummary.rev2027} · 2-Yr Net Income ${macroSummary.netIncome2Yr}`}
-        maxWidthClass="max-w-5xl"
-      >
-        <div className="space-y-3">
-          <div className="relative h-[58vh] min-h-[380px] w-full rounded-[10px] border border-[var(--border)] overflow-hidden bg-[#090D16]">
-            {studioOpen && capabilities.hasWebGL && !capabilities.isLowEndDevice && (
-              <WebGLErrorBoundary fallback={<ScenarioStaticChart scenario={scenario} theme={theme} />}>
-                <Suspense fallback={<ScenarioStaticChart scenario={scenario} theme={theme} />}>
-                  <LazyScenarioSurface3D
-                    scenario={scenario}
-                    theme={theme}
-                    cameraPreset={cameraPreset}
-                    showRibbons={showRibbons}
-                    autoOrbit={autoOrbit}
-                    selectedCellKey={selectedCell?.key ?? null}
-                    onSelectCell={setSelectedCell}
-                    isVisible={studioOpen}
-                    isSoftwareGl={capabilities.isSoftwareGl}
-                    reducedMotion={reducedMotion}
-                    burstTrigger={burstTrigger}
-                  />
-                </Suspense>
-              </WebGLErrorBoundary>
-            )}
-
-            {/* Collapsible Bottom Dock Toggle (solid panel, zero backdrop-filter) */}
-            <div className="absolute bottom-3 right-3 z-10">
-              <button
-                type="button"
-                data-testid="scenario-studio-dock-toggle"
-                onClick={() => setDockCollapsed((c) => !c)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-[var(--border-strong)] bg-[var(--panel)] font-mono-data text-[11px] font-medium text-[var(--text)] hover:bg-[var(--raised)] cursor-pointer shadow-md"
-              >
-                {dockCollapsed ? (
-                  <>
-                    <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.7} />
-                    <span>Show Controls</span>
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.7} />
-                    <span>Hide Controls</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {!dockCollapsed && (
-            <div
-              data-testid="scenario-studio-dock"
-              className="rounded-[10px] border border-[var(--border)] bg-[var(--raised)] p-3.5 flex flex-wrap items-center justify-between gap-3"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono-data text-[10px] text-[var(--muted)]">Scenario:</span>
-                {SCENARIOS.map(({ key, shortRate }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setScenario(key)}
-                    aria-pressed={scenario === key}
-                    className={`px-2.5 py-1 rounded-[5px] border font-mono-data text-[11px] cursor-pointer ${
-                      scenario === key
-                        ? 'border-[#10B981] bg-[#10B981] text-[#04130D] font-semibold'
-                        : 'border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--text)]'
-                    }`}
-                  >
-                    {key} ({shortRate})
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono-data text-[10px] text-[var(--muted)]">Camera:</span>
-                {CAMERA_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => setCameraPreset(preset.id)}
-                    aria-pressed={cameraPreset === preset.id}
-                    className={`px-2.5 py-1 rounded-[5px] border font-mono-data text-[11px] cursor-pointer ${
-                      cameraPreset === preset.id
-                        ? 'border-[#10B981] bg-[#10B981]/15 text-[var(--text)] font-semibold'
-                        : 'border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--text)]'
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setBurstTrigger((c) => c + 1)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border border-[#10B981]/50 bg-[#10B981]/15 font-mono-data text-[11px] font-semibold text-[#10B981] cursor-pointer"
-                >
-                  <Zap className="w-3.5 h-3.5" strokeWidth={1.7} />
-                  <span>Sync Forecast</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowRibbons((v) => !v)}
-                  aria-pressed={showRibbons}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border font-mono-data text-[11px] cursor-pointer ${
-                    showRibbons
-                      ? 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
-                      : 'border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  <Spline className="w-3.5 h-3.5" strokeWidth={1.6} />
-                  <span>Trajectory</span>
-                </button>
-
-                {!capabilities.isSoftwareGl && (
-                  <button
-                    type="button"
-                    onClick={() => setAutoOrbit((v) => !v)}
-                    aria-pressed={autoOrbit}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border font-mono-data text-[11px] cursor-pointer ${
-                      autoOrbit
-                        ? 'border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]'
-                        : 'border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] hover:text-[var(--text)]'
-                    }`}
-                  >
-                    <RotateCw className="w-3.5 h-3.5" strokeWidth={1.6} />
-                    <span>{autoOrbit ? 'Orbit On' : 'Orbit Off'}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      </Modal>
 
       {/* Visually hidden accessible data table */}
       <table className="sr-only">

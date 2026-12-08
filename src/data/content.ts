@@ -18,7 +18,7 @@ import type { TechIconKey } from '../components/ui/BrandIcons';
 export const CV_URL = 'docs/SUON_LYSORNG_CV.pdf';
 export const REPORT_URL = 'docs/Cambodia_SME_Financial_Research_Portfolio.pdf';
 export const REPORT_THUMBNAIL_IMG = '';
-export const PROFILE_IMG = 'images/4_profile_headshot.jpg';
+export const PROFILE_IMG = 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png';
 export const HERO_DASHBOARD_IMG = '';
 
 export const PROJECT_SCREENSHOTS: Record<string, string> = {
@@ -29,17 +29,21 @@ export const PROJECT_SCREENSHOTS: Record<string, string> = {
 };
 
 export interface SocialLink {
+  id: 'linkedin' | 'github' | 'doi';
   label: string;
   href: string;
 }
 
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/lysorng-suon-563a44244';
+export const SEMINAR_LINKEDIN_URL = 'https://lnkd.in/p/e8Rzpktq';
+
 /**
- * Optional social profiles — rendered ONLY when a valid URL is provided.
- * Uncomment and replace with your verified URLs when ready.
+ * Verified professional profiles.
  */
 export const SOCIAL_LINKS: SocialLink[] = [
-  // { label: 'LinkedIn', href: 'https://www.linkedin.com/in/your-handle' },
-  // { label: 'GitHub', href: 'https://github.com/your-handle' },
+  { id: 'linkedin', label: 'LinkedIn', href: 'https://kh.linkedin.com/in/lysorng-suon-563a44244' },
+  { id: 'github', label: 'GitHub', href: 'https://github.com/Lysorngsuon' },
+  { id: 'doi', label: 'Publisher DOI', href: 'https://doi.org/10.5682/9786062822002' },
 ];
 
 export type ProjectCategory =
@@ -74,6 +78,16 @@ export interface SkillRow {
   description: string;
 }
 
+export interface PublicationAward {
+  badge: string;
+  conference: string;
+  date: string;
+  institution: string;
+  paperTitle: string;
+  representation: string;
+  coordinator: string;
+}
+
 export interface PublicationItem {
   id: string;
   title: string;
@@ -86,6 +100,51 @@ export interface PublicationItem {
   bookTitle: string;
   bibtex: string;
   apaCitation: string;
+  award?: PublicationAward;
+}
+
+export interface SpeakingSeminarItem {
+  id: string;
+  title: string;
+  role: string;
+  coSpeakers: string;
+  date: string;
+  organizer: string;
+  topics: string[];
+  externalUrl: string;
+  externalLabel: string;
+}
+
+export interface ThoughtLeadershipHighlight {
+  id: string;
+  kind: 'Corporate Training' | 'LinkedIn Article';
+  title: string;
+  subtitle: string;
+  summary: string;
+  meta: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+export type CertificationCategory = 'All' | 'Data & AI' | 'BI & Finance' | 'Policy & Tech';
+
+export interface CertificationItem {
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  detail: string;
+  category: Exclude<CertificationCategory, 'All'>;
+}
+
+export interface CivicLeadershipItem {
+  id: string;
+  role: string;
+  organization: string;
+  period: string;
+  location: string;
+  summary: string;
+  initiatives: string[];
 }
 
 export interface TeachingItem {
@@ -121,12 +180,17 @@ export interface ProjectScreenshotItem {
   id: string;
   projectId: string;
   title: string;
+  subtitle: string;
   caption: string;
+  summary: string;
   category: Exclude<ProjectCategory, 'All'>;
   period: string;
   src: string;
   expectedFilename: string;
   alt: string;
+  kpis: { label: string; value: string }[];
+  highlights: { label: string; text: string }[];
+  tags: string[];
 }
 
 export interface TimelineEntry {
@@ -141,6 +205,9 @@ export interface TimelineEntry {
   endMonth: number; // 1-12
   ongoing?: boolean;
   description?: string;
+  highlights?: string[];
+  linkHref?: string;
+  linkLabel?: string;
   track: 'professional' | 'education';
 }
 
@@ -213,7 +280,7 @@ export const HERO_KPIS: HeroKpi[] = [
   },
   {
     id: 'turnaround',
-    value: 50,
+    value: 75,
     suffix: '%',
     label: 'Reporting Time Cut',
     source: 'RMA Multi-Entity BI',
@@ -297,10 +364,10 @@ export const EXPENSE_FLOW_STAGES = [
   },
 ] as const;
 
-/** Before/After Reporting Turnaround (strictly reflects the real "reduced by 50%" claim). */
+/** Before/After Reporting Turnaround (reflects the 75% turnaround time reduction). */
 export const REPORTING_TURNAROUND_DATA = [
   { stage: 'Manual Baseline', index: 100, label: '100% baseline' },
-  { stage: 'Automated BI', index: 50, label: '50% after (-50%)' },
+  { stage: 'Automated BI', index: 25, label: '25% after (-75%)' },
 ];
 
 export const ABOUT = {
@@ -526,6 +593,16 @@ export const RESEARCH = {
 }`,
       apaCitation:
         'Lysorng, S., & Co-Authors. (2026). Romania and Cambodia: A Comparative Analysis of International Trade: Similarities and Differences. In Digitalization and Knowledge: Ethical Challenges and Impact on Society (ISBN 978-606-28-2200-2). Editura Universitară, Romania. https://doi.org/10.5682/9786062822002',
+      award: {
+        badge: '2nd Prize Winner',
+        conference:
+          'International Scientific Conference: "Digitalization and Knowledge: Ethical Challenges and Impact on Society"',
+        date: 'May 19–20, 2025',
+        institution: 'Universitatea Dimitrie Cantemir Târgu-Mureș, Romania',
+        paperTitle: 'Romania and Cambodia in Global Trade: Similarities and Differences',
+        representation: 'Representing LSI Business School of Cambodia',
+        coordinator: 'Scientific Coordinator: Reading univ. dr. Andreea Ignat',
+      },
     },
     {
       id: 'lysorng2026errors',
@@ -551,6 +628,51 @@ export const RESEARCH = {
         'Lysorng, S. (2026). Common English Errors Among University Students: A Comparative Analysis of Romania and Cambodia. In Digitalization and Knowledge: Ethical Challenges and Impact on Society (ISBN 978-606-28-2200-2). Editura Universitară, Romania. https://doi.org/10.5682/9786062822002',
     },
   ] as PublicationItem[],
+};
+
+export const SPEAKING_AND_LEADERSHIP = {
+  title: 'Speaking, Seminars & Thought Leadership',
+  subtitle:
+    'Public financial intelligence seminars, corporate Power BI enablement across Cambodia and Laos, and professional writing on career strategy.',
+  featuredSeminar: {
+    id: 'ifa-acar-seminar-2026',
+    title:
+      'Beyond ACAR Reporting — From Financial Statements to Business Intelligence (with AI, Excel & Power BI)',
+    role: 'Featured Speaker (IFA Lecturer)',
+    coSpeakers: 'Alongside IFA President Mr. Bun Sundrong and IFA faculty',
+    date: 'September 19, 2026',
+    organizer: 'Institute of Finance and Accounting (IFA)',
+    topics: [
+      'Beyond ACAR Reporting',
+      'Power BI Financial Dashboard Storytelling',
+      'Excel Financial Dashboarding',
+      'AI for Data Analytics',
+    ],
+    externalUrl: SEMINAR_LINKEDIN_URL,
+    externalLabel: 'View LinkedIn Announcement',
+  } as SpeakingSeminarItem,
+  highlights: [
+    {
+      id: 'corporate-training-rma-ifa',
+      kind: 'Corporate Training',
+      title: 'Power BI Corporate Trainer — RMA Laos & IFA Seminars',
+      subtitle: 'Regional Corporate Enablement · Cambodia & Laos',
+      summary:
+        'Delivered practical Power BI corporate training for teams at RMA Laos alongside public and corporate seminars at the Institute of Finance and Accounting (IFA), translating operational and financial datasets into executive decision dashboards.',
+      meta: 'Hands-on BI & Analytics Workshops · Multi-Entity Teams',
+    },
+    {
+      id: 'linkedin-networking-article',
+      kind: 'LinkedIn Article',
+      title: 'The Power of Networking: Why Connections Trump Skills in the Job Market',
+      subtitle: 'Published on LinkedIn · Thought Leadership',
+      summary:
+        'Professional commentary examining how strategic relationship-building complements technical data and finance competencies in accelerating career mobility.',
+      meta: '1,772+ LinkedIn Followers · 124 Posts',
+      href: LINKEDIN_URL,
+      linkLabel: 'View LinkedIn Profile',
+    },
+  ] as ThoughtLeadershipHighlight[],
 };
 
 export const PROJECT_CATEGORIES: ProjectCategory[] = [
@@ -694,9 +816,9 @@ export const PROJECTS: ProjectItem[] = [
     period: '2023 – 2025',
     category: 'Power BI & Dashboards',
     summary:
-      'Dynamic reporting systems for multiple enterprise subsidiaries (AVR, BSP Finance, Comin Khmere/Lao/Vietnam, EFG Cambodia, RMA Automotive). Reduced weekly and monthly reporting turnaround time by 50%.',
+      'Dynamic reporting systems for multiple enterprise subsidiaries (AVR, BSP Finance, Comin Khmere/Lao/Vietnam, EFG Cambodia, RMA Automotive). Reduced weekly and monthly reporting turnaround time by 75%.',
     kpis: [
-      { value: '-50%', label: 'Reporting turnaround' },
+      { value: '-75%', label: 'Reporting turnaround' },
       { value: 'Multi-Entity', label: 'AVR, BSP, EFG, Comin, RMA' },
       { value: '5 Suites', label: 'P&L, AR, GL, Sales, HR' },
     ],
@@ -706,8 +828,8 @@ export const PROJECTS: ProjectItem[] = [
         text: 'Unified dynamic reporting covering AVR, BSP Finance, Comin Khmere/Lao/Vietnam, EFG Cambodia, and RMA Automotive.',
       },
       {
-        label: '50% Turnaround Reduction',
-        text: 'Cut weekly and monthly reporting processing time by 50% via automated Power BI and Excel workflows.',
+        label: '75% Turnaround Reduction',
+        text: 'Cut weekly and monthly reporting processing time by 75% via automated Power BI and Excel workflows.',
       },
       {
         label: 'Executive Scorecard Suite',
@@ -751,12 +873,17 @@ export const PROJECT_SCREENSHOT_ITEMS: ProjectScreenshotItem[] = PROJECTS.map((p
   id: `screenshot-${project.id}`,
   projectId: project.id,
   title: project.title,
+  subtitle: project.subtitle,
   caption: `${project.subtitle} · ${project.kpis.map((k) => k.value).join(' · ')}`,
+  summary: project.summary,
   category: project.category,
   period: project.period,
   src: PROJECT_SCREENSHOTS[project.id] ?? '',
   expectedFilename: `/public/images/project-${project.id}.png`,
-  alt: `${project.title} — ${project.subtitle} screenshot`,
+  alt: `${project.title} — ${project.subtitle} preview`,
+  kpis: project.kpis,
+  highlights: project.highlights,
+  tags: project.tags,
 }));
 
 export const TEACHING: TeachingItem[] = [
@@ -825,12 +952,18 @@ export const EXPERIENCE = {
       endMonth: 12,
       ongoing: true,
       description:
-        'Driving digital transformation, Power Platform low-code development, SAP Business One integration, and regional financial reporting across Cambodia and Laos.',
+        'Driving digital transformation across 8 EPC business divisions in Cambodia and Laos, modernizing 36 operational forms with Microsoft Power Platform and SAP Business One Service Layer API integration.',
+      highlights: [
+        'Conduct statistical trend, pattern, and anomaly analysis across financial, operational, and KPI datasets.',
+        'Develop predictive models to forecast project outcomes and enterprise resource needs.',
+        'Enforce data governance and management best practices to safeguard data integrity and reporting accuracy.',
+        'Featured in Comin Asia\'s "People on the Move" spotlight for digital finance transformation leadership.',
+      ],
       track: 'professional',
     },
     {
       id: 'ifa-teaching',
-      title: 'Lecturer: Excel, Power BI & Data Analytics',
+      title: 'Lecturer & Trainer: Advanced Power BI & Excel for Data Analytics',
       organization: 'Institute of Finance and Accounting (IFA)',
       location: 'Phnom Penh',
       period: 'May 2023 – Present',
@@ -840,21 +973,32 @@ export const EXPERIENCE = {
       endMonth: 12,
       ongoing: true,
       description:
-        'Designing project-based curricula connecting accounting, financial modeling, and business intelligence for 3,000+ students and professionals.',
+        'Designing project-based curricula connecting accounting, financial modeling, and business intelligence for 3,000+ students and working professionals.',
+      highlights: [
+        'Deliver hands-on training in Advanced Microsoft Power BI, Excel for Data Analytics, and executive data visualization and storytelling.',
+        'Serve as a featured speaker for corporate and public financial intelligence seminars hosted by IFA.',
+      ],
+      linkHref: '#speaking-leadership',
+      linkLabel: 'View Speaking & Seminars',
       track: 'professional',
     },
     {
       id: 'rma-cambodia',
-      title: 'Human Resource Analyst',
-      organization: 'RMA Cambodia Group',
+      title: 'Human Resources Analyst',
+      organization: 'RMA Group Company Limited',
       location: 'Phnom Penh',
-      period: 'Mar 2023 – Jan 2025',
+      period: 'Mar 2023 – Feb 2025',
       startYear: 2023,
       startMonth: 3,
       endYear: 2025,
-      endMonth: 1,
+      endMonth: 2,
       description:
-        'Maintained multi-entity reporting dashboards, cutting reporting processing time by 50% across P&L, AR, GL, C&B, and workforce metrics.',
+        'Maintained multi-entity HR databases and executive BI dashboards across Cambodia, Laos, and Vietnam, reducing weekly and monthly reporting turnaround time by 75%.',
+      highlights: [
+        'Supported 8 entities across Cambodia, Laos & Vietnam: AVR Cambodia, BSP Finance Cambodia, Comin Khmere, Comin Lao, Comin Vietnam, EFG Cambodia, RMA Cambodia, and RMA Automotive Cambodia.',
+        'Built 10 executive dashboards: HR KPI, HR Scorecard, Attrition, Recruitment, C&B, CRM, Learning & Development, Training, Call Center, and Internship.',
+        'Maintained regularly updated multi-entity organizational charts across Cambodia and Vietnam and delivered Power BI corporate training in RMA Laos.',
+      ],
       track: 'professional',
     },
   ] as TimelineEntry[],
@@ -888,26 +1032,30 @@ export const EXPERIENCE = {
     },
     {
       id: 'erasmus-romania',
-      title: 'Erasmus+ Mobility for Higher Education',
-      organization: 'Universitatea Dimitrie Cantemir',
-      location: 'Târgu Mureș, Romania',
-      period: '2025',
+      title: 'Erasmus+ Mobility for Higher Education (EU-Funded)',
+      organization: 'Universitatea Dimitrie Cantemir Târgu-Mureș',
+      location: 'Târgu-Mureș, Romania',
+      period: 'Mar 2025 – Jun 2025',
       startYear: 2025,
-      startMonth: 2,
+      startMonth: 3,
       endYear: 2025,
-      endMonth: 7,
+      endMonth: 6,
+      description:
+        'EU-funded higher education mobility semester in Romania, earning 2nd Prize at the International Scientific Conference.',
       track: 'education',
     },
     {
       id: 'iatss-japan',
-      title: 'Leadership Development Program Graduate',
+      title: 'Leadership Development Program (65th Batch, 59 Days)',
       organization: 'IATSS Forum',
       location: 'Suzuka, Japan',
-      period: '2024',
+      period: 'May 2024 – Jul 2024',
       startYear: 2024,
-      startMonth: 4,
+      startMonth: 5,
       endYear: 2024,
-      endMonth: 8,
+      endMonth: 7,
+      description:
+        '59-day Leadership Development Program in Japan (65th Batch), recognized with the IATSS Forum President and the Royal Embassy of Cambodia.',
       track: 'education',
     },
     {
@@ -924,6 +1072,110 @@ export const EXPERIENCE = {
     },
   ] as TimelineEntry[],
 };
+
+export const CERTIFICATION_CATEGORIES: CertificationCategory[] = [
+  'All',
+  'Data & AI',
+  'BI & Finance',
+  'Policy & Tech',
+];
+
+export const CERTIFICATIONS: CertificationItem[] = [
+  {
+    id: 'sunrise-data-science',
+    title: 'Data Science (Grade: A)',
+    issuer: 'Sunrise Institute',
+    date: 'Nov 2024 – Jan 2025',
+    detail: 'Python, Data Management & Visualization',
+    category: 'Data & AI',
+  },
+  {
+    id: 'asean-dse',
+    title: 'ASEAN Data Science Explorers (SAP Analytics Cloud & Build Apps)',
+    issuer: 'ASEAN Foundation',
+    date: 'Mar 2024',
+    detail: 'SAP Analytics Cloud & Code / No-Code Application Development',
+    category: 'Data & AI',
+  },
+  {
+    id: 'cambodia-40-literacy',
+    title: 'General Data Digital Literacy',
+    issuer: 'Cambodia 4.0 Center',
+    date: 'Jul 2023',
+    detail: 'Data Management, Visualization & Regression Analysis',
+    category: 'Data & AI',
+  },
+  {
+    id: 'rma-powerbi-excel',
+    title: 'Advanced Microsoft Power BI & Advanced Excel',
+    issuer: 'RMA Cambodia',
+    date: 'May – Nov 2023',
+    detail: 'Enterprise BI Modeling, DAX & Advanced Spreadsheet Automation',
+    category: 'BI & Finance',
+  },
+  {
+    id: 'ifa-hrm-powerbi',
+    title: 'Human Resources Management Certificate & Power BI for Business Analytics',
+    issuer: 'Institute of Finance and Accounting (IFA)',
+    date: '2023 – 2024',
+    detail: 'HR Management Principles & Power BI for Data and Business Analytics',
+    category: 'BI & Finance',
+  },
+  {
+    id: 'unitar-climate',
+    title: 'Cities and Climate Change',
+    issuer: 'UNITAR / United Nations',
+    date: 'Sep 2023',
+    detail: 'Urban Sustainability & Climate Policy Foundations',
+    category: 'Policy & Tech',
+  },
+];
+
+export const CERTIFICATIONS_HONORS = CERTIFICATIONS.slice(0, 5);
+
+export const LINKEDIN_ADDITIONAL_CERTIFICATIONS: string[] = [
+  'Power BI Financial Reporting & Financial Analysis: A to Z',
+  'Business Analytics Foundations: Predictive, Prescriptive, and Experimental Analytics',
+  'Executive Diploma in Technology Management',
+  'Financial Inclusion — A Research Paradigm',
+];
+
+export const CIVIC_LEADERSHIP: CivicLeadershipItem[] = [
+  {
+    id: 'jci-bod',
+    role: 'Member, Board of Directors',
+    organization: 'JCI (Junior Chamber International)',
+    period: 'Jan 2022 – Jan 2023',
+    location: 'Phnom Penh, Cambodia',
+    summary:
+      'Oversaw local chapter administration, financial integrity, constitutional compliance, and long-term member growth strategies.',
+    initiatives: [
+      'JCI The Next Program',
+      'Businesses Dialogue Committee',
+      'JCI Chapter Meetings',
+    ],
+  },
+  {
+    id: 'yseali-marine',
+    role: 'Fellow — Marine Warriors Workshop',
+    organization: 'Young Southeast Asian Leaders Initiative (YSEALI)',
+    period: 'Dec 2022 – Jan 2023',
+    location: 'Nha Trang, Vietnam',
+    summary:
+      'Selected regional youth leader participating in cross-border environmental leadership and community impact workshops in Vietnam.',
+    initiatives: ['Regional ASEAN Youth Leadership', 'Marine Conservation Action Planning'],
+  },
+  {
+    id: 'us-embassy-ayc',
+    role: "Member — Ambassador's Youth Council in Cambodia (AYC)",
+    organization: 'U.S. Embassy Cambodia',
+    period: 'Dec 2022',
+    location: 'Phnom Penh, Cambodia',
+    summary:
+      'Contributed to monthly policy and youth leadership advisory sessions directly with the U.S. Ambassador to Cambodia.',
+    initiatives: ['Monthly Policy Advisory Sessions', 'Youth Leadership Dialogue'],
+  },
+];
 
 export const GALLERY_SECTION = {
   title: 'Gallery',
@@ -950,7 +1202,7 @@ export const GALLERY: GalleryItem[] = [
     src: 'images/2_comin_finance_digital_forms.jpg',
     expectedFilename: '/public/images/2_comin_finance_digital_forms.jpg',
     alt: 'Suon Lysorng presenting Finance Digital Forms built on Microsoft Power Apps at Comin Asia',
-    objectPosition: 'object-[50%_20%]',
+    objectPosition: 'object-top',
   },
   {
     id: 'erasmus-romania',
@@ -960,7 +1212,7 @@ export const GALLERY: GalleryItem[] = [
     src: 'images/3_erasmus_romania_university.jpg',
     expectedFilename: '/public/images/3_erasmus_romania_university.jpg',
     alt: 'Suon Lysorng during Erasmus+ Higher Education Mobility at Dimitrie Cantemir University in Târgu Mureș, Romania',
-    objectPosition: 'object-[50%_20%]',
+    objectPosition: 'object-top',
   },
 ];
 
@@ -971,6 +1223,6 @@ export const CONTACT = {
 };
 
 export const FOOTER = {
-  copyright: '© 2026 Suon Lysorng · Hosted on GitHub Pages · Academic & Industry Portfolio',
+  copyright: '© 2026 Suon Lysorng · Academic & Industry Portfolio',
   trademarkNote: 'Product names and logos are trademarks of their respective owners.',
 };

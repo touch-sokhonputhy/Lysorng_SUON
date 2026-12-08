@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import Lenis from 'lenis';
 import { CV_URL } from './data/content';
 import { prefersReducedMotion } from './utils/device';
@@ -11,6 +12,7 @@ import { AboutSection } from './components/sections/AboutSection';
 import { ContactSection } from './components/sections/ContactSection';
 import { ExperienceSection } from './components/sections/ExperienceSection';
 import { ExpertiseSection } from './components/sections/ExpertiseSection';
+import { Footer } from './components/sections/Footer';
 import { GallerySection } from './components/sections/GallerySection';
 import { HeroSection } from './components/sections/HeroSection';
 import { Navbar } from './components/sections/Navbar';
@@ -44,8 +46,16 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<string>('top');
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [themeBloom, setThemeBloom] = useState<{
+    key: number;
+    x: number;
+    y: number;
+    radius: number;
+    targetTheme: ThemeMode;
+  } | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const bloomTimerRef = useRef<number | null>(null);
 
   const notify = useCallback((message: string) => {
     setToastMessage(message);
@@ -57,38 +67,104 @@ export default function App() {
     }, 3600);
   }, []);
 
-  // Sync theme class & attribute on <html>
-  useEffect(() => {
+  const applyThemeToDom = useCallback((mode: ThemeMode) => {
     const root = document.documentElement;
-    root.classList.toggle('dark', theme === 'dark');
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme;
+    root.classList.toggle('dark', mode === 'dark');
+    root.dataset.theme = mode;
+    root.style.colorScheme = mode;
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, mode);
     } catch {
       // Ignore storage errors in sandboxed iframes
     }
-  }, [theme]);
+  }, []);
+
+  // Sync theme class & attribute on <html>
+  useEffect(() => {
+    applyThemeToDom(theme);
+  }, [theme, applyThemeToDom]);
+
+  useEffect(() => {
+    return () => {
+      if (bloomTimerRef.current) {
+        window.clearTimeout(bloomTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleToggleTheme = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
       const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      if (prefersReducedMotion()) {
+        applyThemeToDom(next);
+        setTheme(next);
+        return;
+      }
+
       const doc = document as Document & {
-        startViewTransition?: (cb: () => void) => void;
+        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
       };
 
-      if (doc.startViewTransition && !prefersReducedMotion()) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        document.documentElement.style.setProperty('--tx', `${rect.left + rect.width / 2}px`);
-        document.documentElement.style.setProperty('--ty', `${rect.top + rect.height / 2}px`);
-        doc.startViewTransition(() => {
-          setTheme(next);
+      if (typeof doc.startViewTransition === 'function') {
+        const root = document.documentElement;
+        root.style.setProperty('--tx', `${x}px`);
+        root.style.setProperty('--ty', `${y}px`);
+        root.style.setProperty('--tr', `${endRadius}px`);
+
+        const transition = doc.startViewTransition(() => {
+          applyThemeToDom(next);
+          flushSync(() => {
+            setTheme(next);
+          });
         });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+                opacity: [0.28, 1],
+                filter: [
+                  next === 'dark'
+                    ? 'brightness(1.18) saturate(1.18)'
+                    : 'brightness(1.12) saturate(1.1)',
+                  'brightness(1) saturate(1)',
+                ],
+              },
+              {
+                duration: 680,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .catch(() => {
+            // View transition skipped or cancelled — theme already applied
+          });
       } else {
+        setThemeBloom({ key: Date.now(), x, y, radius: endRadius, targetTheme: next });
+        if (bloomTimerRef.current) {
+          window.clearTimeout(bloomTimerRef.current);
+        }
+        bloomTimerRef.current = window.setTimeout(() => {
+          setThemeBloom(null);
+        }, 720);
+        applyThemeToDom(next);
         setTheme(next);
       }
     },
-    [theme]
+    [theme, applyThemeToDom]
   );
 
   // Lenis smooth scroll (disabled when reduced motion is preferred)
@@ -213,6 +289,25 @@ export default function App() {
           onScrollTop={() => navigateToSection('top')}
         />
       </main>
+
+      <Footer onNavigate={navigateToSection} onDownloadCv={handleDownloadCv} />
+
+      {themeBloom && (
+        <div
+          key={themeBloom.key}
+          aria-hidden="true"
+          className={`theme-bloom-wave ${
+            themeBloom.targetTheme === 'dark' ? 'theme-bloom-wave--dark' : 'theme-bloom-wave--light'
+          }`}
+          style={
+            {
+              '--bloom-x': `${themeBloom.x}px`,
+              '--bloom-y': `${themeBloom.y}px`,
+              '--bloom-size': `${themeBloom.radius * 2.15}px`,
+            } as React.CSSProperties
+          }
+        />
+      )}
 
       <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
     </div>

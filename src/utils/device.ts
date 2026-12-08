@@ -46,12 +46,10 @@ export function detectRenderCapabilities(): RenderCapabilities {
   }
 
   const nav = navigator as Navigator & { deviceMemory?: number };
-  const cores = typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : 4;
   const memory = typeof nav.deviceMemory === 'number' ? nav.deviceMemory : 8;
-  const isVerySmallViewport = window.innerWidth < 420;
-  // Note: Never classify software WebGL as low-end fallback; software WebGL renders the
-  // exact same scene at lower cost (dpr=1, paced frames) per Three.js guidelines.
-  const isLowEndDevice = cores <= 2 || memory <= 2 || isVerySmallViewport;
+  // Never disable 3D WebGL on 2-core cloud containers or VMs; only mark low-end when
+  // deviceMemory is explicitly reported as <= 1 GB or WebGL is unavailable.
+  const isLowEndDevice = !hasWebGL || memory <= 1;
 
   const isTouchDevice =
     'ontouchstart' in window ||

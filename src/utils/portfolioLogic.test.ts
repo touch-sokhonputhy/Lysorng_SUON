@@ -22,6 +22,7 @@ import {
   verifyContentIntegrity,
 } from './portfolioLogic';
 import {
+  CERTIFICATIONS_HONORS,
   CV_URL,
   GALLERY,
   IDENTITY,
@@ -31,6 +32,7 @@ import {
   PROJECTS,
   REPORT_URL,
   RESEARCH,
+  SOCIAL_LINKS,
 } from '../data/content';
 
 test('placeholder URL detection handles empty/marker strings and wired assets are GitHub Pages-safe relative paths', () => {
@@ -41,12 +43,27 @@ test('placeholder URL detection handles empty/marker strings and wired assets ar
   assert.equal(isPlaceholderUrl(PROFILE_IMG), false);
   assert.ok(!CV_URL.startsWith('/') && CV_URL.startsWith('docs/'));
   assert.ok(!REPORT_URL.startsWith('/') && REPORT_URL.startsWith('docs/'));
-  assert.ok(!PROFILE_IMG.startsWith('/') && PROFILE_IMG.startsWith('images/'));
+  assert.equal(PROFILE_IMG, 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png');
   assert.equal(GALLERY.length, 3);
   for (const item of GALLERY) {
     assert.equal(isPlaceholderUrl(item.src), false);
     assert.ok(!item.src.startsWith('/') && item.src.startsWith('images/'));
+    assert.equal(item.objectPosition, 'object-top');
   }
+  assert.equal(SOCIAL_LINKS.length, 3);
+  assert.equal(
+    SOCIAL_LINKS.find((s) => s.id === 'linkedin')?.href,
+    'https://kh.linkedin.com/in/lysorng-suon-563a44244'
+  );
+  assert.equal(
+    SOCIAL_LINKS.find((s) => s.id === 'github')?.href,
+    'https://github.com/Lysorngsuon'
+  );
+  assert.equal(
+    SOCIAL_LINKS.find((s) => s.id === 'doi')?.href,
+    'https://doi.org/10.5682/9786062822002'
+  );
+  assert.equal(CERTIFICATIONS_HONORS.length, 5);
 });
 
 test('project filtering returns exact category matches with flagship first', () => {

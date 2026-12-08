@@ -147,17 +147,18 @@ export function getArchCameraTarget(preset: ArchCameraPreset): {
   switch (preset) {
     case 'biFocus':
     case 'core':
-      return { position: [0, 1.15, 6.8], target: [0, 0.92, 0] };
+      return { position: [0, 1.35, 6.2], target: [0, 1.02, 0] };
     case 'financeFocus':
-      return { position: [-4.2, 1.15, 6.0], target: [-2.1, 0.25, 0.4] };
+      return { position: [-4.4, 1.3, 5.8], target: [-2.4, 0.15, 0.5] };
     case 'automationFocus':
-      return { position: [4.4, 1.35, 6.0], target: [2.2, 0.35, 0.3] };
+      return { position: [4.6, 1.45, 5.8], target: [2.4, 0.35, 0.35] };
+    case 'iso':
+      return { position: [6.8, 4.6, 8.4], target: [0, 0.4, 0.15] };
     case 'top':
       return { position: [0.01, 7.8, 4.2], target: [0, 0.5, 0] };
     case 'overview':
-    case 'iso':
     default:
-      return { position: [0, 1.85, 11.2], target: [0, 0.68, 0] };
+      return { position: [0, 2.15, 10.8], target: [0, 0.62, 0] };
   }
 }
 
@@ -313,7 +314,7 @@ export function getHighlightedVisualsForKpi(selectedKpi: HeroKpiId | null): KpiH
         highlightFlow: false,
         highlightDivisions: false,
         highlightTurnaround: true,
-        filterSummary: '-50% Reporting Turnaround · RMA',
+        filterSummary: '-75% Reporting Turnaround · RMA',
       };
     case 'students':
       return {
@@ -729,92 +730,92 @@ export function getHeroPolyhedronSpecs(theme: ThemeMode): HeroPolyhedronSpec[] {
     {
       id: 'poly-nw-icosa',
       kind: 'icosahedron',
-      basePosition: [-5.1, 2.05, -1.2],
-      radius: 0.46,
-      depthFactor: 0.42,
+      basePosition: [-6.1, 2.35, -1.6],
+      radius: 0.42,
+      depthFactor: 0.36,
       floatSpeed: 0.72,
-      floatAmplitude: 0.16,
+      floatAmplitude: 0.14,
       phaseOffset: 0.2,
       initialRotation: [0.35, 0.52, 0.18],
       rotationSpeed: [0.16, 0.24, 0.08],
       surfaceColor: isDark ? '#112638' : '#E2EDF5',
       wireColor: isDark ? '#10B981' : '#0F766E',
-      opacity: isDark ? 0.36 : 0.28,
+      opacity: isDark ? 0.3 : 0.22,
     },
     {
       id: 'poly-sw-octa',
       kind: 'octahedron',
-      basePosition: [-4.55, -1.75, -0.7],
-      radius: 0.36,
-      depthFactor: 0.56,
+      basePosition: [-5.85, -2.05, -1.2],
+      radius: 0.34,
+      depthFactor: 0.46,
       floatSpeed: 0.86,
-      floatAmplitude: 0.14,
+      floatAmplitude: 0.12,
       phaseOffset: 1.4,
       initialRotation: [0.62, 0.21, 0.44],
       rotationSpeed: [-0.21, 0.18, 0.12],
       surfaceColor: isDark ? '#132B3A' : '#E6F2EE',
       wireColor: isDark ? '#34D399' : '#10B981',
-      opacity: isDark ? 0.34 : 0.25,
+      opacity: isDark ? 0.28 : 0.2,
     },
     {
       id: 'poly-mid-dodeca',
       kind: 'dodecahedron',
-      basePosition: [-0.75, 2.35, -2.1],
-      radius: 0.42,
-      depthFactor: 0.26,
+      basePosition: [-3.8, 2.65, -2.5],
+      radius: 0.34,
+      depthFactor: 0.22,
       floatSpeed: 0.64,
-      floatAmplitude: 0.12,
+      floatAmplitude: 0.1,
       phaseOffset: 2.5,
       initialRotation: [0.18, 0.74, 0.29],
       rotationSpeed: [0.12, -0.19, 0.09],
       surfaceColor: isDark ? '#162233' : '#E8EEF5',
       wireColor: isDark ? '#38BDF8' : '#0F2942',
-      opacity: isDark ? 0.28 : 0.22,
+      opacity: isDark ? 0.22 : 0.16,
     },
     {
       id: 'poly-ne-octa',
       kind: 'octahedron',
-      basePosition: [5.05, 2.15, -1.45],
-      radius: 0.44,
-      depthFactor: 0.38,
+      basePosition: [6.05, 2.35, -1.65],
+      radius: 0.4,
+      depthFactor: 0.34,
       floatSpeed: 0.78,
-      floatAmplitude: 0.15,
+      floatAmplitude: 0.13,
       phaseOffset: 3.6,
       initialRotation: [0.48, 0.31, 0.65],
       rotationSpeed: [0.19, 0.22, -0.11],
       surfaceColor: isDark ? '#122938' : '#E3EFEA',
       wireColor: isDark ? '#10B981' : '#0F766E',
-      opacity: isDark ? 0.34 : 0.26,
+      opacity: isDark ? 0.28 : 0.21,
     },
     {
       id: 'poly-se-icosa',
       kind: 'icosahedron',
-      basePosition: [5.35, -1.85, -0.85],
-      radius: 0.5,
-      depthFactor: 0.5,
+      basePosition: [6.15, -2.15, -1.25],
+      radius: 0.44,
+      depthFactor: 0.42,
       floatSpeed: 0.68,
-      floatAmplitude: 0.17,
+      floatAmplitude: 0.14,
       phaseOffset: 4.7,
       initialRotation: [0.27, 0.58, 0.41],
       rotationSpeed: [-0.15, 0.21, 0.14],
       surfaceColor: isDark ? '#102436' : '#E1ECF4',
       wireColor: isDark ? '#38BDF8' : '#0284C7',
-      opacity: isDark ? 0.32 : 0.24,
+      opacity: isDark ? 0.26 : 0.19,
     },
     {
       id: 'poly-center-tetra',
       kind: 'tetrahedron',
-      basePosition: [0.35, -2.2, -1.9],
-      radius: 0.34,
-      depthFactor: 0.3,
+      basePosition: [3.95, -2.55, -2.4],
+      radius: 0.32,
+      depthFactor: 0.26,
       floatSpeed: 0.92,
-      floatAmplitude: 0.11,
+      floatAmplitude: 0.1,
       phaseOffset: 5.4,
       initialRotation: [0.51, 0.19, 0.37],
       rotationSpeed: [0.22, -0.17, 0.15],
       surfaceColor: isDark ? '#182838' : '#EBF1F6',
       wireColor: isDark ? '#F2C811' : '#B8920A',
-      opacity: isDark ? 0.28 : 0.22,
+      opacity: isDark ? 0.22 : 0.16,
     },
   ];
 }
