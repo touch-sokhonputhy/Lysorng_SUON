@@ -1,0 +1,198 @@
+import React, { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Download, Menu, X } from 'lucide-react';
+import { CV_URL, IDENTITY, NAV_LINKS } from '../../data/content';
+import type { ThemeMode } from '../../utils/portfolioLogic';
+import { ThemeToggle } from '../ui/Primitives';
+
+interface NavbarProps {
+  theme: ThemeMode;
+  onToggleTheme: (e: React.MouseEvent<HTMLButtonElement>) => void;
+  activeSection: string;
+  scrollProgress: number;
+  onNavigate: (id: string) => void;
+  onDownloadCv?: () => void;
+}
+
+export function Navbar({
+  theme,
+  onToggleTheme,
+  activeSection,
+  scrollProgress,
+  onNavigate,
+}: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    e.preventDefault();
+    setMobileOpen(false);
+    onNavigate(id);
+  };
+
+  return (
+    <>
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--nav-bg)] backdrop-blur-md">
+        {/* Subtle Scroll Progress Line */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[var(--accent)]"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+
+        <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+          {/* Zone 1: Single-line Brand Wordmark */}
+          <a
+            href="#about"
+            onClick={(e) => handleLinkClick(e, 'about')}
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
+            aria-label="Suon Lysorng — Return to top"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#0F2942] dark:bg-emerald-500 font-display text-xs font-bold text-white dark:text-[#042016]">
+              {IDENTITY.monogram}
+            </span>
+            <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)]">
+              {IDENTITY.name}
+            </span>
+          </a>
+
+          {/* Zone 2: Clean Single-Line Navigation Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-6"
+          >
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => handleLinkClick(e, link.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`relative py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                    isActive
+                      ? 'text-[var(--text)] font-semibold'
+                      : 'text-[var(--muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 right-0 -bottom-[17px] h-[2px] bg-[var(--accent)]"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Theme Toggle + Mobile Menu Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-nav-drawer"
+              className="lg:hidden w-10 h-10 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] flex items-center justify-center cursor-pointer"
+            >
+              {mobileOpen ? (
+                <X className="w-4 h-4" strokeWidth={1.6} />
+              ) : (
+                <Menu className="w-4 h-4" strokeWidth={1.6} />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Navigation Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--bg)] p-5 lg:hidden"
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#0F2942] dark:bg-emerald-500 font-display text-xs font-bold text-white dark:text-[#042016]">
+                  {IDENTITY.monogram}
+                </span>
+                <span className="font-display text-sm font-semibold text-[var(--text)]">
+                  {IDENTITY.name}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="w-10 h-10 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" strokeWidth={1.6} />
+              </button>
+            </div>
+
+            <nav aria-label="Mobile sections" className="my-auto flex flex-col py-4">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <a
+                    key={link.id}
+                    href={`#${link.id}`}
+                    onClick={(e) => handleLinkClick(e, link.id)}
+                    className={`flex items-center justify-between py-3.5 border-b border-[var(--border)] text-base font-medium min-h-[48px] ${
+                      isActive ? 'text-[var(--accent-text)] font-semibold' : 'text-[var(--text)]'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                  </a>
+                );
+              })}
+            </nav>
+
+            <div className="pt-4 border-t border-[var(--border)] space-y-2.5">
+              <a
+                href={CV_URL}
+                download="SUON_LYSORNG_CV.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] text-sm font-semibold"
+              >
+                <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                <span>{IDENTITY.primaryCtaLabel}</span>
+              </a>
+              <p className="font-mono-data text-xs text-center text-[var(--muted)]">
+                {IDENTITY.location} · {IDENTITY.email}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
