@@ -2,7 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ImagePlus, Maximize2, X } from 'lucide-react';
 import { GALLERY, GALLERY_SECTION } from '../../data/content';
-import { EASE_PRODUCT, Reveal, SectionHeading } from '../ui/Primitives';
+import {
+  BentoTiltCard,
+  EASE_PRODUCT,
+  Reveal,
+  SectionHeading,
+  StaggerGroup,
+  StaggerItem,
+} from '../ui/Primitives';
 
 export function GallerySection() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -74,11 +81,18 @@ export function GallerySection() {
           />
         </Reveal>
 
-        {/* Balanced 3-Column Photo Grid */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* Balanced 3-Column Photo Grid with Bento Tilt + Spotlight + Stagger */}
+        <StaggerGroup
+          staggerDelay={0.075}
+          className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5"
+        >
           {GALLERY.map((item, idx) => (
-            <Reveal key={item.id} delay={0.04 * idx}>
-              <article className="bi-panel overflow-hidden group h-full flex flex-col">
+            <StaggerItem key={item.id} className="h-full">
+              <BentoTiltCard
+                as="article"
+                maxTiltDeg={2.5}
+                className="overflow-hidden group h-full flex flex-col"
+              >
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
@@ -94,7 +108,7 @@ export function GallerySection() {
                         loading="lazy"
                         className={`w-full h-full object-cover ${
                           item.objectPosition ?? 'object-top'
-                        } transition-transform duration-300 group-hover:scale-[1.02]`}
+                        } transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
@@ -112,7 +126,7 @@ export function GallerySection() {
 
                     <span
                       aria-hidden="true"
-                      className="absolute top-3 right-3 w-8 h-8 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] flex items-center justify-center transition-colors"
+                      className="absolute top-3 right-3 w-8 h-8 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] group-hover:scale-105 flex items-center justify-center transition-all duration-200"
                     >
                       <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                     </span>
@@ -133,10 +147,10 @@ export function GallerySection() {
                     </p>
                   </div>
                 </button>
-              </article>
-            </Reveal>
+              </BentoTiltCard>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
 
       {/* Keyboard-Accessible Lightbox */}

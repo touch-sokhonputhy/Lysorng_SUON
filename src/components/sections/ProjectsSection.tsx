@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -40,7 +41,17 @@ import {
 import { ProjectGallery } from '../projects/ProjectGallery';
 import { ScenarioChartPanel } from '../three/ScenarioChartPanel';
 import { TECH_ICONS, TechBadge } from '../ui/BrandIcons';
-import { Button, Modal, Reveal, SectionHeading, SideDrawer } from '../ui/Primitives';
+import {
+  BentoTiltCard,
+  Button,
+  EASE_PRODUCT,
+  Modal,
+  Reveal,
+  SectionHeading,
+  SideDrawer,
+  StaggerGroup,
+  StaggerItem,
+} from '../ui/Primitives';
 
 interface ProjectsSectionProps {
   theme: ThemeMode;
@@ -337,13 +348,20 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => setActiveCategory(category)}
-                      className={`px-2.5 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`relative px-2.5 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                         isActive
-                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-semibold'
+                          ? 'text-[var(--accent-contrast)] font-semibold'
                           : 'text-[var(--muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      {category}
+                      {isActive && (
+                        <motion.span
+                          layoutId="project-filter-pill"
+                          transition={{ duration: 0.35, ease: EASE_PRODUCT }}
+                          className="absolute inset-0 rounded-[6px] bg-[var(--accent)]"
+                        />
+                      )}
+                      <span className="relative z-10">{category}</span>
                     </button>
                   );
                 })}
@@ -353,12 +371,17 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
         </Reveal>
 
         <div className="mt-8 space-y-6">
-          {visibleProjects.map((project, idx) => {
+          {visibleProjects.map((project) => {
             if (project.featured) {
               const flagshipShot = PROJECT_SCREENSHOTS[project.id];
               return (
                 <Reveal key={project.id} delay={0.04}>
-                  <article className="bi-panel overflow-hidden">
+                  <BentoTiltCard
+                    as="article"
+                    enableTilt={false}
+                    data-testid="flagship-project-bento-card"
+                    className="bi-panel overflow-hidden"
+                  >
                     {/* Flagship Header Strip */}
                     <div className="px-5 py-4 sm:px-6 border-b border-[var(--border)] bg-[var(--raised)]/60 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
@@ -414,11 +437,14 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                       </div>
 
                       {/* Project Anatomy Stat Strip (7 verified dimensions) */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+                      <StaggerGroup
+                        className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"
+                        staggerDelay={0.04}
+                      >
                         {SME_PROJECT_ANATOMY.stats.map((stat) => (
-                          <div
+                          <StaggerItem
                             key={stat.label}
-                            className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2.5"
+                            className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2.5 transition-colors hover:border-[var(--border-strong)]"
                           >
                             <div className="font-mono-data text-lg font-semibold text-[var(--text)] leading-none">
                               {stat.value}
@@ -426,9 +452,9 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                             <div className="mt-1.5 text-[11px] text-[var(--muted)] leading-tight">
                               {stat.label}
                             </div>
-                          </div>
+                          </StaggerItem>
                         ))}
-                      </div>
+                      </StaggerGroup>
 
                       {/* Main 12-Col Bento: Pipeline + Identity Check (Left) & 3D Scenario Surface (Right) */}
                       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -442,7 +468,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                               {SME_PROJECT_ANATOMY.pipeline.map((stage, sIdx) => (
                                 <div
                                   key={stage.step}
-                                  className="flex items-start gap-3 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] p-3"
+                                  className="flex items-start gap-3 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] p-3 transition-colors hover:border-[var(--border-strong)]"
                                 >
                                   <span
                                     className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--raised)]"
@@ -537,13 +563,13 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                             <button
                               type="button"
                               onClick={() => setZoomedImage({ src: flagshipShot, title: project.title })}
-                              className="w-full rounded-[8px] border border-[var(--border)] overflow-hidden bg-[var(--raised)] cursor-zoom-in block"
+                              className="group w-full rounded-[8px] border border-[var(--border)] overflow-hidden bg-[var(--raised)] cursor-zoom-in block"
                             >
                               <img
                                 src={flagshipShot}
                                 alt={`Power BI dashboard screenshot for ${project.title}`}
                                 loading="lazy"
-                                className="w-full h-40 object-cover"
+                                className="w-full h-40 object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                               />
                             </button>
                           )}
@@ -555,11 +581,14 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                         <div className="font-mono-data text-[11px] text-[var(--muted)] mb-2.5">
                           14 Financial Ratios Across 4 Core Families
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        <StaggerGroup
+                          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
+                          staggerDelay={0.05}
+                        >
                           {SME_PROJECT_ANATOMY.ratioFamilies.map((fam) => (
-                            <div
+                            <StaggerItem
                               key={fam.name}
-                              className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5"
+                              className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 transition-colors hover:border-[var(--border-strong)]"
                             >
                               <div className="text-xs font-semibold text-[var(--text)]">
                                 {fam.name}
@@ -567,9 +596,9 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                               <p className="mt-1 text-xs text-[var(--muted)] leading-relaxed">
                                 {fam.scope}
                               </p>
-                            </div>
+                            </StaggerItem>
                           ))}
-                        </div>
+                        </StaggerGroup>
                       </div>
 
                       {/* Footer Tags & Details Drawer Trigger */}
@@ -592,7 +621,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                         </div>
                       </div>
                     </div>
-                  </article>
+                  </BentoTiltCard>
                 </Reveal>
               );
             }
@@ -600,75 +629,97 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
             return null;
           })}
 
-          {/* Dashboard Tile Grid for Supporting Projects */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {visibleProjects
-              .filter((p) => !p.featured)
-              .map((project, idx) => (
-                <Reveal key={project.id} delay={0.05 * idx} className="h-full">
-                  <article className="bi-panel h-full p-5 flex flex-col justify-between gap-4">
-                    <div className="space-y-4">
-                      {/* Tile Header */}
-                      <div>
-                        <div className="flex items-center justify-between gap-2 font-mono-data text-[11px] text-[var(--muted)]">
-                          <span>{project.subtitle}</span>
-                          <span>{project.period}</span>
-                        </div>
-                        <h3 className="mt-1.5 text-base font-semibold leading-snug text-[var(--text)]">
-                          {project.title}
-                        </h3>
-                        <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[var(--muted)]">
-                          {project.summary}
-                        </p>
-                      </div>
-
-                      {/* Real Mini-Visual or Uploaded Screenshot */}
-                      <ProjectTileVisual
-                        project={project}
-                        theme={theme}
-                        onZoomScreenshot={(src, title) => setZoomedImage({ src, title })}
-                      />
-
-                      {/* KPI Strip */}
-                      <div className="grid grid-cols-3 gap-2">
-                        {project.kpis.map((kpi) => (
-                          <div
-                            key={kpi.label}
-                            className="rounded-[6px] border border-[var(--border)] bg-[var(--raised)] px-2.5 py-2"
-                          >
-                            <div className="font-mono-data text-xs font-semibold text-[var(--text)] truncate">
-                              {kpi.value}
-                            </div>
-                            <div className="mt-0.5 text-[10px] text-[var(--muted)] truncate">
-                              {kpi.label}
-                            </div>
+          {/* Dashboard Tile Grid for Supporting Projects with Smooth Category Transitions & Interactive Bento Tilt */}
+          <motion.div
+            layout
+            className="grid grid-cols-1 lg:grid-cols-3 gap-5"
+          >
+            <AnimatePresence mode="popLayout">
+              {visibleProjects
+                .filter((p) => !p.featured)
+                .map((project, idx) => (
+                  <motion.div
+                    key={project.id}
+                    layout
+                    initial={{ opacity: 0, y: 14, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.985 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: idx * 0.05,
+                      ease: EASE_PRODUCT,
+                    }}
+                    className="h-full"
+                  >
+                    <BentoTiltCard
+                      as="article"
+                      maxTiltDeg={2.4}
+                      data-testid={`project-bento-card-${project.id}`}
+                      className="bi-panel h-full p-5 flex flex-col justify-between gap-4"
+                    >
+                      <div className="space-y-4">
+                        {/* Tile Header */}
+                        <div>
+                          <div className="flex items-center justify-between gap-2 font-mono-data text-[11px] text-[var(--muted)]">
+                            <span>{project.subtitle}</span>
+                            <span>{project.period}</span>
                           </div>
-                        ))}
-                      </div>
-                    </div>
+                          <h3 className="mt-1.5 text-base font-semibold leading-snug text-[var(--text)]">
+                            {project.title}
+                          </h3>
+                          <p className="mt-2 text-xs sm:text-[13px] leading-relaxed text-[var(--muted)]">
+                            {project.summary}
+                          </p>
+                        </div>
 
-                    {/* Footer: Tech Badges + View Details Drawer */}
-                    <div className="pt-3.5 border-t border-[var(--border)] space-y-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.tags.map((tag) => (
-                          <TechBadge key={tag} label={tag} />
-                        ))}
+                        {/* Real Mini-Visual or Uploaded Screenshot */}
+                        <ProjectTileVisual
+                          project={project}
+                          theme={theme}
+                          onZoomScreenshot={(src, title) => setZoomedImage({ src, title })}
+                        />
+
+                        {/* KPI Strip */}
+                        <div className="grid grid-cols-3 gap-2">
+                          {project.kpis.map((kpi) => (
+                            <div
+                              key={kpi.label}
+                              className="rounded-[6px] border border-[var(--border)] bg-[var(--raised)] px-2.5 py-2"
+                            >
+                              <div className="font-mono-data text-xs font-semibold text-[var(--text)] truncate">
+                                {kpi.value}
+                              </div>
+                              <div className="mt-0.5 text-[10px] text-[var(--muted)] truncate">
+                                {kpi.label}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <div className="flex justify-end">
-                        <Button
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => setSelectedProject(project)}
-                        >
-                          <PanelRightOpen className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
-                          <span>View details</span>
-                        </Button>
+
+                      {/* Footer: Tech Badges + View Details Drawer */}
+                      <div className="pt-3.5 border-t border-[var(--border)] space-y-3">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.tags.map((tag) => (
+                            <TechBadge key={tag} label={tag} />
+                          ))}
+                        </div>
+                        <div className="flex justify-end">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setSelectedProject(project)}
+                          >
+                            <PanelRightOpen className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
+                            <span>View details</span>
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                  </article>
-                </Reveal>
-              ))}
-          </div>
+                    </BentoTiltCard>
+                  </motion.div>
+                ))}
+            </AnimatePresence>
+          </motion.div>
 
           {/* Dedicated Project Screenshots Grid & Full-Size Lightbox */}
           <ProjectGallery items={visibleScreenshots} activeCategory={activeCategory} />

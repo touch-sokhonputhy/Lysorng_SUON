@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Briefcase, Download, GraduationCap, MapPin } from 'lucide-react';
 import { CV_URL, EXPERIENCE, IDENTITY, type TimelineEntry } from '../../data/content';
 import { computeGanttPercentRange } from '../../utils/portfolioLogic';
-import { Reveal, SectionHeading } from '../ui/Primitives';
+import { BentoTiltCard, Reveal, SectionHeading } from '../ui/Primitives';
 
 const GANTT_YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
 
@@ -44,7 +44,7 @@ export function ExperienceSection() {
 
       {/* Chronological Career & Education Gantt Timeline (2021 – Present) */}
       <Reveal delay={0.04} className="mt-6">
-        <div className="exec-card overflow-hidden">
+        <BentoTiltCard enableTilt={false} className="exec-card overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--border)] bg-[var(--raised)]/60">
             <div>
               <h3 className="text-sm font-semibold text-[var(--text)]">
@@ -176,7 +176,7 @@ export function ExperienceSection() {
               ))}
             </tbody>
           </table>
-        </div>
+        </BentoTiltCard>
       </Reveal>
 
       {/* Mobile Track Tabs */}
@@ -209,7 +209,7 @@ export function ExperienceSection() {
       <div className="mt-5 grid grid-cols-1 xl:grid-cols-2 gap-4">
         <div className={mobileTrack === 'professional' ? 'block' : 'hidden xl:block'}>
           <Reveal delay={0.07}>
-            <div className="exec-card overflow-hidden">
+            <BentoTiltCard maxTiltDeg={1.4} className="exec-card overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)] bg-[var(--raised)]/60">
                 <div className="flex items-center gap-2">
                   <Briefcase className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
@@ -254,13 +254,13 @@ export function ExperienceSection() {
                   );
                 })}
               </div>
-            </div>
+            </BentoTiltCard>
           </Reveal>
         </div>
 
         <div className={mobileTrack === 'education' ? 'block' : 'hidden xl:block'}>
           <Reveal delay={0.09}>
-            <div className="exec-card overflow-hidden">
+            <BentoTiltCard maxTiltDeg={1.4} className="exec-card overflow-hidden">
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border)] bg-[var(--raised)]/60">
                 <div className="flex items-center gap-2">
                   <GraduationCap className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
@@ -305,7 +305,7 @@ export function ExperienceSection() {
                   );
                 })}
               </div>
-            </div>
+            </BentoTiltCard>
           </Reveal>
         </div>
       </div>

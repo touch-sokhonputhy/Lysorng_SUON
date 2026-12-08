@@ -186,3 +186,106 @@ export function TechBadge({
     </span>
   );
 }
+
+/**
+ * Custom engineered 'SL' Financial Intelligence & BI Logo Mark (matches /public/favicon.svg).
+ * Combines geometric S + L monogram with ascending 3D-style BI analytics columns and an upward emerald trend trajectory.
+ */
+export function SlBrandLogo({ className = 'w-8 h-8' }: { className?: string }) {
+  const uid = React.useId();
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      className={className}
+      role="img"
+      aria-label="SL Financial Intelligence Logo"
+    >
+      <defs>
+        <linearGradient id={`slBg-${uid}`} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0F2942" />
+          <stop offset="55%" stopColor="#091929" />
+          <stop offset="100%" stopColor="#062E22" />
+        </linearGradient>
+        <linearGradient
+          id={`slEmerald-${uid}`}
+          x1="12"
+          y1="52"
+          x2="54"
+          y2="12"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#059669" />
+          <stop offset="50%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#34D399" />
+        </linearGradient>
+        <linearGradient
+          id={`slGold-${uid}`}
+          x1="14"
+          y1="16"
+          x2="50"
+          y2="48"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#F8FAFC" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </linearGradient>
+      </defs>
+
+      <rect
+        x="2"
+        y="2"
+        width="60"
+        height="60"
+        rx="15"
+        fill={`url(#slBg-${uid})`}
+        stroke={`url(#slEmerald-${uid})`}
+        strokeWidth="2.5"
+      />
+      <rect
+        x="6"
+        y="6"
+        width="52"
+        height="52"
+        rx="11.5"
+        stroke="#34D399"
+        strokeOpacity="0.24"
+        strokeWidth="1"
+      />
+
+      {/* Ascending BI Analytics Columns */}
+      <rect x="37" y="34" width="3.8" height="13" rx="1.5" fill="#10B981" fillOpacity="0.38" />
+      <rect x="42.5" y="27" width="3.8" height="20" rx="1.5" fill="#10B981" fillOpacity="0.62" />
+      <rect x="48" y="19" width="3.8" height="28" rx="1.5" fill={`url(#slEmerald-${uid})`} />
+
+      {/* Geometric 'S' Monogram */}
+      <path
+        d="M28.5 20.5H17.5C15.567 20.5 14 22.067 14 24V27.5C14 29.433 15.567 31 17.5 31H25C26.933 31 28.5 32.567 28.5 34.5V39.5C28.5 41.433 26.933 43 25 43H14"
+        stroke={`url(#slGold-${uid})`}
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Geometric 'L' Monogram */}
+      <path
+        d="M34 17V43H49.5"
+        stroke={`url(#slEmerald-${uid})`}
+        strokeWidth="4.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Upward Financial Trend Trajectory & Peak Node */}
+      <path
+        d="M15 16L25 12.5L34 15.5L49.5 11.5"
+        stroke="#34D399"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="49.5" cy="11.5" r="2.6" fill="#F8FAFC" stroke="#10B981" strokeWidth="1.5" />
+    </svg>
+  );
+}
+

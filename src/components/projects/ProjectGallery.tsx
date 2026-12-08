@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { ProjectCategory, ProjectScreenshotItem } from '../../data/content';
 import { cycleLightboxIndex, isPlaceholderUrl } from '../../utils/portfolioLogic';
-import { EASE_PRODUCT, Reveal } from '../ui/Primitives';
+import { BentoTiltCard, EASE_PRODUCT, Reveal } from '../ui/Primitives';
 
 export interface ProjectGalleryProps {
   items: ProjectScreenshotItem[];
@@ -131,7 +131,11 @@ export function ProjectGallery({
           const isLive = hasLiveImage(item);
           return (
             <Reveal key={item.id} delay={0.04 * idx} className="h-full">
-              <article className="bi-panel overflow-hidden group h-full flex flex-col">
+              <BentoTiltCard
+                as="article"
+                maxTiltDeg={2.2}
+                className="overflow-hidden group h-full flex flex-col"
+              >
                 {/* Frame Meta Strip */}
                 <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--border)] bg-[var(--raised)]/60">
                   <span className="font-mono-data text-[10px] text-[var(--muted)] truncate">
@@ -164,7 +168,7 @@ export function ProjectGallery({
                         onError={() =>
                           setFailedImages((prev) => ({ ...prev, [item.id]: true }))
                         }
-                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div className="w-full h-full p-4 flex items-center justify-center">
@@ -209,7 +213,7 @@ export function ProjectGallery({
                     </p>
                   </div>
                 </button>
-              </article>
+              </BentoTiltCard>
             </Reveal>
           );
         })}

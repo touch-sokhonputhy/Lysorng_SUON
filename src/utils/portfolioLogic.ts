@@ -1,4 +1,5 @@
 import {
+  COMIN_ASIA_DIVISIONS,
   PROJECTS,
   RESEARCH,
   SKILLS_DATA,
@@ -10,12 +11,228 @@ import {
 
 export type ThemeMode = 'dark' | 'light';
 export type ScenarioKey = 'Base' | 'Bull' | 'Bear';
+export type ScenarioCameraPreset = 'iso' | 'front' | 'top';
+export type ArchCameraPreset =
+  | 'overview'
+  | 'biFocus'
+  | 'financeFocus'
+  | 'automationFocus'
+  | 'iso'
+  | 'top'
+  | 'core';
+
+export interface DivisionNode3D {
+  id: string;
+  name: string;
+  shortCode: string;
+  x: number;
+  z: number;
+  angle: number;
+  height: number;
+  color: string;
+  roleSummary: string;
+  metricBadge: string;
+}
+
+const DIVISION_SHORT_CODES: Record<
+  string,
+  { code: string; color: string; role: string; height: number; badge: string }
+> = {
+  Finance: {
+    code: 'FIN',
+    color: '#10B981',
+    role: 'Automated GL Journal Entries & Expense Claims via SAP B1 Service Layer',
+    height: 1.92,
+    badge: 'SAP B1 GL API',
+  },
+  Procurement: {
+    code: 'PROC',
+    color: '#34D399',
+    role: 'Digital purchase requisitions & vendor approval workflows on Power Apps',
+    height: 1.45,
+    badge: 'Power Apps PR',
+  },
+  Inventory: {
+    code: 'INV',
+    color: '#14B8A6',
+    role: 'Stock movement tracking & warehouse form digitization across EPC sites',
+    height: 1.18,
+    badge: 'Stock Control',
+  },
+  IT: {
+    code: 'IT',
+    color: '#10B981',
+    role: 'Power Platform governance, SharePoint data lists & REST API connectors',
+    height: 1.58,
+    badge: 'API Governance',
+  },
+  QS: {
+    code: 'QS',
+    color: '#34D399',
+    role: 'Quantity surveying cost control & EPC project P&L tracking',
+    height: 1.34,
+    badge: 'Project P&L',
+  },
+  HSEQ: {
+    code: 'HSEQ',
+    color: '#059669',
+    role: 'Health, safety, environment & quality digital site inspections',
+    height: 1.12,
+    badge: 'Site Audits',
+  },
+  'Design & Engineering': {
+    code: 'ENG',
+    color: '#10B981',
+    role: 'Engineering change approvals & technical document workflows',
+    height: 1.66,
+    badge: 'Design Flows',
+  },
+  Logistics: {
+    code: 'LOG',
+    color: '#34D399',
+    role: 'Cross-border Cambodia & Laos fleet and delivery coordination',
+    height: 1.84,
+    badge: 'KH · LA Fleet',
+  },
+};
+
+/**
+ * Computes deterministic 3D bar & radial positions for Comin Asia's 8 business divisions.
+ */
+export function computeDivisionNodes3D(radius = 2.65): DivisionNode3D[] {
+  const count = COMIN_ASIA_DIVISIONS.length;
+  return COMIN_ASIA_DIVISIONS.map((name, idx) => {
+    const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+    const meta = DIVISION_SHORT_CODES[name] ?? {
+      code: name.slice(0, 3).toUpperCase(),
+      color: '#10B981',
+      role: 'Integrated Microsoft Power Platform & SAP Business One workflow',
+      height: 1.35,
+      badge: 'Power Platform',
+    };
+    return {
+      id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      name,
+      shortCode: meta.code,
+      x: Number((Math.cos(angle) * radius).toFixed(3)),
+      z: Number((Math.sin(angle) * radius).toFixed(3)),
+      angle,
+      height: meta.height,
+      color: meta.color,
+      roleSummary: meta.role,
+      metricBadge: meta.badge,
+    };
+  });
+}
+
+export function getScenarioCameraTarget(preset: ScenarioCameraPreset): {
+  position: [number, number, number];
+  target: [number, number, number];
+} {
+  switch (preset) {
+    case 'front':
+      return { position: [0, 1.15, 6.8], target: [0, 0.88, 0] };
+    case 'top':
+      return { position: [3.2, 6.8, 4.6], target: [0, 0.55, 0] };
+    case 'iso':
+    default:
+      return { position: [0, 1.85, 11.1], target: [0, 0.68, 0] };
+  }
+}
+
+export function getArchCameraTarget(preset: ArchCameraPreset): {
+  position: [number, number, number];
+  target: [number, number, number];
+} {
+  switch (preset) {
+    case 'biFocus':
+    case 'core':
+      return { position: [0, 1.15, 6.8], target: [0, 0.92, 0] };
+    case 'financeFocus':
+      return { position: [-4.2, 1.15, 6.0], target: [-2.1, 0.25, 0.4] };
+    case 'automationFocus':
+      return { position: [4.4, 1.35, 6.0], target: [2.2, 0.35, 0.3] };
+    case 'top':
+      return { position: [0.01, 7.8, 4.2], target: [0, 0.5, 0] };
+    case 'overview':
+    case 'iso':
+    default:
+      return { position: [0, 1.85, 11.2], target: [0, 0.68, 0] };
+  }
+}
 
 export interface ScenarioDimensionRow {
   dimension: string;
+  code: 'LIQ' | 'SOL' | 'PROF' | 'EFF';
+  metricName: string;
+  scorecardWeight: string;
+  thresholdRule: string;
   y1: number;
   y2: number;
   y3: number;
+  y1Metric: string;
+  y2Metric: string;
+  y3Metric: string;
+}
+
+export interface ScenarioMacroSummary {
+  scenario: ScenarioKey;
+  reportLabel: string;
+  growthRate: string;
+  rev2025: string;
+  rev2026: string;
+  rev2027: string;
+  netIncome2Yr: string;
+  currentRatio2027: string;
+  highRiskShare: string;
+  status: string;
+}
+
+/**
+ * Exact Table 6 (Page 13 of 15) macro scenario forecast figures from
+ * Cambodia_SME_Financial_Research_Portfolio.pdf (2025 Base – 2027 Forecast).
+ */
+export function getScenarioMacroSummary(scenario: ScenarioKey): ScenarioMacroSummary {
+  if (scenario === 'Bull') {
+    return {
+      scenario: 'Bull',
+      reportLabel: 'Optimistic Case',
+      growthRate: '+15.0% p.a.',
+      rev2025: '$142.8M',
+      rev2026: '$164.2M',
+      rev2027: '$188.8M',
+      netIncome2Yr: '$37.2M',
+      currentRatio2027: '1.72x',
+      highRiskShare: '19% High-Risk',
+      status: 'Strong expansion, expanding CFO',
+    };
+  }
+  if (scenario === 'Bear') {
+    return {
+      scenario: 'Bear',
+      reportLabel: 'Pessimistic Case',
+      growthRate: '0.0% p.a.',
+      rev2025: '$142.8M',
+      rev2026: '$142.8M',
+      rev2027: '$142.8M',
+      netIncome2Yr: '$12.4M',
+      currentRatio2027: '1.02x',
+      highRiskShare: '28% High-Risk',
+      status: 'Severe margin squeeze, debt distress',
+    };
+  }
+  return {
+    scenario: 'Base',
+    reportLabel: 'Base Case',
+    growthRate: '+8.0% p.a.',
+    rev2025: '$142.8M',
+    rev2026: '$154.2M',
+    rev2027: '$166.5M',
+    netIncome2Yr: '$24.8M',
+    currentRatio2027: '1.54x',
+    highRiskShare: '24% High-Risk',
+    status: 'Stable trajectory, debt sustainable',
+  };
 }
 
 export interface KpiHighlightState {
@@ -123,30 +340,175 @@ export function getHighlightedVisualsForKpi(selectedKpi: HeroKpiId | null): KpiH
 }
 
 /**
- * Illustrative 3-year ratio family trajectories for Base / Bull / Bear scenario explorer.
+ * 3-year financial ratio trajectories (FY25 Base → FY26F → FY27F) calibrated to
+ * Table 4, Table 5, and Table 6 of Cambodia_SME_Financial_Research_Portfolio.pdf.
  */
 export function getIllustrativeScenarioData(scenario: ScenarioKey): ScenarioDimensionRow[] {
   if (scenario === 'Bull') {
     return [
-      { dimension: 'Liquidity', y1: 68, y2: 78, y3: 88 },
-      { dimension: 'Solvency', y1: 64, y2: 74, y3: 84 },
-      { dimension: 'Profitability', y1: 60, y2: 73, y3: 86 },
-      { dimension: 'Efficiency', y1: 66, y2: 77, y3: 89 },
+      {
+        dimension: 'Liquidity',
+        code: 'LIQ',
+        metricName: 'Current Ratio (CR)',
+        scorecardWeight: '30% Weight',
+        thresholdRule: 'Score 1: CR > 1.50x',
+        y1: 68,
+        y2: 78,
+        y3: 88,
+        y1Metric: '1.42x CR',
+        y2Metric: '1.58x CR',
+        y3Metric: '1.72x CR',
+      },
+      {
+        dimension: 'Solvency',
+        code: 'SOL',
+        metricName: 'Debt-to-Equity (D/E)',
+        scorecardWeight: '25% Weight',
+        thresholdRule: 'Score 1: D/E < 1.00x',
+        y1: 64,
+        y2: 74,
+        y3: 84,
+        y1Metric: '1.26x D/E',
+        y2Metric: '1.04x D/E',
+        y3Metric: '0.88x D/E',
+      },
+      {
+        dimension: 'Profitability',
+        code: 'PROF',
+        metricName: 'Net Profit Margin (NPM)',
+        scorecardWeight: '25% Weight',
+        thresholdRule: 'Score 1: NPM > 10.0%',
+        y1: 60,
+        y2: 73,
+        y3: 86,
+        y1Metric: '7.3% NPM',
+        y2Metric: '9.4% NPM',
+        y3Metric: '10.5% NPM',
+      },
+      {
+        dimension: 'Efficiency',
+        code: 'EFF',
+        metricName: 'Asset Turnover (T/O)',
+        scorecardWeight: '20% Weight',
+        thresholdRule: 'DSO < 40d · IC > 3.0x',
+        y1: 66,
+        y2: 77,
+        y3: 89,
+        y1Metric: '1.05x T/O',
+        y2Metric: '1.24x T/O',
+        y3Metric: '1.35x T/O',
+      },
     ];
   }
   if (scenario === 'Bear') {
     return [
-      { dimension: 'Liquidity', y1: 58, y2: 52, y3: 48 },
-      { dimension: 'Solvency', y1: 55, y2: 49, y3: 44 },
-      { dimension: 'Profitability', y1: 50, y2: 43, y3: 38 },
-      { dimension: 'Efficiency', y1: 54, y2: 48, y3: 45 },
+      {
+        dimension: 'Liquidity',
+        code: 'LIQ',
+        metricName: 'Current Ratio (CR)',
+        scorecardWeight: '30% Weight',
+        thresholdRule: 'Score 3: CR < 1.00x',
+        y1: 58,
+        y2: 52,
+        y3: 48,
+        y1Metric: '1.42x CR',
+        y2Metric: '1.18x CR',
+        y3Metric: '1.02x CR',
+      },
+      {
+        dimension: 'Solvency',
+        code: 'SOL',
+        metricName: 'Debt-to-Equity (D/E)',
+        scorecardWeight: '25% Weight',
+        thresholdRule: 'Score 3: D/E > 2.00x',
+        y1: 55,
+        y2: 49,
+        y3: 44,
+        y1Metric: '1.26x D/E',
+        y2Metric: '1.48x D/E',
+        y3Metric: '1.65x D/E',
+      },
+      {
+        dimension: 'Profitability',
+        code: 'PROF',
+        metricName: 'Net Profit Margin (NPM)',
+        scorecardWeight: '25% Weight',
+        thresholdRule: 'Score 3: NPM < 5.0%',
+        y1: 50,
+        y2: 43,
+        y3: 38,
+        y1Metric: '7.3% NPM',
+        y2Metric: '4.9% NPM',
+        y3Metric: '3.8% NPM',
+      },
+      {
+        dimension: 'Efficiency',
+        code: 'EFF',
+        metricName: 'Asset Turnover (T/O)',
+        scorecardWeight: '20% Weight',
+        thresholdRule: 'Working capital drag',
+        y1: 54,
+        y2: 48,
+        y3: 45,
+        y1Metric: '1.05x T/O',
+        y2Metric: '0.95x T/O',
+        y3Metric: '0.88x T/O',
+      },
     ];
   }
   return [
-    { dimension: 'Liquidity', y1: 64, y2: 68, y3: 73 },
-    { dimension: 'Solvency', y1: 61, y2: 65, y3: 70 },
-    { dimension: 'Profitability', y1: 56, y2: 62, y3: 68 },
-    { dimension: 'Efficiency', y1: 62, y2: 67, y3: 72 },
+    {
+      dimension: 'Liquidity',
+      code: 'LIQ',
+      metricName: 'Current Ratio (CR)',
+      scorecardWeight: '30% Weight',
+      thresholdRule: 'Score 2: 1.00x–1.50x',
+      y1: 64,
+      y2: 68,
+      y3: 73,
+      y1Metric: '1.42x CR',
+      y2Metric: '1.48x CR',
+      y3Metric: '1.54x CR',
+    },
+    {
+      dimension: 'Solvency',
+      code: 'SOL',
+      metricName: 'Debt-to-Equity (D/E)',
+      scorecardWeight: '25% Weight',
+      thresholdRule: 'Score 2: 1.00x–2.00x',
+      y1: 61,
+      y2: 65,
+      y3: 70,
+      y1Metric: '1.26x D/E',
+      y2Metric: '1.18x D/E',
+      y3Metric: '1.10x D/E',
+    },
+    {
+      dimension: 'Profitability',
+      code: 'PROF',
+      metricName: 'Net Profit Margin (NPM)',
+      scorecardWeight: '25% Weight',
+      thresholdRule: 'Score 2: 5.0%–10.0%',
+      y1: 56,
+      y2: 62,
+      y3: 68,
+      y1Metric: '7.3% NPM',
+      y2Metric: '7.8% NPM',
+      y3Metric: '8.2% NPM',
+    },
+    {
+      dimension: 'Efficiency',
+      code: 'EFF',
+      metricName: 'Asset Turnover (T/O)',
+      scorecardWeight: '20% Weight',
+      thresholdRule: 'Balanced working cap',
+      y1: 62,
+      y2: 67,
+      y3: 72,
+      y1Metric: '1.05x T/O',
+      y2Metric: '1.12x T/O',
+      y3Metric: '1.18x T/O',
+    },
   ];
 }
 
@@ -269,3 +631,68 @@ export function verifyContentIntegrity(): {
     ),
   };
 }
+
+export interface CardTiltAndSpotlight {
+  rotateX: number;
+  rotateY: number;
+  spotX: number;
+  spotY: number;
+  spotXPct: number;
+  spotYPct: number;
+}
+
+/**
+ * Computes bounded 3D perspective tilt angles (in degrees) and spotlight pixel/percentage
+ * coordinates from pointer position relative to a card bounding box.
+ */
+export function computeCardTiltAndSpotlight(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+  maxTiltDeg = 3.2
+): CardTiltAndSpotlight {
+  const safeWidth = Math.max(1, rect.width);
+  const safeHeight = Math.max(1, rect.height);
+  const spotX = Math.max(0, Math.min(safeWidth, clientX - rect.left));
+  const spotY = Math.max(0, Math.min(safeHeight, clientY - rect.top));
+
+  const normX = (spotX / safeWidth) * 2 - 1; // -1 to 1
+  const normY = (spotY / safeHeight) * 2 - 1; // -1 to 1
+
+  const clampedMax = Math.max(0, Math.min(12, maxTiltDeg));
+  const rotateY = Number((normX * clampedMax).toFixed(2));
+  const rotateX = Number((-normY * clampedMax).toFixed(2));
+
+  return {
+    rotateX,
+    rotateY,
+    spotX: Math.round(spotX),
+    spotY: Math.round(spotY),
+    spotXPct: Number(((spotX / safeWidth) * 100).toFixed(1)),
+    spotYPct: Number(((spotY / safeHeight) * 100).toFixed(1)),
+  };
+}
+
+/**
+ * Splits a text string into clean word tokens for masked text-reveal animations.
+ */
+export function splitTextForReveal(text: string): string[] {
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token.length > 0);
+}
+
+/**
+ * Computes bounded stagger delay (in seconds) for scroll-triggered item sequences.
+ */
+export function computeStaggerDelay(
+  index: number,
+  baseDelay = 0,
+  stepSec = 0.055,
+  maxDelaySec = 0.45
+): number {
+  const raw = Math.max(0, baseDelay) + Math.max(0, index) * Math.max(0, stepSec);
+  return Number(Math.min(maxDelaySec, raw).toFixed(3));
+}
+

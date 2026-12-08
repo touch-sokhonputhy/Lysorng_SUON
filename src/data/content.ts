@@ -15,10 +15,10 @@
 
 import type { TechIconKey } from '../components/ui/BrandIcons';
 
-export const CV_URL = '/docs/SUON_LYSORNG_CV.pdf';
-export const REPORT_URL = '/docs/Cambodia_SME_Financial_Research_Portfolio.pdf';
+export const CV_URL = 'docs/SUON_LYSORNG_CV.pdf';
+export const REPORT_URL = 'docs/Cambodia_SME_Financial_Research_Portfolio.pdf';
 export const REPORT_THUMBNAIL_IMG = '';
-export const PROFILE_IMG = '/images/4_profile_headshot.jpg';
+export const PROFILE_IMG = 'images/4_profile_headshot.jpg';
 export const HERO_DASHBOARD_IMG = '';
 
 export const PROJECT_SCREENSHOTS: Record<string, string> = {
@@ -937,7 +937,7 @@ export const GALLERY: GalleryItem[] = [
     title: 'IFA Institute Lecture',
     location: 'IFA Institute of Finance & Accounting',
     caption: 'Lecturing Power BI, DAX & Advanced Excel',
-    src: '/images/1_ifa_lecture_speaking.jpg',
+    src: 'images/1_ifa_lecture_speaking.jpg',
     expectedFilename: '/public/images/1_ifa_lecture_speaking.jpg',
     alt: 'Suon Lysorng speaking at IFA Institute of Finance and Accounting while lecturing Power BI, DAX, and Advanced Excel',
     objectPosition: 'object-top',
@@ -947,7 +947,7 @@ export const GALLERY: GalleryItem[] = [
     title: 'Digital Finance Transformation',
     location: 'Comin Asia Enterprise Adoption',
     caption: 'Presenting Finance Digital Forms on Power Apps',
-    src: '/images/2_comin_finance_digital_forms.jpg',
+    src: 'images/2_comin_finance_digital_forms.jpg',
     expectedFilename: '/public/images/2_comin_finance_digital_forms.jpg',
     alt: 'Suon Lysorng presenting Finance Digital Forms built on Microsoft Power Apps at Comin Asia',
     objectPosition: 'object-[50%_20%]',
@@ -957,7 +957,7 @@ export const GALLERY: GalleryItem[] = [
     title: 'Erasmus+ Mobility in Romania',
     location: 'Dimitrie Cantemir University, Târgu Mureș',
     caption: 'International Academic Exchange (2025)',
-    src: '/images/3_erasmus_romania_university.jpg',
+    src: 'images/3_erasmus_romania_university.jpg',
     expectedFilename: '/public/images/3_erasmus_romania_university.jpg',
     alt: 'Suon Lysorng during Erasmus+ Higher Education Mobility at Dimitrie Cantemir University in Târgu Mureș, Romania',
     objectPosition: 'object-[50%_20%]',

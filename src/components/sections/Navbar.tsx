@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Menu, X } from 'lucide-react';
 import { CV_URL, IDENTITY, NAV_LINKS } from '../../data/content';
 import type { ThemeMode } from '../../utils/portfolioLogic';
+import { SlBrandLogo } from '../ui/BrandIcons';
 import { ThemeToggle } from '../ui/Primitives';
 
 interface NavbarProps {
@@ -59,15 +60,18 @@ export function Navbar({
           <a
             href="#about"
             onClick={(e) => handleLinkClick(e, 'about')}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
             aria-label="Suon Lysorng — Return to top"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#0F2942] dark:bg-emerald-500 font-display text-xs font-bold text-white dark:text-[#042016]">
-              {IDENTITY.monogram}
-            </span>
-            <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)]">
-              {IDENTITY.name}
-            </span>
+            <SlBrandLogo className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-105" />
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)]">
+                {IDENTITY.name}
+              </span>
+              <span className="font-mono-data text-[9px] text-[var(--accent-text)] mt-0.5">
+                FINANCE · BI · SAP B1
+              </span>
+            </div>
           </a>
 
           {/* Zone 2: Clean Single-Line Navigation Links */}
@@ -91,7 +95,9 @@ export function Navbar({
                 >
                   {link.label}
                   {isActive && (
-                    <span
+                    <motion.span
+                      layoutId="nav-active-indicator"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       aria-hidden="true"
                       className="absolute left-0 right-0 -bottom-[17px] h-[2px] bg-[var(--accent)]"
                     />
@@ -139,9 +145,7 @@ export function Navbar({
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-[#0F2942] dark:bg-emerald-500 font-display text-xs font-bold text-white dark:text-[#042016]">
-                  {IDENTITY.monogram}
-                </span>
+                <SlBrandLogo className="h-8 w-8 shrink-0" />
                 <span className="font-display text-sm font-semibold text-[var(--text)]">
                   {IDENTITY.name}
                 </span>

@@ -200,6 +200,76 @@
   top: 12px;
 }
 
+/* Interactive Cursor-Following Spotlight & Bento Micro-interaction Surface */
+.spotlight-bento-card {
+  position: relative;
+  background-color: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  border-radius: 12px;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.spotlight-bento-card:hover {
+  border-color: var(--accent-border);
+}
+
+.spotlight-bento-card::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: var(--spot-opacity, 0);
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--accent-soft),
+    transparent 70%
+  );
+  z-index: 0;
+}
+
+.spotlight-bento-card::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: var(--spot-opacity, 0);
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--accent-border),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: 1;
+}
+
+/* Ambient Hero Cursor Spotlight */
+.hero-cursor-spotlight {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: var(--hero-spot-opacity, 0.65);
+  transition: opacity 300ms ease;
+  background: radial-gradient(
+    620px circle at var(--hero-spot-x, 50%) var(--hero-spot-y, 38%),
+    var(--accent-soft),
+    transparent 72%
+  );
+}
+
 /* View Transitions API smooth theme switch */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -228,4 +298,9 @@
   .animate-connector-flow {
     animation: none;
   }
+
+  .spotlight-bento-card {
+    transform: none !important;
+  }
 }
+

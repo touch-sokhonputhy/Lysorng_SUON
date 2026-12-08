@@ -1,13 +1,232 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView } from 'framer-motion';
 import { Camera, Check, Moon, Sun, User, X } from 'lucide-react';
 import { prefersReducedMotion } from '../../utils/device';
-import type { ThemeMode } from '../../utils/portfolioLogic';
+import {
+  computeCardTiltAndSpotlight,
+  computeStaggerDelay,
+  splitTextForReveal,
+  type ThemeMode,
+} from '../../utils/portfolioLogic';
 
 export const EASE_PRODUCT = [0.16, 1, 0.3, 1] as const;
 
 /* ============================================================================
-   SectionHeading — Clean Executive Title + Hairline Rule
+   TextReveal — Masked Word / Line Slide-Up & Fade Reveal
+   ============================================================================ */
+interface TextRevealProps {
+  text: string;
+  as?: 'span' | 'div' | 'p';
+  mode?: 'words' | 'line';
+  delay?: number;
+  staggerStep?: number;
+  className?: string;
+  immediate?: boolean;
+}
+
+export function TextReveal({
+  text,
+  as: Tag = 'span',
+  mode = 'words',
+  delay = 0,
+  staggerStep = 0.032,
+  className = '',
+  immediate = false,
+}: TextRevealProps) {
+  const reduced = prefersReducedMotion();
+  const containerRef = useRef<HTMLElement>(null);
+  const inView = useInView(containerRef, { once: true, amount: 0.1 });
+  const shouldReveal = reduced || immediate || inView;
+
+  if (reduced) {
+    return <Tag className={className}>{text}</Tag>;
+  }
+
+  if (mode === 'line') {
+    return (
+      <Tag
+        ref={containerRef as React.RefObject<never>}
+        className={`inline-block overflow-hidden align-bottom ${className}`}
+      >
+        <motion.span
+          className="inline-block will-change-transform"
+          initial={{ opacity: 0, y: '100%' }}
+          animate={shouldReveal ? { opacity: 1, y: '0%' } : { opacity: 0, y: '100%' }}
+          transition={{ duration: 0.48, delay, ease: EASE_PRODUCT }}
+        >
+          {text}
+        </motion.span>
+      </Tag>
+    );
+  }
+
+  const tokens = splitTextForReveal(text);
+
+  return (
+    <Tag ref={containerRef as React.RefObject<never>} className={className}>
+      {tokens.map((word, idx) => {
+        const wordDelay = computeStaggerDelay(idx, delay, staggerStep, delay + 0.55);
+        return (
+          <React.Fragment key={`${word}-${idx}`}>
+            <span className="inline-block overflow-hidden align-bottom pb-[0.06em]">
+              <motion.span
+                className="inline-block will-change-transform"
+                initial={{ opacity: 0, y: '92%' }}
+                animate={shouldReveal ? { opacity: 1, y: '0%' } : { opacity: 0, y: '92%' }}
+                transition={{ duration: 0.44, delay: wordDelay, ease: EASE_PRODUCT }}
+              >
+                {word}
+              </motion.span>
+            </span>
+            {idx < tokens.length - 1 ? ' ' : ''}
+          </React.Fragment>
+        );
+      })}
+    </Tag>
+  );
+}
+
+/* ============================================================================
+   StaggerGroup & StaggerItem — Scroll-Triggered Progressive Stagger Animation
+   ============================================================================ */
+interface StaggerGroupProps {
+  children: React.ReactNode;
+  className?: string;
+  staggerDelay?: number;
+  delayChildren?: number;
+  as?: 'div' | 'ul' | 'ol';
+  ariaLabel?: string;
+  role?: string;
+}
+
+export function StaggerGroup({
+  children,
+  className = '',
+  staggerDelay = 0.06,
+  delayChildren = 0.02,
+  as = 'div',
+  ariaLabel,
+  role,
+}: StaggerGroupProps) {
+  const reduced = prefersReducedMotion();
+  const MotionTag = as === 'ul' ? motion.ul : as === 'ol' ? motion.ol : motion.div;
+
+  return (
+    <MotionTag
+      aria-label={ariaLabel}
+      role={role}
+      initial={reduced ? 'visible' : 'hidden'}
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.06 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: {
+            staggerChildren: reduced ? 0 : staggerDelay,
+            delayChildren: reduced ? 0 : delayChildren,
+          },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </MotionTag>
+  );
+}
+
+interface StaggerItemProps {
+  children: React.ReactNode;
+  className?: string;
+  as?: 'div' | 'li' | 'article';
+}
+
+export function StaggerItem({ children, className = '', as = 'div' }: StaggerItemProps) {
+  const reduced = prefersReducedMotion();
+  const MotionTag = as === 'li' ? motion.li : as === 'article' ? motion.article : motion.div;
+
+  return (
+    <MotionTag
+      variants={{
+        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14, scale: 0.985 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: { duration: 0.42, ease: EASE_PRODUCT },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </MotionTag>
+  );
+}
+
+/* ============================================================================
+   BentoTiltCard — Interactive Cursor Spotlight + Subtle 3D Tilt + Micro-Interactions
+   ============================================================================ */
+interface BentoTiltCardProps {
+  children: React.ReactNode;
+  className?: string;
+  as?: 'div' | 'article';
+  maxTiltDeg?: number;
+  enableTilt?: boolean;
+  dataTestId?: string;
+}
+
+export function BentoTiltCard({
+  children,
+  className = '',
+  as: Tag = 'div',
+  maxTiltDeg = 2.6,
+  enableTilt = true,
+  dataTestId,
+}: BentoTiltCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      const el = cardRef.current;
+      if (!el || prefersReducedMotion()) return;
+      const rect = el.getBoundingClientRect();
+      const { rotateX, rotateY, spotX, spotY } = computeCardTiltAndSpotlight(
+        e.clientX,
+        e.clientY,
+        rect,
+        enableTilt ? maxTiltDeg : 0
+      );
+      el.style.setProperty('--spot-x', `${spotX}px`);
+      el.style.setProperty('--spot-y', `${spotY}px`);
+      el.style.setProperty('--spot-opacity', '1');
+      if (enableTilt) {
+        el.style.transform = `perspective(1100px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.008, 1.008, 1)`;
+      }
+    },
+    [enableTilt, maxTiltDeg]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    el.style.setProperty('--spot-opacity', '0');
+    el.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+  }, []);
+
+  return (
+    <Tag
+      ref={cardRef as React.RefObject<HTMLDivElement>}
+      data-testid={dataTestId}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      className={`spotlight-bento-card ${className}`}
+    >
+      <div className="relative z-10 h-full flex flex-col justify-between">{children}</div>
+    </Tag>
+  );
+}
+
+/* ============================================================================
+   SectionHeading — Clean Executive Title + Masked Text Reveal + Hairline Rule
    ============================================================================ */
 interface SectionHeadingProps {
   id?: string;
@@ -24,6 +243,7 @@ export function SectionHeading({
   rightSlot,
   className = '',
 }: SectionHeadingProps) {
+  const reduced = prefersReducedMotion();
   return (
     <div className={`pb-4 border-b border-[var(--border)] ${className}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -32,12 +252,18 @@ export function SectionHeading({
             id={id}
             className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--text)]"
           >
-            {title}
+            <TextReveal text={title} mode="words" staggerStep={0.04} />
           </h2>
           {subtitle && (
-            <p className="mt-1.5 text-sm text-[var(--muted)] max-w-[68ch] leading-relaxed">
+            <motion.p
+              initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.38, delay: 0.08, ease: EASE_PRODUCT }}
+              className="mt-1.5 text-sm text-[var(--muted)] max-w-[68ch] leading-relaxed"
+            >
               {subtitle}
-            </p>
+            </motion.p>
           )}
         </div>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}

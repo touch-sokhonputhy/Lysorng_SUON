@@ -2,14 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildMailtoHref,
+  computeCardTiltAndSpotlight,
+  computeDivisionNodes3D,
   computeGanttPercentRange,
+  computeStaggerDelay,
   cycleLightboxIndex,
   filterProjectsByCategory,
   filterScreenshotsByCategory,
+  getArchCameraTarget,
   getHighlightedVisualsForKpi,
   getIllustrativeScenarioData,
+  getScenarioCameraTarget,
+  getScenarioMacroSummary,
   isPlaceholderUrl,
   resolveInitialTheme,
+  splitTextForReveal,
   verifyContentIntegrity,
 } from './portfolioLogic';
 import {
@@ -24,16 +31,19 @@ import {
   RESEARCH,
 } from '../data/content';
 
-test('placeholder URL detection handles empty/marker strings and wired assets are live', () => {
+test('placeholder URL detection handles empty/marker strings and wired assets are GitHub Pages-safe relative paths', () => {
   assert.equal(isPlaceholderUrl('#replace-with-cv-pdf-url'), true);
   assert.equal(isPlaceholderUrl(''), true);
   assert.equal(isPlaceholderUrl(CV_URL), false);
   assert.equal(isPlaceholderUrl(REPORT_URL), false);
   assert.equal(isPlaceholderUrl(PROFILE_IMG), false);
+  assert.ok(!CV_URL.startsWith('/') && CV_URL.startsWith('docs/'));
+  assert.ok(!REPORT_URL.startsWith('/') && REPORT_URL.startsWith('docs/'));
+  assert.ok(!PROFILE_IMG.startsWith('/') && PROFILE_IMG.startsWith('images/'));
   assert.equal(GALLERY.length, 3);
   for (const item of GALLERY) {
     assert.equal(isPlaceholderUrl(item.src), false);
-    assert.ok(item.src.startsWith('/images/'));
+    assert.ok(!item.src.startsWith('/') && item.src.startsWith('images/'));
   }
 });
 
@@ -70,7 +80,7 @@ test('Gantt range computation maps real career dates proportionally', () => {
   assert.ok(ifa.leftPct + ifa.widthPct <= 100.01);
 });
 
-test('illustrative scenario data orders Bull > Base > Bear consistently', () => {
+test('scenario data orders Bull > Base > Bear and matches Table 6 real report metrics', () => {
   const bull = getIllustrativeScenarioData('Bull');
   const base = getIllustrativeScenarioData('Base');
   const bear = getIllustrativeScenarioData('Bear');
@@ -78,7 +88,23 @@ test('illustrative scenario data orders Bull > Base > Bear consistently', () => 
   for (let i = 0; i < 4; i++) {
     assert.ok(bull[i].y3 > base[i].y3);
     assert.ok(base[i].y3 > bear[i].y3);
+    assert.ok(base[i].y1Metric.length > 3 && base[i].y3Metric.length > 3);
   }
+  assert.equal(base[0].y1Metric, '1.42x CR');
+  assert.equal(base[1].y1Metric, '1.26x D/E');
+  assert.equal(base[2].y1Metric, '7.3% NPM');
+  assert.equal(base[3].y1Metric, '1.05x T/O');
+
+  const macroBase = getScenarioMacroSummary('Base');
+  const macroBull = getScenarioMacroSummary('Bull');
+  const macroBear = getScenarioMacroSummary('Bear');
+  assert.equal(macroBase.rev2025, '$142.8M');
+  assert.equal(macroBase.rev2027, '$166.5M');
+  assert.equal(macroBase.netIncome2Yr, '$24.8M');
+  assert.equal(macroBull.rev2027, '$188.8M');
+  assert.equal(macroBull.netIncome2Yr, '$37.2M');
+  assert.equal(macroBear.rev2027, '$142.8M');
+  assert.equal(macroBear.netIncome2Yr, '$12.4M');
 });
 
 test('theme resolution respects saved choice and defaults to dark', () => {
@@ -144,3 +170,59 @@ test('project screenshot gallery filtering and lightbox navigation wrap safely',
   assert.equal(cycleLightboxIndex(3, 1, 4), 0);
   assert.equal(cycleLightboxIndex(1, 1, 4), 2);
 });
+
+test('3D division layout generates 8 evenly spaced radial nodes with valid metadata', () => {
+  const radius = 2.62;
+  const nodes = computeDivisionNodes3D(radius);
+  assert.equal(nodes.length, 8);
+  assert.equal(nodes[0].name, 'Finance');
+  assert.equal(nodes[0].shortCode, 'FIN');
+
+  const ids = new Set(nodes.map((n) => n.id));
+  assert.equal(ids.size, 8);
+
+  for (const node of nodes) {
+    const dist = Math.hypot(node.x, node.z);
+    assert.ok(Math.abs(dist - radius) < 0.01, `expected radius ~${radius}, got ${dist}`);
+    assert.ok(node.shortCode.length >= 2 && node.shortCode.length <= 4);
+    assert.ok(node.roleSummary.length > 10);
+  }
+});
+
+test('3D camera presets return distinct finite coordinates for architecture and scenario rigs', () => {
+  const archIso = getArchCameraTarget('iso');
+  const archTop = getArchCameraTarget('top');
+  const archCore = getArchCameraTarget('core');
+  assert.ok(archTop.position[1] > archIso.position[1]);
+  assert.ok(archCore.position[2] < archIso.position[2]);
+
+  const scenIso = getScenarioCameraTarget('iso');
+  const scenFront = getScenarioCameraTarget('front');
+  const scenTop = getScenarioCameraTarget('top');
+  assert.equal(scenFront.position[0], 0);
+  assert.ok(scenTop.position[1] > scenIso.position[1]);
+});
+
+test('3D card tilt, spotlight coordinates, text reveal tokens, and stagger timing behave deterministically', () => {
+  const rect = { left: 100, top: 200, width: 400, height: 200 };
+  const center = computeCardTiltAndSpotlight(300, 300, rect, 3.2);
+  assert.equal(center.rotateX, 0);
+  assert.equal(center.rotateY, 0);
+  assert.equal(center.spotXPct, 50);
+  assert.equal(center.spotYPct, 50);
+
+  const topRight = computeCardTiltAndSpotlight(500, 200, rect, 3.2);
+  assert.equal(topRight.rotateY, 3.2);
+  assert.equal(topRight.rotateX, 3.2);
+  assert.equal(topRight.spotX, 400);
+  assert.equal(topRight.spotY, 0);
+
+  const tokens = splitTextForReveal('  Suon   Lysorng — Finance & BI  ');
+  assert.deepEqual(tokens, ['Suon', 'Lysorng', '—', 'Finance', '&', 'BI']);
+
+  assert.equal(computeStaggerDelay(0, 0.05, 0.06, 0.4), 0.05);
+  assert.equal(computeStaggerDelay(3, 0.05, 0.06, 0.4), 0.23);
+  assert.equal(computeStaggerDelay(20, 0.05, 0.06, 0.4), 0.4);
+});
+
+
