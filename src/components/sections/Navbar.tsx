@@ -139,8 +139,8 @@ export function Navbar({
           {/* Zone 1: Single-line Brand Wordmark with GSAP Entrance Animation */}
           <a
             ref={brandLinkRef}
-            href="#about"
-            onClick={(e) => handleLinkClick(e, 'about')}
+            href="#top"
+            onClick={(e) => handleLinkClick(e, 'top')}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
             aria-label="Suon Lysorng — Return to top"
           >

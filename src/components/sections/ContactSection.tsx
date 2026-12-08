@@ -47,14 +47,14 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-16 sm:py-20 border-t border-[var(--border)] scroll-mt-24"
+      className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="contact-heading"
             title="Direct Inquiry"
-            subtitle="Available for corporate BI advisory, executive analytics masterclasses, and academic research collaboration."
+            subtitle="Advisory, executive BI workshops, and research collaboration."
           />
         </Reveal>
 

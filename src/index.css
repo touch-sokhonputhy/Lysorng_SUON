@@ -359,6 +359,62 @@
   transform: scale(0.94);
 }
 
+/* Power Platform 5-Stage CSS 3D Motion Stage */
+.pp-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.pp-perspective-stage {
+  perspective: 1550px;
+}
+
+.pp-grid-floor {
+  background-image:
+    linear-gradient(to right, rgba(30, 41, 59, 0.42) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.42) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+@keyframes ppDashFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.pp-circuit-flow {
+  stroke-dasharray: 8 10;
+  animation: ppDashFlow 1.1s linear infinite;
+}
+
+@keyframes ppFloatZ {
+  0%,
+  100% {
+    transform: translateZ(36px) translateY(0px);
+  }
+  50% {
+    transform: translateZ(46px) translateY(-5px);
+  }
+}
+
+.pp-float-card-z {
+  animation: ppFloatZ 3s ease-in-out infinite;
+}
+
+@keyframes ppParticleRise {
+  0% {
+    transform: translate3d(0, 0, 10px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--px), var(--py), 75px) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.pp-emerald-spark {
+  animation: ppParticleRise 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -369,7 +425,10 @@
     scroll-behavior: auto !important;
   }
 
-  .animate-connector-flow {
+  .animate-connector-flow,
+  .pp-circuit-flow,
+  .pp-float-card-z,
+  .pp-emerald-spark {
     animation: none;
   }
 
@@ -377,4 +436,5 @@
     transform: none !important;
   }
 }
+
 

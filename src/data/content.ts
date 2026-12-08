@@ -23,7 +23,7 @@ export const HERO_DASHBOARD_IMG = '';
 
 export const PROJECT_SCREENSHOTS: Record<string, string> = {
   'cambodia-sme-credit-risk': '',
-  'epc-sap-automation': '',
+  'epc-sap-automation': 'assets/aistudio/enterprise_digital_request_form_clean_ae97fccf.png',
   'rma-conglomerate-analytics': '',
   'international-bi-deliverables': '',
 };
@@ -36,6 +36,7 @@ export interface SocialLink {
 
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/lysorng-suon-563a44244';
 export const SEMINAR_LINKEDIN_URL = 'https://lnkd.in/p/e8Rzpktq';
+export const ROLLOUT_LINKEDIN_URL = 'https://lnkd.in/p/e6Yf7VJE';
 
 /**
  * Verified professional profiles.
@@ -220,17 +221,304 @@ export interface GalleryItem {
   expectedFilename: string;
   alt: string;
   objectPosition?: string;
+  fit?: 'cover' | 'contain';
+  backdropClass?: string;
+  postUrl?: string;
 }
 
 export const NAV_LINKS = [
   { id: 'about', label: 'About' },
   { id: 'skills', label: 'Skills' },
   { id: 'research', label: 'Research' },
+  { id: 'regional-rollout', label: 'Rollout' },
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'contact', label: 'Contact' },
 ] as const;
+
+export type RolloutModuleCategory = 'All' | 'Transactional Finance' | 'Master Data Governance';
+
+export interface RolloutBlueprintStep {
+  step: string;
+  region: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  highlights: string[];
+}
+
+export interface RolloutTransformationRow {
+  index: string;
+  before: string;
+  after: string;
+  layer: string;
+}
+
+export interface RolloutFinanceModule {
+  id: string;
+  name: string;
+  category: Exclude<RolloutModuleCategory, 'All'>;
+  status: string;
+  workflow: string;
+}
+
+export interface RolloutPhotoItem {
+  id: string;
+  src: string;
+  alt: string;
+  title: string;
+  category: 'Live Power Apps UI' | 'On-Site Laos Rollout';
+  caption: string;
+  aspect: '16/9' | '4/3';
+  fit: 'contain' | 'cover';
+}
+
+export const REGIONAL_ROLLOUT = {
+  id: 'regional-rollout',
+  eyebrow: 'CROSS-BORDER ENTERPRISE ROLLOUT · AUG 2026',
+  headline: 'From Comin Khmere 🇰🇭 to Comin Laos 🇱🇦: Scaling Digital Finance Across Borders',
+  subheadline:
+    'Expanded a proven Microsoft Power Platform Digital Request Form System from Cambodia to Laos—standardizing enterprise finance workflows, eliminating manual bottlenecks, and establishing audit-ready reporting across two countries.',
+  ctaLabel: 'View LinkedIn Rollout Post',
+  ctaHref: ROLLOUT_LINKEDIN_URL,
+  kpis: [
+    {
+      id: 'countries',
+      value: '2 Countries',
+      detail: 'Cambodia 🇰🇭 → Laos 🇱🇦',
+    },
+    {
+      id: 'modules',
+      value: '9+ Core Finance Modules',
+      detail: 'Transactional & Master Data',
+    },
+    {
+      id: 'bottlenecks',
+      value: '8 Legacy Bottlenecks Eliminated',
+      detail: 'Paperless & Audit-Ready',
+    },
+    {
+      id: 'stack',
+      value: '4-Tool Stack',
+      detail: 'Power Apps · Power Automate · SharePoint · Power BI',
+    },
+  ],
+  architectureStack: [
+    { label: 'Power Apps', role: 'Digital Intake', iconKey: 'power-apps' as TechIconKey },
+    { label: 'Power Automate', role: 'Approval Routing', iconKey: 'power-automate' as TechIconKey },
+    { label: 'SharePoint', role: 'Audit Trail', iconKey: 'sharepoint' as TechIconKey },
+    { label: 'Power BI', role: 'Executive Visibility', iconKey: 'power-bi' as TechIconKey },
+  ],
+  blueprintSteps: [
+    {
+      step: 'Step 01',
+      region: 'Cambodia 🇰🇭',
+      title: 'Comin Khmere · Proven Foundation',
+      subtitle: 'Validated Production Deployment',
+      description:
+        'Built and validated the Digital Finance Forms initiative, digitizing finance & operational requests on Microsoft Power Platform.',
+      highlights: [
+        'Replaced paper-based finance request workflows across operations',
+        'Proven adoption across real daily finance approvals in Cambodia',
+      ],
+    },
+    {
+      step: 'Step 02',
+      region: 'Architecture',
+      title: 'Standardization & Architecture Blueprint',
+      subtitle: 'Repeatable Governance Model',
+      description:
+        'Captured operational lessons and packaged a repeatable, governance-ready workflow model uniting Power Apps intake, Power Automate approval routing, SharePoint audit trails, and Power BI executive visibility.',
+      highlights: [
+        'Power Apps intake → Power Automate routing',
+        'SharePoint audit log → Power BI live reporting',
+      ],
+    },
+    {
+      step: 'Step 03',
+      region: 'Laos 🇱🇦',
+      title: 'Comin Laos · Regional Deployment',
+      subtitle: 'On-Site Implementation & Onboarding',
+      description:
+        'Led on-site executive presentations, live system demos, and team onboarding in Laos to unify regional finance operations.',
+      highlights: [
+        'Executive alignment & live walk-throughs with Laos leadership',
+        'Unified cross-border finance governance across KH & LA entities',
+      ],
+    },
+  ] as RolloutBlueprintStep[],
+  transformationMatrix: [
+    {
+      index: '01',
+      before: 'Paper Forms',
+      after: 'Standardized digital forms in Power Apps',
+      layer: 'Power Apps',
+    },
+    {
+      index: '02',
+      before: 'Manual Approval',
+      after: 'Automated multi-level approval workflows in Power Automate',
+      layer: 'Power Automate',
+    },
+    {
+      index: '03',
+      before: 'Email Attachments',
+      after: 'Centralized document & data storage in SharePoint',
+      layer: 'SharePoint',
+    },
+    {
+      index: '04',
+      before: 'Low Visibility',
+      after: 'Real-time request status & SLA visibility',
+      layer: 'Live Tracking',
+    },
+    {
+      index: '05',
+      before: 'Duplicate Data Entry',
+      after: 'Single-source structured entry (eliminating re-keying)',
+      layer: 'Data Integrity',
+    },
+    {
+      index: '06',
+      before: 'Long Approval Cycle',
+      after: 'Faster end-to-end approval turnaround',
+      layer: 'Workflow SLA',
+    },
+    {
+      index: '07',
+      before: 'No Reporting',
+      after: 'Live Power BI executive reporting & analytics',
+      layer: 'Power BI',
+    },
+    {
+      index: '08',
+      before: 'Difficult Audit',
+      after: 'Complete, timestamped compliance & audit trail',
+      layer: 'Audit Governance',
+    },
+  ] as RolloutTransformationRow[],
+  moduleCategories: [
+    'All',
+    'Transactional Finance',
+    'Master Data Governance',
+  ] as RolloutModuleCategory[],
+  modules: [
+    {
+      id: 'expense-claim',
+      name: 'Expense Claim',
+      category: 'Transactional Finance',
+      status: 'KH & LA Live',
+      workflow: 'Digital Intake → Automated Approval → Audit Log → Power BI',
+    },
+    {
+      id: 'cash-advance',
+      name: 'Cash Advance',
+      category: 'Transactional Finance',
+      status: 'KH & LA Live',
+      workflow: 'Digital Intake → Automated Approval → Audit Log → Power BI',
+    },
+    {
+      id: 'payment-request',
+      name: 'Payment Request',
+      category: 'Transactional Finance',
+      status: 'KH & LA Live',
+      workflow: 'Digital Intake → Automated Approval → Audit Log → Power BI',
+    },
+    {
+      id: 'petty-cash-request',
+      name: 'Petty Cash Request',
+      category: 'Transactional Finance',
+      status: 'KH & LA Live',
+      workflow: 'Digital Intake → Automated Approval → Audit Log → Power BI',
+    },
+    {
+      id: 'adjustment-request',
+      name: 'Adjustment Request',
+      category: 'Transactional Finance',
+      status: 'KH & LA Live',
+      workflow: 'Digital Intake → Automated Approval → Audit Log → Power BI',
+    },
+    {
+      id: 'customer-registration',
+      name: 'Customer Registration',
+      category: 'Master Data Governance',
+      status: 'KH & LA Live',
+      workflow: 'Structured Intake → Master Data Approval → SharePoint Registry → Power BI',
+    },
+    {
+      id: 'vendor-registration',
+      name: 'Vendor Registration',
+      category: 'Master Data Governance',
+      status: 'KH & LA Live',
+      workflow: 'Structured Intake → Master Data Approval → SharePoint Registry → Power BI',
+    },
+    {
+      id: 'project-registration',
+      name: 'Project Registration',
+      category: 'Master Data Governance',
+      status: 'KH & LA Live',
+      workflow: 'Structured Intake → Master Data Approval → SharePoint Registry → Power BI',
+    },
+    {
+      id: 'fixed-asset-registration',
+      name: 'Fixed Asset Registration',
+      category: 'Master Data Governance',
+      status: 'KH & LA Live',
+      workflow: 'Structured Intake → Master Data Approval → SharePoint Registry → Power BI',
+    },
+  ] as RolloutFinanceModule[],
+  quote: 'One successful implementation can become the foundation for the next.',
+  quoteAuthor: 'Suon Lysorng',
+  credits:
+    'Delivered with executive sponsorship from Top Management, GM Yvan Bolliet, and Line Manager Kelvin Leong · On-site training & implementation across Comin Khmere & Comin Laos (53+ reactions & 13 comments on LinkedIn).',
+  photos: [
+    {
+      id: 'enterprise-digital-form-ui',
+      src: 'assets/aistudio/enterprise_digital_request_form_clean_ae97fccf.png',
+      alt: 'Enterprise Digital Request Form Version 3 in Microsoft Power Apps showing Finance, Procurement, Logistics, IT, QS, and HSEQ departments with country selector',
+      title: 'Enterprise Digital Request Form (V3 Portal)',
+      category: 'Live Power Apps UI',
+      caption:
+        'Unified multi-department Power Apps hub spanning Finance, Procurement, Logistics, IT, QS, and HSEQ with built-in country switching, Approval Guide, and User Manual.',
+      aspect: '16/9',
+      fit: 'contain',
+    },
+    {
+      id: 'finance-digital-form-ui',
+      src: 'assets/aistudio/finance_digital_request_form_clean_f9880494.png',
+      alt: 'Finance Digital Request Form Version 3 in Microsoft Power Apps displaying Expense Claim, Cash Advance, Payment Request, Petty Cash, Customer Register, Project Register, Fixed Asset, and Write-Off modules',
+      title: 'Finance Digital Request Form (V3 Suite)',
+      category: 'Live Power Apps UI',
+      caption:
+        'Dedicated Finance App covering Expense Claim, Cash Advance, Payment Request, Petty Cash, Customer & Project Registration, Fixed Assets, Write-Offs, and Investment Forms.',
+      aspect: '16/9',
+      fit: 'contain',
+    },
+    {
+      id: 'laos-onsite-demo-forms',
+      src: 'assets/aistudio/lsi_c6b332fb.jpg',
+      alt: 'Suon Lysorng presenting the bilingual English and Lao Finance Digital Forms architecture on-site at Comin Laos',
+      title: 'On-Site System Demo — Comin Laos',
+      category: 'On-Site Laos Rollout',
+      caption:
+        'Leading a live bilingual (English & Lao) module deep-dive demonstrating how the proven Comin Khmere Finance Digital Forms scale directly into Comin Laos operations.',
+      aspect: '4/3',
+      fit: 'contain',
+    },
+    {
+      id: 'laos-onsite-transformation-case',
+      src: 'assets/aistudio/lsi2_7cedcd0b.jpg',
+      alt: 'Suon Lysorng presenting Why Digital Transformation and the legacy paper-based finance bottlenecks on-site at Comin Laos',
+      title: 'Executive Alignment — Why Digital Transformation?',
+      category: 'On-Site Laos Rollout',
+      caption:
+        'Presenting the operational business case to Comin Laos teams—mapping paper-form bottlenecks directly to automated Power Platform workflows and audit-ready reporting.',
+      aspect: '4/3',
+      fit: 'contain',
+    },
+  ] as RolloutPhotoItem[],
+};
 
 export const IDENTITY = {
   monogram: 'SL',
@@ -1213,6 +1501,41 @@ export const GALLERY: GalleryItem[] = [
     expectedFilename: '/public/images/3_erasmus_romania_university.jpg',
     alt: 'Suon Lysorng during Erasmus+ Higher Education Mobility at Dimitrie Cantemir University in Târgu Mureș, Romania',
     objectPosition: 'object-top',
+  },
+  {
+    id: 'rma-laos-powerbi-training',
+    title: 'Power BI Corporate Training',
+    location: 'RMA Cambodia & RMA Laos',
+    caption: 'Hands-on Microsoft Power BI enablement & dashboard mentoring session',
+    src: 'assets/aistudio/133_b7bbb1a4.jpg',
+    expectedFilename: '/public/assets/aistudio/133_b7bbb1a4.jpg',
+    alt: 'Suon Lysorng conducting a hands-on Power BI corporate training and dashboard mentoring session for RMA teams',
+    objectPosition: 'object-top',
+    postUrl: 'https://lnkd.in/p/gv4REAyb',
+  },
+  {
+    id: 'erasmus-romania-cohort',
+    title: 'Erasmus+ International Cohort',
+    location: 'Dimitrie Cantemir University, Romania',
+    caption: 'Erasmus+ graduation & cross-cultural academic exchange in Târgu Mureș',
+    src: 'assets/aistudio/6_443e6044.jpg',
+    expectedFilename: '/public/assets/aistudio/6_443e6044.jpg',
+    alt: 'Suon Lysorng with international faculty and Erasmus+ fellows at Dimitrie Cantemir University in Târgu Mureș, Romania',
+    objectPosition: 'object-top',
+    postUrl: 'https://lnkd.in/p/gY6FCxky',
+  },
+  {
+    id: 'ifa-beyond-acar-seminar',
+    title: 'Beyond ACAR Reporting Seminar',
+    location: 'Institute of Finance & Accounting (IFA)',
+    caption: 'Featured Speaker — Financial Dashboard Reporting & Data Storytelling with Excel, Power BI & AI (Sep 2026)',
+    src: 'assets/aistudio/13_8ab498c0.jpg',
+    expectedFilename: '/public/assets/aistudio/13_8ab498c0.jpg',
+    alt: 'Official IFA Seminar poster for Beyond ACAR Reporting: Transforming Financial Statements into Business Intelligence with AI, Excel, and Power BI featuring Mr. Suon Lysorng',
+    objectPosition: 'object-top',
+    fit: 'contain',
+    backdropClass: 'bg-[#021242]',
+    postUrl: SEMINAR_LINKEDIN_URL,
   },
 ];
 

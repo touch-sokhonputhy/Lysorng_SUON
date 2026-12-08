@@ -35,7 +35,7 @@ export function TextReveal({
 }: TextRevealProps) {
   const reduced = prefersReducedMotion();
   const containerRef = useRef<HTMLElement>(null);
-  const inView = useInView(containerRef, { once: true, amount: 0.1 });
+  const inView = useInView(containerRef, { once: true, amount: 'some' });
   const shouldReveal = reduced || immediate || inView;
 
   if (reduced) {
@@ -117,7 +117,7 @@ export function StaggerGroup({
       role={role}
       initial={reduced ? 'visible' : 'hidden'}
       whileInView="visible"
-      viewport={{ once: true, amount: 0.06 }}
+      viewport={{ once: true, amount: 'some' }}
       variants={{
         hidden: {},
         visible: {
@@ -258,7 +258,7 @@ export function SectionHeading({
             <motion.p
               initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.38, delay: 0.08, ease: EASE_PRODUCT }}
               className="mt-1.5 text-sm text-[var(--muted)] max-w-[68ch] leading-relaxed"
             >
@@ -462,7 +462,7 @@ export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
     <motion.div
       initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.06 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.35, delay, ease: EASE_PRODUCT }}
       className={className}
     >

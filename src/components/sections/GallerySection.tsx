@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ImagePlus, Maximize2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, ImagePlus, Maximize2, X } from 'lucide-react';
 import { GALLERY, GALLERY_SECTION } from '../../data/content';
 import {
   BentoTiltCard,
@@ -70,14 +70,14 @@ export function GallerySection() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="py-16 sm:py-20 border-t border-[var(--border)]"
+      className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="gallery-heading"
             title={GALLERY_SECTION.title}
-            subtitle={GALLERY_SECTION.intro}
+            subtitle="Keynotes, enterprise launches, and international milestones."
           />
         </Reveal>
 
@@ -93,60 +93,75 @@ export function GallerySection() {
                 maxTiltDeg={2.5}
                 className="overflow-hidden group h-full flex flex-col"
               >
+                {/* Image Slot with focal-point cropping or full-poster contain framing */}
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
                   aria-label={`Open ${item.title} in lightbox`}
-                  className="w-full h-full text-left flex flex-col cursor-pointer"
+                  className={`relative aspect-[4/3] w-full ${
+                    item.backdropClass ?? 'bg-[var(--raised)]'
+                  } border-b border-[var(--border)] overflow-hidden text-left cursor-pointer block`}
                 >
-                  {/* Image Slot with focal-point cropping so faces are never clipped */}
-                  <div className="relative aspect-[4/3] w-full bg-[var(--raised)] border-b border-[var(--border)] overflow-hidden">
-                    {item.src ? (
-                      <img
-                        src={item.src}
-                        alt={item.alt}
-                        loading="lazy"
-                        className={`w-full h-full object-cover ${
-                          item.objectPosition ?? 'object-top'
-                        } transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                        <div className="w-11 h-11 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] flex items-center justify-center text-[var(--muted)]">
-                          <ImagePlus className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-                        </div>
-                        <span className="mt-3 text-xs font-medium text-[var(--text)]">
-                          Add photo
-                        </span>
-                        <span className="mt-1 font-mono-data text-[11px] text-[var(--muted)]">
-                          {item.expectedFilename}
-                        </span>
+                  {item.src ? (
+                    <img
+                      src={item.src}
+                      alt={item.alt}
+                      loading="lazy"
+                      className={`w-full h-full ${
+                        item.fit === 'contain'
+                          ? 'object-contain'
+                          : `object-cover ${item.objectPosition ?? 'object-top'}`
+                      } transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                      <div className="w-11 h-11 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] flex items-center justify-center text-[var(--muted)]">
+                        <ImagePlus className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
                       </div>
-                    )}
-
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-3 right-3 w-8 h-8 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] group-hover:scale-105 flex items-center justify-center transition-all duration-200"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    </span>
-                  </div>
-
-                  {/* Crisp Caption Bar Below */}
-                  <div className="px-4 py-3.5 flex-1 flex flex-col justify-between gap-1.5">
-                    <div>
-                      <div className="font-mono-data text-[10px] text-[var(--muted)]">
-                        {item.location}
-                      </div>
-                      <h3 className="mt-1 text-sm font-semibold leading-snug text-[var(--text)]">
-                        {item.title}
-                      </h3>
+                      <span className="mt-3 text-xs font-medium text-[var(--text)]">
+                        Add photo
+                      </span>
+                      <span className="mt-1 font-mono-data text-[11px] text-[var(--muted)]">
+                        {item.expectedFilename}
+                      </span>
                     </div>
-                    <p className="text-xs leading-relaxed text-[var(--muted)]">
-                      {item.caption}
-                    </p>
-                  </div>
+                  )}
+
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-3 right-3 w-8 h-8 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] group-hover:scale-105 flex items-center justify-center transition-all duration-200"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </span>
                 </button>
+
+                {/* Minimal Caption Bar Below (Full caption shown in Lightbox) */}
+                <div className="px-4 py-3 flex items-start justify-between gap-2 flex-1">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIndex(idx)}
+                    className="min-w-0 text-left cursor-pointer"
+                  >
+                    <div className="font-mono-data text-[10px] text-[var(--muted)] truncate">
+                      {item.location}
+                    </div>
+                    <h3 className="mt-0.5 text-sm font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
+                      {item.title}
+                    </h3>
+                  </button>
+                  {item.postUrl && (
+                    <a
+                      href={item.postUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`View LinkedIn post for ${item.title}`}
+                      className="shrink-0 mt-0.5 inline-flex items-center gap-1 rounded-[6px] border border-[var(--border)] bg-[var(--raised)] px-2 py-1 font-mono-data text-[10px] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-colors"
+                    >
+                      Post
+                      <ExternalLink className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </BentoTiltCard>
             </StaggerItem>
           ))}
@@ -246,9 +261,22 @@ export function GallerySection() {
               {/* Lightbox Footer */}
               <div className="px-5 py-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
                 <span>{activeItem.caption}</span>
-                <span className="font-mono-data text-[10px]">
-                  Keyboard: ← / → navigate · Esc close
-                </span>
+                <div className="flex items-center gap-3">
+                  {activeItem.postUrl && (
+                    <a
+                      href={activeItem.postUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 font-mono-data text-[11px] font-medium text-[var(--accent)] hover:underline"
+                    >
+                      LinkedIn Post
+                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    </a>
+                  )}
+                  <span className="font-mono-data text-[10px]">
+                    Keyboard: ← / → navigate · Esc close
+                  </span>
+                </div>
               </div>
             </motion.div>
           </div>

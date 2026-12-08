@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowUp, Download, ExternalLink, Linkedin, Mail, Mic } from 'lucide-react';
+import { ArrowUp, Download, ExternalLink, Globe2, Linkedin, Mail, Mic } from 'lucide-react';
 import {
   CV_URL,
   FOOTER,
   IDENTITY,
   LINKEDIN_URL,
   NAV_LINKS,
+  ROLLOUT_LINKEDIN_URL,
   SEMINAR_LINKEDIN_URL,
 } from '../../data/content';
 
@@ -97,6 +98,17 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
               >
                 <Mic className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                 <span>IFA Public Seminar Announcement</span>
+                <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.6} aria-hidden="true" />
+              </a>
+
+              <a
+                href={ROLLOUT_LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--text)] transition-colors w-fit"
+              >
+                <Globe2 className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                <span>KH–LA Digital Finance Rollout Post</span>
                 <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.6} aria-hidden="true" />
               </a>
 

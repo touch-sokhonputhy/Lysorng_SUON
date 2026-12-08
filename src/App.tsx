@@ -17,6 +17,7 @@ import { GallerySection } from './components/sections/GallerySection';
 import { HeroSection } from './components/sections/HeroSection';
 import { Navbar } from './components/sections/Navbar';
 import { ProjectsSection } from './components/sections/ProjectsSection';
+import { RegionalRolloutSection } from './components/sections/RegionalRolloutSection';
 import { ResearchSection } from './components/sections/ResearchSection';
 import { Toast } from './components/ui/Primitives';
 
@@ -25,6 +26,7 @@ const SECTION_IDS = [
   'about',
   'skills',
   'research',
+  'regional-rollout',
   'projects',
   'experience',
   'gallery',
@@ -280,6 +282,7 @@ export default function App() {
         <AboutSection />
         <ExpertiseSection />
         <ResearchSection onNotify={notify} />
+        <RegionalRolloutSection />
         <ProjectsSection theme={theme} onNotify={notify} />
         <ExperienceSection />
         <GallerySection />

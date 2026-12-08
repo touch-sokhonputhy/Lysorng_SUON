@@ -2,12 +2,10 @@ import React, { useCallback, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
-  Building2,
   Check,
   Copy,
   Download,
   ExternalLink,
-  GraduationCap,
   Mail,
   MapPin,
   Phone,
@@ -20,11 +18,8 @@ import { HeroReportCanvas } from '../charts/HeroReportCanvas';
 import { HeroFloatingPolyhedrons } from '../three/HeroFloatingPolyhedrons';
 import { SlBrandLogo, TECH_ICONS } from '../ui/BrandIcons';
 import {
-  BentoTiltCard,
   Button,
   EASE_PRODUCT,
-  StaggerGroup,
-  StaggerItem,
   TextReveal,
 } from '../ui/Primitives';
 
@@ -137,99 +132,75 @@ export function HeroSection({
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left: Executive Keynote Portrait Identity & Primary Actions */}
+          {/* Left: Cohesive Executive Header & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              {/* Bloomberg-Style Executive Keynote Portrait Card */}
-              <motion.div {...enter(0)} className="mb-5">
-                <BentoTiltCard
-                  dataTestId="hero-executive-portrait-card"
-                  maxTiltDeg={2.2}
-                  className="p-3.5"
+              {/* Unified Executive Portrait + Name + Role Header (No Duplicate Name/Role) */}
+              <motion.div
+                {...enter(0)}
+                data-testid="hero-executive-portrait-card"
+                className="flex items-center gap-4 sm:gap-5"
+              >
+                {/* Transparent Studio Portrait Over Deep-Navy-to-Emerald Radial Studio Frame */}
+                <div
+                  data-testid="hero-studio-portrait-frame"
+                  className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[14px] border border-[#10B981]/60 ring-1 ring-white/10 bg-gradient-to-br from-[#0B1F33] via-[#102E4A] to-[#0D3B3E] shadow-md"
                 >
-                  <div className="flex items-center gap-4">
-                    {/* Transparent Studio Portrait Over Deep-Navy-to-Emerald Radial Studio Frame */}
-                    <div
-                      data-testid="hero-studio-portrait-frame"
-                      className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[12px] border border-[#10B981]/60 ring-1 ring-white/10 bg-gradient-to-br from-[#0B1F33] via-[#102E4A] to-[#0D3B3E] shadow-md"
-                    >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                          background:
-                            'radial-gradient(circle at 50% 28%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 46, 74, 0.1) 58%, transparent 80%)',
-                        }}
-                      />
-                      {showPortrait ? (
-                        <img
-                          src={PROFILE_IMG}
-                          alt={`${IDENTITY.name} — ${IDENTITY.heroTitle}`}
-                          referrerPolicy="no-referrer"
-                          onError={() => setPortraitError(true)}
-                          className="relative z-10 h-full w-full object-contain object-bottom pt-1 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                        />
-                      ) : (
-                        <div className="relative z-10 flex h-full w-full items-center justify-center">
-                          <SlBrandLogo className="h-12 w-12" />
-                        </div>
-                      )}
-                      {/* Clean Bottom Fade / Mask */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#081523]/80 via-[#081523]/25 to-transparent"
-                      />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 28%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 46, 74, 0.1) 58%, transparent 80%)',
+                    }}
+                  />
+                  {showPortrait ? (
+                    <img
+                      src={PROFILE_IMG}
+                      alt={`${IDENTITY.name} — ${IDENTITY.heroTitle}`}
+                      referrerPolicy="no-referrer"
+                      onError={() => setPortraitError(true)}
+                      className="relative z-10 h-full w-full object-contain object-bottom pt-1 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="relative z-10 flex h-full w-full items-center justify-center">
+                      <SlBrandLogo className="h-12 w-12" />
                     </div>
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#081523]/80 via-[#081523]/25 to-transparent"
+                  />
+                </div>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <SlBrandLogo className="h-5 w-5 shrink-0" />
-                        <span className="font-mono-data text-[10px] font-semibold uppercase tracking-wider text-[#10B981]">
-                          Finance &amp; BI Specialist
-                        </span>
-                      </div>
-
-                      <div className="mt-1 text-base sm:text-lg font-bold tracking-[-0.02em] text-[var(--text)]">
-                        {IDENTITY.name}
-                      </div>
-
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-mono-data text-[10px] text-[var(--muted)]">
-                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--raised)] px-1.5 py-0.5 text-[var(--text)]">
-                          <Building2 className="h-3 w-3 text-[#10B981]" strokeWidth={1.6} />
-                          <span>Comin Asia</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--raised)] px-1.5 py-0.5 text-[var(--text)]">
-                          <GraduationCap className="h-3 w-3 text-[#10B981]" strokeWidth={1.6} />
-                          <span>Lecturer, IFA</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </BentoTiltCard>
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono-data text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+                    Finance · BI · SAP B1
+                  </p>
+                  <h1 className="mt-1 text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--text)]">
+                    <TextReveal text={IDENTITY.name} mode="words" delay={0.04} staggerStep={0.05} immediate />
+                  </h1>
+                  <p className="mt-1.5 text-xs sm:text-[13px] font-medium text-[var(--muted)] leading-snug">
+                    Finance Data Analyst, Comin Asia · Lecturer, IFA
+                  </p>
+                </div>
               </motion.div>
 
-              <p className="font-mono-data text-xs font-medium text-[var(--accent-text)] mb-2.5">
-                <TextReveal text={IDENTITY.heroTitle} mode="words" delay={0.04} staggerStep={0.028} immediate />
-              </p>
-
-              <h1 className="text-[clamp(2.15rem,4.2vw,3.1rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text)]">
-                <TextReveal text={IDENTITY.name} mode="words" delay={0.08} staggerStep={0.055} immediate />
-              </h1>
-
-              <p className="mt-3.5 text-[0.96rem] leading-[1.6] text-[var(--muted)] max-w-[52ch]">
+              {/* High-Impact Single-Line Positioning */}
+              <p className="mt-4 text-[0.95rem] leading-[1.55] text-[var(--muted)] max-w-[44ch]">
                 <TextReveal
-                  text={IDENTITY.valueStatement}
+                  text="Turning complex financial data into automated enterprise systems."
                   mode="words"
-                  delay={0.14}
+                  delay={0.1}
                   staggerStep={0.014}
                   immediate
                 />
               </p>
 
-              {/* Credentials & Location Row */}
+              {/* Single-Line Credentials & Location Metadata */}
               <motion.div
-                {...enter(0.2)}
-                className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono-data text-xs text-[var(--muted)]"
+                {...enter(0.16)}
+                className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-[11.5px] text-[var(--muted)]"
               >
                 <span className="inline-flex items-center gap-1.5 text-[var(--text)]">
                   <MapPin className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.5} aria-hidden="true" />
@@ -238,7 +209,7 @@ export function HeroSection({
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1 text-[var(--text)]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" strokeWidth={1.6} aria-hidden="true" />
-                  <span>ACCA / FIA (FA1 passed)</span>
+                  <span>ACCA / FIA (FA1)</span>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>BSc SME Management</span>
@@ -246,7 +217,7 @@ export function HeroSection({
 
               {/* Primary CTAs */}
               <motion.div
-                {...enter(0.24)}
+                {...enter(0.2)}
                 className="mt-5 flex flex-wrap items-center gap-3"
               >
                 <Button variant="primary" size="lg" onClick={onDownloadCv}>
@@ -260,11 +231,11 @@ export function HeroSection({
                 </Button>
               </motion.div>
 
-              {/* Executive Quick-Links Strip (LinkedIn, GitHub, Copy Email, Phone, Publisher DOI) */}
+              {/* Compact Quick-Links Row */}
               <motion.div
-                {...enter(0.28)}
+                {...enter(0.24)}
                 data-testid="hero-quick-links"
-                className="mt-4 flex flex-wrap items-center gap-2"
+                className="mt-4 flex flex-wrap items-center gap-1.5"
               >
                 {SOCIAL_LINKS.map((link) => (
                   <a
@@ -272,7 +243,7 @@ export function HeroSection({
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
                   >
                     <span>{link.label}</span>
                     <ExternalLink className="w-3 h-3 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
@@ -283,12 +254,12 @@ export function HeroSection({
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label={`Copy email address ${IDENTITY.email}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors cursor-pointer"
                 >
                   {copiedEmail ? (
                     <>
                       <Check className="w-3 h-3 text-[#10B981]" strokeWidth={2} aria-hidden="true" />
-                      <span>Copied Email</span>
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
@@ -301,7 +272,7 @@ export function HeroSection({
 
                 <a
                   href={IDENTITY.phoneHref}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
                 >
                   <Phone className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.phoneDisplay}</span>
@@ -309,38 +280,35 @@ export function HeroSection({
               </motion.div>
             </div>
 
-            {/* Verified Tools Strip (Zero Truncation) */}
-            <div className="mt-6 pt-5 border-t border-[var(--border)]">
-              <div className="font-mono-data text-[11px] text-[var(--muted)] mb-2.5">
+            {/* Single Clean Core Stack Row */}
+            <motion.div {...enter(0.28)} className="mt-6 pt-4 border-t border-[var(--border)]">
+              <div className="font-mono-data text-[10.5px] uppercase tracking-wider text-[var(--muted)] mb-2">
                 Core Stack
               </div>
-              <StaggerGroup
-                as="ul"
-                ariaLabel="Core finance and business intelligence tools"
-                staggerDelay={0.045}
-                delayChildren={0.18}
-                className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2"
+              <ul
+                aria-label="Core finance and business intelligence tools"
+                className="flex flex-wrap gap-1.5"
               >
                 {TOOLS_STRIP.map((tool) => (
-                  <StaggerItem as="li" key={tool.id}>
+                  <li key={tool.id}>
                     <div
                       title={`${tool.name} — ${tool.category}`}
-                      className="group flex items-center gap-2 px-2.5 py-2 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)]/60 hover:-translate-y-[1px] transition-all duration-150"
+                      className="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)]/60 transition-colors duration-150"
                     >
                       <span
-                        className="text-[var(--muted)] transition-transform duration-150 group-hover:scale-110 group-hover:text-[var(--brand)] shrink-0 flex items-center"
+                        className="text-[var(--muted)] transition-colors duration-150 group-hover:text-[var(--brand)] shrink-0 flex items-center"
                         style={{ ['--brand' as string]: tool.brandColor }}
                       >
-                        {TECH_ICONS[tool.iconKey].render('w-4 h-4')}
+                        {TECH_ICONS[tool.iconKey].render('w-3.5 h-3.5')}
                       </span>
-                      <span className="text-xs font-medium text-[var(--text)] leading-snug">
+                      <span className="text-[11.5px] font-medium text-[var(--text)] leading-none">
                         {tool.name}
                       </span>
                     </div>
-                  </StaggerItem>
+                  </li>
                 ))}
-              </StaggerGroup>
-            </div>
+              </ul>
+            </motion.div>
           </div>
 
           {/* Right: Interactive Power BI Executive Console */}

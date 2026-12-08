@@ -44,10 +44,13 @@ test('placeholder URL detection handles empty/marker strings and wired assets ar
   assert.ok(!CV_URL.startsWith('/') && CV_URL.startsWith('docs/'));
   assert.ok(!REPORT_URL.startsWith('/') && REPORT_URL.startsWith('docs/'));
   assert.equal(PROFILE_IMG, 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png');
-  assert.equal(GALLERY.length, 3);
+  assert.equal(GALLERY.length, 6);
   for (const item of GALLERY) {
     assert.equal(isPlaceholderUrl(item.src), false);
-    assert.ok(!item.src.startsWith('/') && item.src.startsWith('images/'));
+    assert.ok(
+      !item.src.startsWith('/') &&
+        (item.src.startsWith('images/') || item.src.startsWith('assets/aistudio/'))
+    );
     assert.equal(item.objectPosition, 'object-top');
   }
   assert.equal(SOCIAL_LINKS.length, 3);
