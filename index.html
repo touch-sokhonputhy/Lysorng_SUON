@@ -7,7 +7,7 @@
     <title>Suon Lysorng | Data Analyst, Financial Intelligence &amp; Lecturer</title>
     <meta
       name="description"
-      content="Executive academic and professional portfolio of Suon Lysorng (Lysorng Suon) — Data Analyst in Finance Division at Comin Asia and Lecturer in Advanced Excel, Power BI & Data Analytics at IFA, Phnom Penh, Cambodia."
+      content="Portfolio of Suon Lysorng (Lysorng Suon) — Finance Data Analyst at Comin Asia & Lecturer in Power BI, Excel & SAP B1 Analytics at IFA, Phnom Penh."
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://lysorngsuon.vercel.app/" />
@@ -16,7 +16,9 @@
       property="og:description"
       content="Corporate finance, business intelligence, Power BI modeling, and SAP Business One automation across Cambodia and Laos."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content="profile" />
+    <meta property="profile:first_name" content="Lysorng" />
+    <meta property="profile:last_name" content="Suon" />
     <meta property="og:url" content="https://lysorngsuon.vercel.app/" />
     <meta property="og:site_name" content="Suon Lysorng — Academic &amp; Industry Portfolio" />
     <meta property="og:image" content="https://lysorngsuon.vercel.app/images/4_profile_headshot.jpg" />
@@ -25,7 +27,7 @@
     <meta name="twitter:title" content="Suon Lysorng | Data Analyst, Financial Intelligence &amp; Lecturer" />
     <meta
       name="twitter:description"
-      content="Data Analyst in Finance Division at Comin Asia and Lecturer in Financial Analytics &amp; BI at IFA, Phnom Penh, Cambodia."
+      content="Data Analyst in Finance Division at Comin Asia and Lecturer in Financial Analytics & BI at IFA, Phnom Penh, Cambodia."
     />
     <meta name="twitter:image" content="https://lysorngsuon.vercel.app/images/4_profile_headshot.jpg" />
     <meta name="theme-color" content="#0F2942" />
@@ -56,20 +58,32 @@
       })();
     </script>
 
-    <!-- Schema.org Person & WebSite Structured Data (verified facts only) -->
+    <!-- Schema.org ProfilePage, Person & WebSite Structured Data (verified facts only) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@graph": [
           {
             "@type": "WebSite",
+            "@id": "https://lysorngsuon.vercel.app/#website",
             "name": "Suon Lysorng — Finance & BI Portfolio",
+            "alternateName": "Lysorng Suon Portfolio",
             "url": "https://lysorngsuon.vercel.app/"
           },
           {
+            "@type": "ProfilePage",
+            "@id": "https://lysorngsuon.vercel.app/#profilepage",
+            "url": "https://lysorngsuon.vercel.app/",
+            "name": "Suon Lysorng | Data Analyst, Financial Intelligence & Lecturer",
+            "isPartOf": { "@id": "https://lysorngsuon.vercel.app/#website" },
+            "mainEntity": { "@id": "https://lysorngsuon.vercel.app/#person" }
+          },
+          {
             "@type": "Person",
+            "@id": "https://lysorngsuon.vercel.app/#person",
             "name": "Suon Lysorng",
             "alternateName": "Lysorng Suon",
+            "identifier": "lysorng-suon",
             "url": "https://lysorngsuon.vercel.app/",
             "image": "https://lysorngsuon.vercel.app/images/4_profile_headshot.jpg",
             "jobTitle": "Data Analyst in Finance Division & Lecturer in Financial Analytics and Business Intelligence",
@@ -112,6 +126,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Suon Lysorng (Lysorng Suon) — Finance Data Analyst &amp; BI Lecturer</h1>
+        <p>
+          Data Analyst in the Finance Division at Comin Asia and Lecturer in Advanced Excel, Power BI, and Data
+          Analytics at the Institute of Finance and Accounting (IFA) in Phnom Penh, Cambodia. Specializing in corporate
+          financial modeling, SAP Business One, Microsoft Power Platform automation, and regional BI deployment across
+          Cambodia and Laos.
+        </p>
+        <ul>
+          <li><a href="https://www.linkedin.com/in/lysorng-suon-563a44244">LinkedIn Profile</a></li>
+          <li><a href="https://github.com/Lysorngsuon">GitHub Profile</a></li>
+          <li><a href="mailto:lysorngsuon@gmail.com">lysorngsuon@gmail.com</a></li>
+        </ul>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
