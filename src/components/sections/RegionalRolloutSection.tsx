@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -8,11 +8,14 @@ import {
   Globe2,
   Maximize2,
   Monitor,
+  Pause,
+  Play,
   Quote,
   Users,
   X,
 } from 'lucide-react';
 import { REGIONAL_ROLLOUT } from '../../data/content';
+import { prefersReducedMotion } from '../../utils/device';
 import { cycleLightboxIndex } from '../../utils/portfolioLogic';
 import { PowerPlatformMotionStage } from '../rollout/PowerPlatformMotionStage';
 import { TECH_ICONS } from '../ui/BrandIcons';
@@ -74,10 +77,38 @@ function HorizontalFlowConnector() {
   );
 }
 
+const AUTOPLAY_INTERVAL_MS = 5500;
+
+const slideVariants = {
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction >= 0 ? 40 : -40,
+    scale: 0.982,
+  }),
+  center: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+  },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction >= 0 ? -40 : 40,
+    scale: 0.982,
+  }),
+};
+
 export function RegionalRolloutSection() {
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [slideDirection, setSlideDirection] = useState(1);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(() => !prefersReducedMotion());
+  const [isStageHovered, setIsStageHovered] = useState(false);
+  const [isStageFocused, setIsStageFocused] = useState(false);
+  const [isStageVisible, setIsStageVisible] = useState(true);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const didSwipeRef = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -89,6 +120,61 @@ export function RegionalRolloutSection() {
   const safeSlideIdx =
     availablePhotos.length > 0 ? Math.min(activeSlideIdx, availablePhotos.length - 1) : 0;
   const currentPhoto = availablePhotos[safeSlideIdx] ?? null;
+  const reducedMotion = prefersReducedMotion();
+
+  const goToSlide = useCallback(
+    (nextIdx: number) => {
+      if (availablePhotos.length <= 1) return;
+      const bounded = ((nextIdx % availablePhotos.length) + availablePhotos.length) % availablePhotos.length;
+      if (bounded === safeSlideIdx) return;
+      const delta = bounded - safeSlideIdx;
+      const wrapForward = safeSlideIdx === availablePhotos.length - 1 && bounded === 0;
+      const wrapBackward = safeSlideIdx === 0 && bounded === availablePhotos.length - 1;
+      setSlideDirection(wrapForward ? 1 : wrapBackward ? -1 : delta > 0 ? 1 : -1);
+      setActiveSlideIdx(bounded);
+    },
+    [availablePhotos.length, safeSlideIdx]
+  );
+
+  const stepSlide = useCallback(
+    (delta: 1 | -1) => {
+      if (availablePhotos.length <= 1) return;
+      setSlideDirection(delta);
+      setActiveSlideIdx((prev) => cycleLightboxIndex(prev, delta, availablePhotos.length));
+    },
+    [availablePhotos.length]
+  );
+
+  // Pause reel autoplay when scrolled off-screen to keep frame budget dedicated to visible scenes
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsStageVisible(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const autoplayActive =
+    isAutoPlaying &&
+    !isStageHovered &&
+    !isStageFocused &&
+    !lightboxOpen &&
+    isStageVisible &&
+    !reducedMotion &&
+    availablePhotos.length > 1;
+
+  useEffect(() => {
+    if (!autoplayActive) return;
+    const timer = window.setTimeout(() => {
+      stepSlide(1);
+    }, AUTOPLAY_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [autoplayActive, safeSlideIdx, stepSlide]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -106,10 +192,10 @@ export function RegionalRolloutSection() {
         setLightboxOpen(false);
       } else if (e.key === 'ArrowRight' && availablePhotos.length > 1) {
         e.preventDefault();
-        setActiveSlideIdx((prev) => cycleLightboxIndex(prev, 1, availablePhotos.length));
+        stepSlide(1);
       } else if (e.key === 'ArrowLeft' && availablePhotos.length > 1) {
         e.preventDefault();
-        setActiveSlideIdx((prev) => cycleLightboxIndex(prev, -1, availablePhotos.length));
+        stepSlide(-1);
       }
     };
 
@@ -120,7 +206,7 @@ export function RegionalRolloutSection() {
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus?.();
     };
-  }, [lightboxOpen, availablePhotos.length]);
+  }, [lightboxOpen, availablePhotos.length, stepSlide]);
 
   return (
     <section
@@ -185,141 +271,319 @@ export function RegionalRolloutSection() {
           </div>
         </Reveal>
 
-        {/* 2. ALL 4 CAPTURES CONSOLIDATED INTO ONE UNIFIED INTERACTIVE SHOWCASE FRAME */}
+        {/* 2. ALL 4 CAPTURES CONSOLIDATED INTO ONE EXECUTIVE CINEMA SHOWCASE FRAME */}
         {currentPhoto && (
           <Reveal delay={0.04}>
-            <div className="exec-card overflow-hidden">
-              {/* Top Minimal Bar */}
-              <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[var(--border)] bg-[var(--raised)]/60">
-                <div className="flex items-center gap-2 min-w-0">
-                  {currentPhoto.category === 'Live Power Apps UI' ? (
-                    <Monitor className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                  ) : (
-                    <Users className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                  )}
-                  <span className="text-xs sm:text-sm font-semibold text-[var(--text)] truncate">
-                    {currentPhoto.title}
+            <div
+              ref={stageRef}
+              onMouseEnter={() => setIsStageHovered(true)}
+              onMouseLeave={() => setIsStageHovered(false)}
+              onFocusCapture={() => setIsStageFocused(true)}
+              onBlurCapture={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setIsStageFocused(false);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  stepSlide(1);
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  stepSlide(-1);
+                }
+              }}
+              className="rounded-[14px] border border-[var(--border-strong)] bg-[var(--panel)] shadow-[var(--shadow-sidebar)] overflow-hidden"
+            >
+              {/* Top Executive Command Bar — Clean, Single-Row, De-Duplicated Controls */}
+              <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-[var(--border)] bg-[var(--panel)]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                    {currentPhoto.category === 'Live Power Apps UI' ? (
+                      <Monitor className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Users className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    )}
                   </span>
-                  <span className="hidden sm:inline font-mono-data text-[10.5px] text-[var(--muted)]">
-                    · {currentPhoto.category}
-                  </span>
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`title-${currentPhoto.id}`}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.18, ease: EASE_PRODUCT }}
+                      className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
+                    >
+                      <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--text)] truncate">
+                        {currentPhoto.title}
+                      </h3>
+                      <span className="hidden sm:inline font-mono-data text-[11px] text-[var(--muted)] whitespace-nowrap">
+                        · {currentPhoto.category}
+                      </span>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="font-mono-data text-[11px] text-[var(--muted)] mr-1">
-                    0{safeSlideIdx + 1} / 0{availablePhotos.length}
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono-data text-xs tabular-nums text-[var(--muted)] mr-0.5">
+                    <span className="text-[var(--text)] font-semibold">0{safeSlideIdx + 1}</span>
+                    <span className="opacity-50"> / 0{availablePhotos.length}</span>
                   </span>
+
                   <button
                     type="button"
-                    onClick={() =>
-                      setActiveSlideIdx((prev) =>
-                        cycleLightboxIndex(prev, -1, availablePhotos.length)
-                      )
-                    }
-                    aria-label="Previous rollout capture"
-                    className="w-7 h-7 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:border-[var(--border-strong)] flex items-center justify-center cursor-pointer transition-colors"
+                    onClick={() => setIsAutoPlaying((prev) => !prev)}
+                    aria-label={isAutoPlaying ? 'Pause automatic slideshow' : 'Resume automatic slideshow'}
+                    aria-pressed={isAutoPlaying}
+                    className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[7px] border text-[11px] font-medium cursor-pointer transition-all active:scale-95 whitespace-nowrap ${
+                      isAutoPlaying
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                        : 'border-[var(--border)] bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)]'
+                    }`}
                   >
-                    <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.7} />
+                    {isAutoPlaying ? (
+                      <Pause className="w-3.5 h-3.5" strokeWidth={1.8} />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 translate-x-[0.5px]" strokeWidth={1.8} />
+                    )}
+                    <span className="hidden sm:inline">{isAutoPlaying ? 'Auto' : 'Paused'}</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveSlideIdx((prev) =>
-                        cycleLightboxIndex(prev, 1, availablePhotos.length)
-                      )
-                    }
-                    aria-label="Next rollout capture"
-                    className="w-7 h-7 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:border-[var(--border-strong)] flex items-center justify-center cursor-pointer transition-colors"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.7} />
-                  </button>
+
                   <button
                     type="button"
                     onClick={() => setLightboxOpen(true)}
-                    aria-label={`Inspect ${currentPhoto.title} full-size`}
-                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:border-[var(--accent-border)] font-mono-data text-[10.5px] cursor-pointer transition-colors"
+                    aria-label={`Expand ${currentPhoto.title} full-size`}
+                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[7px] border border-[var(--border-strong)] bg-[var(--raised)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] font-mono-data text-[11px] font-medium cursor-pointer transition-all active:scale-95 whitespace-nowrap"
                   >
-                    <Maximize2 className="w-3 h-3" strokeWidth={1.7} />
-                    <span className="hidden sm:inline">Zoom</span>
+                    <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span className="hidden sm:inline">Expand</span>
                   </button>
                 </div>
               </div>
 
-              {/* Unified Primary Stage */}
-              <div className="relative w-full aspect-[16/9] max-h-[460px] bg-[#F6F8FB] dark:bg-[#0B1422] overflow-hidden">
-                <AnimatePresence mode="wait">
+              {/* Studio Presentation Stage with Swipe Support, Ambient Reflection & Discoverable Controls */}
+              <div
+                onPointerDown={(e) => {
+                  swipeStartRef.current = { x: e.clientX, y: e.clientY };
+                  didSwipeRef.current = false;
+                }}
+                onPointerUp={(e) => {
+                  const start = swipeStartRef.current;
+                  swipeStartRef.current = null;
+                  if (!start) return;
+                  const dx = e.clientX - start.x;
+                  const dy = e.clientY - start.y;
+                  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+                    didSwipeRef.current = true;
+                    stepSlide(dx < 0 ? 1 : -1);
+                  }
+                }}
+                onPointerCancel={() => {
+                  swipeStartRef.current = null;
+                }}
+                className="group/stage touch-pan-y relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[500px] bg-[#EBF0F6] dark:bg-[#08111F] overflow-hidden select-none"
+              >
+                {/* Ambient Color-Matched Blurred Studio Backdrop (eliminates harsh side letterboxing) */}
+                <img
+                  src={currentPhoto.src}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-3xl opacity-20 dark:opacity-25 transition-opacity duration-500"
+                />
+
+                {/* Subtle Architectural Grid & Center Vignette */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-40 dark:opacity-30"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(circle at 50% 45%, transparent 35%, rgba(15, 23, 42, 0.14) 100%), linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px)',
+                    backgroundSize: '100% 100%, 36px 36px, 36px 36px',
+                  }}
+                />
+
+                <AnimatePresence mode="wait" custom={slideDirection}>
                   <motion.button
                     key={currentPhoto.id}
+                    custom={slideDirection}
+                    variants={reducedMotion ? undefined : slideVariants}
+                    initial={reducedMotion ? { opacity: 0 } : 'enter'}
+                    animate={reducedMotion ? { opacity: 1 } : 'center'}
+                    exit={reducedMotion ? { opacity: 0 } : 'exit'}
+                    transition={{
+                      duration: reducedMotion ? 0.12 : 0.32,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
                     type="button"
-                    onClick={() => setLightboxOpen(true)}
+                    onClick={() => {
+                      if (didSwipeRef.current) {
+                        didSwipeRef.current = false;
+                        return;
+                      }
+                      setLightboxOpen(true);
+                    }}
                     aria-label={`Open ${currentPhoto.title} in full-size view`}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.22, ease: EASE_PRODUCT }}
-                    className="w-full h-full flex items-center justify-center cursor-zoom-in focus-visible:outline-none"
+                    className="relative z-10 w-full h-full flex items-center justify-center px-12 sm:px-16 py-3 sm:py-5 cursor-zoom-in focus-visible:outline-none"
                   >
                     <img
                       src={currentPhoto.src}
                       alt={currentPhoto.alt}
+                      draggable={false}
                       onError={() =>
                         setFailedPhotos((prev) => ({ ...prev, [currentPhoto.id]: true }))
                       }
-                      className={`w-full h-full ${
+                      className={`max-h-full max-w-full rounded-[10px] border border-black/10 dark:border-white/15 shadow-[0_20px_48px_-16px_rgba(15,23,42,0.38)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.8)] transition-transform duration-500 ease-out group-hover/stage:scale-[1.012] ${
                         currentPhoto.fit === 'contain'
-                          ? 'object-contain p-2 sm:p-3'
-                          : 'object-cover object-top'
+                          ? 'h-full w-auto object-contain bg-white dark:bg-[#0D192B]'
+                          : 'w-full h-full object-cover object-top'
                       }`}
                     />
                   </motion.button>
                 </AnimatePresence>
+
+                {/* Always-Discoverable Prev / Next Edge Controls */}
+                {availablePhotos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        stepSlide(-1);
+                      }}
+                      aria-label="Previous rollout capture"
+                      className="flex absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)]/90 backdrop-blur-md text-[var(--text)] shadow-md opacity-80 hover:opacity-100 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-all duration-150 cursor-pointer active:scale-95"
+                    >
+                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.85} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        stepSlide(1);
+                      }}
+                      aria-label="Next rollout capture"
+                      className="flex absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)]/90 backdrop-blur-md text-[var(--text)] shadow-md opacity-80 hover:opacity-100 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-all duration-150 cursor-pointer active:scale-95"
+                    >
+                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.85} />
+                    </button>
+                  </>
+                )}
+
+                {/* Subtle Bottom-Right Inspect Hint on Hover */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-4 z-20 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/85 backdrop-blur-md font-mono-data text-[10.5px] text-[var(--muted)] opacity-0 group-hover/stage:opacity-100 transition-opacity duration-200"
+                >
+                  <Maximize2 className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.75} />
+                  <span>Click image to inspect</span>
+                </div>
               </div>
 
-              {/* Integrated 4-in-1 Thumbnail Selector Bar */}
-              <div
-                role="tablist"
-                aria-label="Select rollout capture"
-                className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 border-t border-[var(--border)] bg-[var(--raised)]/50"
-              >
-                {availablePhotos.map((photo, idx) => {
-                  const isActive = idx === safeSlideIdx;
-                  return (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveSlideIdx(idx)}
-                      className={`group flex items-center gap-2.5 p-1.5 rounded-[7px] border text-left transition-all cursor-pointer ${
-                        isActive
-                          ? 'border-[var(--accent)] bg-[var(--panel)] shadow-sm'
-                          : 'border-[var(--border)] bg-[var(--panel)]/45 opacity-75 hover:opacity-100 hover:border-[var(--border-strong)]'
-                      }`}
+              {/* Unclipped Context Bar + Integrated 4-Channel Interactive Reel Selector Deck */}
+              <div className="border-t border-[var(--border)] bg-[var(--raised)]/65">
+                {/* Full Unclipped Caption Row */}
+                <div className="px-4 sm:px-6 py-3 border-b border-[var(--border)]/80 bg-[var(--panel)]/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={`caption-${currentPhoto.id}`}
+                      initial={{ opacity: 0, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -3 }}
+                      transition={{ duration: 0.16, ease: EASE_PRODUCT }}
+                      className="text-xs sm:text-[13px] leading-relaxed text-[var(--muted)] max-w-[78ch]"
                     >
-                      <div className="h-10 w-14 shrink-0 rounded-[4px] overflow-hidden border border-[var(--border)] bg-[var(--raised)]">
-                        <img
-                          src={photo.src}
-                          alt=""
-                          aria-hidden="true"
-                          loading="lazy"
-                          className={`w-full h-full ${
-                            photo.fit === 'contain'
-                              ? 'object-cover object-top'
-                              : 'object-cover object-top'
-                          }`}
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-mono-data text-[9.5px] text-[var(--accent-text)]">
-                          0{idx + 1}
+                      {currentPhoto.caption}
+                    </motion.p>
+                  </AnimatePresence>
+                  <span className="hidden lg:inline font-mono-data text-[10.5px] text-[var(--muted)]/80 whitespace-nowrap shrink-0">
+                    Swipe or use ← / →
+                  </span>
+                </div>
+
+                {/* 4-Channel Selector Deck */}
+                <div
+                  role="tablist"
+                  aria-label="Select rollout capture"
+                  className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 p-3 sm:p-3.5"
+                >
+                  {availablePhotos.map((photo, idx) => {
+                    const isActive = idx === safeSlideIdx;
+                    return (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => goToSlide(idx)}
+                        className={`group relative overflow-hidden flex items-center gap-3 p-2 min-h-[60px] rounded-[9px] border text-left transition-all duration-200 cursor-pointer ${
+                          isActive
+                            ? 'border-[var(--accent)] bg-[var(--panel)] shadow-sm ring-1 ring-[var(--accent-soft)]'
+                            : 'border-[var(--border)] bg-[var(--panel)]/55 opacity-80 hover:opacity-100 hover:border-[var(--border-strong)] hover:bg-[var(--panel)]'
+                        }`}
+                      >
+                        {/* Animated Top Progress Sweep on Active Card */}
+                        {isActive && (
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-0 h-[2.5px] bg-[var(--accent-soft)] overflow-hidden"
+                          >
+                            {autoplayActive ? (
+                              <motion.div
+                                key={`progress-${photo.id}-${safeSlideIdx}`}
+                                initial={{ scaleX: 0 }}
+                                animate={{ scaleX: 1 }}
+                                transition={{
+                                  duration: AUTOPLAY_INTERVAL_MS / 1000,
+                                  ease: 'linear',
+                                }}
+                                className="h-full w-full origin-left bg-[var(--accent)]"
+                              />
+                            ) : (
+                              <div className="h-full w-full bg-[var(--accent)]" />
+                            )}
+                          </div>
+                        )}
+
+                        <div className="relative h-11 w-16 shrink-0 rounded-[6px] overflow-hidden border border-[var(--border)] bg-[var(--raised)]">
+                          <img
+                            src={photo.src}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+                          />
                         </div>
-                        <div className="text-[11px] font-semibold text-[var(--text)] leading-tight truncate">
-                          {SHORT_PHOTO_LABELS[photo.id] ?? photo.title}
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 font-mono-data text-[10px]">
+                            <span
+                              className={
+                                isActive
+                                  ? 'font-semibold text-[var(--accent-text)]'
+                                  : 'text-[var(--muted)]'
+                              }
+                            >
+                              0{idx + 1}
+                            </span>
+                            <span aria-hidden="true" className="text-[var(--muted)]/45">
+                              ·
+                            </span>
+                            <span className="text-[var(--muted)] truncate">
+                              {photo.category === 'Live Power Apps UI' ? 'Live UI' : 'On-Site LA'}
+                            </span>
+                          </div>
+                          <div
+                            className={`mt-0.5 text-xs font-semibold leading-tight truncate transition-colors ${
+                              isActive ? 'text-[var(--text)]' : 'text-[var(--text)]/85'
+                            }`}
+                          >
+                            {SHORT_PHOTO_LABELS[photo.id] ?? photo.title}
+                          </div>
                         </div>
-                      </div>
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </Reveal>

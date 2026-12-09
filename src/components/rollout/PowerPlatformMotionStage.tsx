@@ -4,6 +4,7 @@ import {
   BarChart3,
   CheckCircle2,
   Database,
+  Landmark,
   Layers,
   Lock,
   Mail,
@@ -91,14 +92,21 @@ const CHAPTERS = [
     id: 3,
     code: '04',
     label: 'SharePoint',
-    description: 'Archiving approved record & PDF receipt into Vault',
+    description: 'Archiving approved record & PDF receipt into SharePoint Vault',
     color: '#14b8a6',
   },
   {
     id: 4,
     code: '05',
+    label: 'SAP Finance',
+    description: 'Recording approved SharePoint voucher into SAP Finance Ledger',
+    color: '#3b82f6',
+  },
+  {
+    id: 5,
+    code: '06',
     label: 'Power BI',
-    description: 'Syncing live executive analytics & SLA tracking',
+    description: 'Syncing live executive analytics from SharePoint & SAP Finance',
     color: '#f59e0b',
   },
 ] as const;
@@ -118,7 +126,7 @@ const EMERALD_SPARKS = [
 ] as const;
 
 export function PowerPlatformMotionStage() {
-  const [activeStage, setActiveStage] = useState(3);
+  const [activeStage, setActiveStage] = useState(4); // Showcase SAP Finance stage on load, then cycle smoothly
   const [stageProgress, setStageProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(() => !prefersReducedMotion());
   const [isInView, setIsInView] = useState(true);
@@ -197,7 +205,7 @@ export function PowerPlatformMotionStage() {
         const next = prev + (dt / STAGE_DURATION_MS) * 100 * playbackSpeed;
         if (next >= 100) {
           setActiveStage((currStage) => {
-            const nextStage = (currStage + 1) % 5;
+            const nextStage = (currStage + 1) % 6;
             if (nextStage === 0) {
               setReqIndex((ri) => {
                 const nextRi = (ri + 1) % SAMPLE_REQUESTS.length;
@@ -240,9 +248,9 @@ export function PowerPlatformMotionStage() {
     }
   }, [activeStage, stageProgress, spInsertedForCycle, reqSequenceNum]);
 
-  // Increment Power BI metrics when Stage 4 reaches 25%
+  // Increment Power BI metrics when Stage 5 (Power BI) reaches 25%
   useEffect(() => {
-    if (activeStage === 4 && stageProgress >= 25 && !biUpdatedForCycle) {
+    if (activeStage === 5 && stageProgress >= 25 && !biUpdatedForCycle) {
       setBiUpdatedForCycle(true);
       setRequestsProcessed((c) => c + 1);
       setSheetsSaved((s) => s + (currentReq.sheetsSaved || 6));
@@ -300,11 +308,11 @@ export function PowerPlatformMotionStage() {
     isDraggingRef.current = false;
   };
 
-  // Smooth cinematic auto-camera tracking + user drag orbit
+  // Smooth cinematic auto-camera tracking + user drag orbit across 6 stages
   const cameraTransform = useMemo(() => {
-    const stagePanX = [420, 210, 0, -210, -420][activeStage];
+    const stagePanX = [710, 426, 142, -142, -426, -710][activeStage];
     const rx = 16 + orbit.y;
-    const ry = -12 + activeStage * 4.5 + orbit.x;
+    const ry = -14 + activeStage * 4.5 + orbit.x;
     const zoom = stageScale * 1.12;
     return `scale(${zoom}) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${stagePanX}px, -4px, 30px)`;
   }, [activeStage, orbit, stageScale]);
@@ -318,9 +326,15 @@ export function PowerPlatformMotionStage() {
   const approvalClicked = (activeStage === 2 && stageProgress >= 58) || activeStage > 2;
   const emailSent = (activeStage === 2 && stageProgress >= 78) || activeStage > 2;
   const spLocked = (activeStage === 3 && stageProgress >= 50) || activeStage > 3;
-  const biActive = activeStage === 4 && stageProgress >= 20;
+  const sapSynced = (activeStage === 4 && stageProgress >= 28) || activeStage > 4;
+  const sapPosted = (activeStage === 4 && stageProgress >= 62) || activeStage > 4;
+  const biActive = activeStage === 5 && stageProgress >= 20;
 
   const activeChapter = CHAPTERS[activeStage];
+  const pulseCx = Math.max(
+    140,
+    Math.min(1620, 140 + activeStage * 296 - (100 - stageProgress) * 1.6)
+  );
 
   return (
     <div
@@ -378,7 +392,7 @@ export function PowerPlatformMotionStage() {
 
         {/* 3D WORLD CONTAINER */}
         <div
-          className="pp-preserve-3d relative w-[1420px] h-[360px] transition-transform duration-700 ease-out"
+          className="pp-preserve-3d relative w-[1760px] h-[360px] transition-transform duration-700 ease-out"
           style={{ transform: cameraTransform }}
         >
           {/* Perspective Grid Floor */}
@@ -390,27 +404,28 @@ export function PowerPlatformMotionStage() {
           {/* Illuminated Horizontal Connector Track + Traveling Data Pulse */}
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none"
-            viewBox="0 0 1420 360"
+            viewBox="0 0 1760 360"
             style={{ transform: 'translateZ(-6px)' }}
           >
             <defs>
               <linearGradient id="stageTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#10b981" />
-                <stop offset="25%" stopColor="#a855f7" />
-                <stop offset="50%" stopColor="#38bdf8" />
-                <stop offset="75%" stopColor="#14b8a6" />
+                <stop offset="20%" stopColor="#a855f7" />
+                <stop offset="40%" stopColor="#38bdf8" />
+                <stop offset="60%" stopColor="#14b8a6" />
+                <stop offset="80%" stopColor="#3b82f6" />
                 <stop offset="100%" stopColor="#f59e0b" />
               </linearGradient>
             </defs>
             <path
-              d="M 130 180 L 1290 180"
+              d="M 140 180 L 1620 180"
               stroke="#1e293b"
               strokeWidth="6"
               fill="none"
               strokeLinecap="round"
             />
             <path
-              d="M 130 180 L 1290 180"
+              d="M 140 180 L 1620 180"
               stroke="url(#stageTrackGrad)"
               strokeWidth="3"
               fill="none"
@@ -418,7 +433,7 @@ export function PowerPlatformMotionStage() {
               opacity="0.85"
             />
             <circle
-              cx={130 + activeStage * 290 - (100 - stageProgress) * 1.6}
+              cx={pulseCx}
               cy={180}
               r="7"
               fill={activeChapter.color}
@@ -426,7 +441,7 @@ export function PowerPlatformMotionStage() {
             />
           </svg>
 
-          {/* FIVE 3D GLASSMORPHIC STATIONS */}
+          {/* SIX 3D GLASSMORPHIC STATIONS */}
           <div className="pp-preserve-3d absolute inset-0 flex items-center justify-between px-4 gap-5">
             {/* CARD 01 · PAPERLESS SHIFT (EMERALD) */}
             <div
@@ -769,21 +784,111 @@ export function PowerPlatformMotionStage() {
               </div>
             </div>
 
-            {/* CARD 05 · POWER BI (AMBER/GOLD) */}
+            {/* CARD 05 · SAP FINANCE (ERP LEDGER - SAP BLUE) */}
             <div
               onClick={() => jumpToStage(4)}
-              className={`pp-preserve-3d relative w-[265px] h-[312px] rounded-2xl p-4 border transition-all duration-500 cursor-pointer flex flex-col justify-between ${
+              className={`pp-preserve-3d relative w-[275px] h-[312px] rounded-2xl p-4 border transition-all duration-500 cursor-pointer flex flex-col justify-between ${
                 activeStage === 4
-                  ? 'bg-[#1a1508]/95 border-amber-400/80 shadow-[0_0_38px_rgba(245,158,11,0.28)]'
+                  ? 'bg-[#0a152e]/95 border-blue-500/85 shadow-[0_0_40px_rgba(59,130,246,0.34)]'
                   : 'bg-[#0a1120]/85 border-slate-800/90 opacity-80 hover:opacity-100'
               }`}
               style={{ transform: activeStage === 4 ? 'translateZ(26px)' : 'translateZ(0px)' }}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300 whitespace-nowrap">
+                    05 · SAP Finance
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-300 whitespace-nowrap">
+                  <Landmark className="w-3 h-3" aria-hidden="true" />
+                  <span>ERP Ledger</span>
+                </span>
+              </div>
+
+              {/* SAP FI Posting Preview Box */}
+              <div
+                className="rounded-xl bg-[#070b14] border border-blue-500/30 p-3 space-y-2 shadow-lg"
+                style={{ transform: 'translateZ(16px)' }}
+              >
+                <div className="space-y-1.5 text-[10px]">
+                  <div className="flex items-center justify-between gap-2 bg-[#0d1424] px-2.5 py-1.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 shrink-0">SAP Doc</span>
+                    <span className="font-mono font-bold text-blue-300 whitespace-nowrap">
+                      FI-2026-0{reqSequenceNum}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-[#0d1424] px-2.5 py-1.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 shrink-0">Co. Code</span>
+                    <span className="font-semibold text-white truncate">
+                      {currentReq.entity.includes('KH') ? 'KH01 · Comin KH' : 'LA01 · Comin LA'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-[#0d1424] px-2.5 py-1.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 shrink-0">GL Account</span>
+                    <span className="font-mono text-slate-200 whitespace-nowrap">
+                      62100 · OpEx
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-[#0d1424] px-2.5 py-1.5 rounded-lg border border-slate-800">
+                    <span className="text-slate-400 shrink-0">Posted Amt</span>
+                    <span className="font-bold text-emerald-400 tabular-nums whitespace-nowrap">
+                      {currentReq.amount}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Two Animated Verification Rows */}
+                <div className="pt-1.5 border-t border-slate-800/90 space-y-1.5">
+                  <div
+                    className={`flex items-center justify-between text-[9.5px] px-2 py-1 rounded-md transition-all duration-300 ${
+                      sapSynced
+                        ? 'bg-blue-500/15 text-blue-200 border border-blue-500/35'
+                        : 'text-slate-500 border border-transparent'
+                    }`}
+                  >
+                    <span className="truncate">Synced from SharePoint Vault</span>
+                    {sapSynced && <CheckCircle2 className="w-3 h-3 text-blue-400 shrink-0" />}
+                  </div>
+                  <div
+                    className={`flex items-center justify-between text-[9.5px] px-2 py-1 rounded-md transition-all duration-300 ${
+                      sapPosted
+                        ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-500/40'
+                        : 'text-slate-500 border border-transparent'
+                    }`}
+                  >
+                    <span className="truncate">Finance Posted to SAP Ledger</span>
+                    {sapPosted && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950 text-[8.5px] font-bold shrink-0">
+                        Posted ✓
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-[10px] text-slate-400 flex items-center justify-between gap-2">
+                <span className="whitespace-nowrap">Finance Record</span>
+                <span className="text-blue-400 font-semibold whitespace-nowrap">SAP FI Synced</span>
+              </div>
+            </div>
+
+            {/* CARD 06 · POWER BI (AMBER/GOLD) */}
+            <div
+              onClick={() => jumpToStage(5)}
+              className={`pp-preserve-3d relative w-[265px] h-[312px] rounded-2xl p-4 border transition-all duration-500 cursor-pointer flex flex-col justify-between ${
+                activeStage === 5
+                  ? 'bg-[#1a1508]/95 border-amber-400/80 shadow-[0_0_38px_rgba(245,158,11,0.28)]'
+                  : 'bg-[#0a1120]/85 border-slate-800/90 opacity-80 hover:opacity-100'
+              }`}
+              style={{ transform: activeStage === 5 ? 'translateZ(26px)' : 'translateZ(0px)' }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300 whitespace-nowrap">
-                    05 · Power BI
+                    06 · Power BI
                   </span>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-300 whitespace-nowrap">
@@ -878,7 +983,7 @@ export function PowerPlatformMotionStage() {
 
               <div className="text-[10px] text-slate-400 flex items-center justify-between gap-2">
                 <span className="whitespace-nowrap">Executive Visibility</span>
-                <span className="text-amber-400 font-semibold whitespace-nowrap">Real-Time</span>
+                <span className="text-amber-400 font-semibold whitespace-nowrap">SP + SAP Live</span>
               </div>
             </div>
           </div>
@@ -887,8 +992,8 @@ export function PowerPlatformMotionStage() {
 
       {/* 3. BOTTOM TIMELINE & PLAYBACK CONTROLS BAR */}
       <div className="px-4 sm:px-5 py-3.5 border-t border-[#1e293b] bg-[#090f1d] space-y-3">
-        {/* 5 Clickable Chapter Segments */}
-        <div className="grid grid-cols-5 gap-2">
+        {/* 6 Clickable Chapter Segments */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
           {CHAPTERS.map((ch) => {
             const isCurrent = activeStage === ch.id;
             const isPast = activeStage > ch.id;

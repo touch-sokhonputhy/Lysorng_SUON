@@ -141,36 +141,24 @@ export function HeroSection({
                 data-testid="hero-executive-portrait-card"
                 className="flex items-center gap-4 sm:gap-5"
               >
-                {/* Transparent Studio Portrait Over Deep-Navy-to-Emerald Radial Studio Frame */}
+                {/* Transparent Studio Portrait Over Clean White Studio Frame */}
                 <div
                   data-testid="hero-studio-portrait-frame"
-                  className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[14px] border border-[#10B981]/60 ring-1 ring-white/10 bg-gradient-to-br from-[#0B1F33] via-[#102E4A] to-[#0D3B3E] shadow-md"
+                  className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[14px] border border-[var(--border-strong)] ring-1 ring-black/5 dark:ring-white/15 bg-white shadow-md"
                 >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        'radial-gradient(circle at 50% 28%, rgba(16, 185, 129, 0.28) 0%, rgba(16, 46, 74, 0.1) 58%, transparent 80%)',
-                    }}
-                  />
                   {showPortrait ? (
                     <img
                       src={PROFILE_IMG}
                       alt={`${IDENTITY.name} — ${IDENTITY.heroTitle}`}
                       referrerPolicy="no-referrer"
                       onError={() => setPortraitError(true)}
-                      className="relative z-10 h-full w-full object-contain object-bottom pt-1 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      className="relative z-10 h-full w-full bg-white object-contain object-bottom pt-1 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
                   ) : (
                     <div className="relative z-10 flex h-full w-full items-center justify-center">
                       <SlBrandLogo className="h-12 w-12" />
                     </div>
                   )}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-5 bg-gradient-to-t from-[#081523]/80 via-[#081523]/25 to-transparent"
-                  />
                 </div>
 
                 <div className="min-w-0 flex-1">

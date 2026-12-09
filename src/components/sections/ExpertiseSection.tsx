@@ -1,161 +1,159 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { SKILLS_DATA } from '../../data/content';
+import { SKILLS_DATA, TOOLS_STRIP } from '../../data/content';
 import { TECH_ICONS, type TechIconKey } from '../ui/BrandIcons';
-import {
-  BentoTiltCard,
-  EASE_PRODUCT,
-  Reveal,
-  SectionHeading,
-} from '../ui/Primitives';
+import { EASE_PRODUCT, Reveal, SectionHeading } from '../ui/Primitives';
 
-type SkillTabId = 'finance' | 'engineering';
+type FilterMode = 'all' | 'finance' | 'engineering';
 
-interface CapabilityCardItem {
+interface SkillEntry {
   id: string;
+  discipline: 'finance' | 'engineering';
   title: string;
+  proof: string;
   metric: string;
   iconKey: TechIconKey;
-  tags: string[];
+  toolIds: string[];
 }
 
-const CAPABILITY_MATRIX: Record<
-  SkillTabId,
-  { label: string; cards: CapabilityCardItem[] }
+const DISCIPLINES: Record<
+  'finance' | 'engineering',
+  { title: string; subtitle: string; items: SkillEntry[] }
 > = {
   finance: {
-    label: 'Financial Intelligence & Modeling',
-    cards: [
+    title: 'Financial Intelligence & Modeling',
+    subtitle: 'Corporate finance, credit risk, and executive accounting rigor',
+    items: [
       {
         id: 'ratios-modeling',
-        title: '14-Ratio Financial Engine',
-        metric: '12-tab dynamic Excel models across liquidity & margin.',
+        discipline: 'finance',
+        title: 'Financial Ratio & Cash Modeling',
+        proof: '12-tab dynamic Excel engines · Liquidity, solvency & AR/AP aging',
+        metric: '14 Ratios',
         iconKey: 'excel',
-        tags: ['Dynamic Arrays', '14 Ratios', 'Working Capital'],
+        toolIds: ['excel'],
       },
       {
         id: 'credit-risk',
-        title: 'Credit Risk & Scenarios',
-        metric: 'Base / Bull / Bear forecasting tied to NBC & World Bank.',
+        discipline: 'finance',
+        title: 'Credit Risk & Scenario Forecasting',
+        proof: 'Base / Bull / Bear sensitivity calibrated to NBC, NIS & World Bank',
+        metric: '100 SMEs',
         iconKey: 'credit-risk',
-        tags: ['Risk Tiers', 'Base/Bull/Bear', 'Sensitivity'],
+        toolIds: ['excel', 'pbi'],
       },
       {
         id: 'pnl-gl',
-        title: 'Multi-Entity P&L & GL',
-        metric: 'Consolidated regional P&L, GP, and Project P&L.',
+        discipline: 'finance',
+        title: 'Multi-Entity P&L & GL Reporting',
+        proof: 'Regional P&L, Gross Profit, Project P&L & CFO cost-benefit ROI',
+        metric: '8 Entities',
         iconKey: 'financial-modeling',
-        tags: ['Regional P&L', 'Project P&L', 'GL Controls'],
-      },
-      {
-        id: 'ar-ap-aging',
-        title: 'AR / AP & Cash Cycle',
-        metric: 'Automated aging schedules and cash conversion velocity.',
-        iconKey: 'excel',
-        tags: ['AR/AP Aging', 'Cash Flow', 'Reconciliation'],
-      },
-      {
-        id: 'cfo-cba',
-        title: 'CFO ROI & Cost Avoidance',
-        metric: 'Multi-year business cases for in-house ERP modernization.',
-        iconKey: 'dax',
-        tags: ['Cost Avoidance', 'CAPEX/OPEX', 'Board ROI'],
+        toolIds: ['excel', 'pbi', 'sql'],
       },
       {
         id: 'acca-fia',
-        title: 'Audit & Accounting Rigor',
-        metric: 'ACCA / FIA (FA1) discipline across every reporting layer.',
-        iconKey: 'credit-risk',
-        tags: ['ACCA / FIA', 'ACAR Ready', 'Audit Controls'],
+        discipline: 'finance',
+        title: 'Audit & Accounting Governance',
+        proof: 'ACCA / FIA foundation (FA1 passed) · ACAR-ready reconciliation',
+        metric: 'ACCA / FIA',
+        iconKey: 'dax',
+        toolIds: ['excel', 'python'],
       },
     ],
   },
   engineering: {
-    label: 'BI, Power Platform & SAP',
-    cards: [
+    title: 'BI, Power Platform & SAP',
+    subtitle: 'Automated enterprise workflows, ERP integration, and executive analytics',
+    items: [
       {
         id: 'power-bi-dax',
+        discipline: 'engineering',
         title: 'Power BI & DAX Architecture',
-        metric: 'Star-schema suites cutting reporting turnaround by 75%.',
+        proof: 'Star-schema models & 35+ DAX measures for executive decision suites',
+        metric: '-75% Time',
         iconKey: 'power-bi',
-        tags: ['Power BI', 'Star Schema', '35+ DAX'],
+        toolIds: ['pbi', 'sql'],
       },
       {
         id: 'power-apps',
-        title: 'Microsoft Power Apps',
-        metric: 'V3 enterprise portals replacing 36 paper workflows.',
+        discipline: 'engineering',
+        title: 'Power Apps & Workflow Automation',
+        proof: 'V3 enterprise portals & multi-level SLA approvals across KH & LA',
+        metric: '36 Forms',
         iconKey: 'power-apps',
-        tags: ['Canvas Apps', '36 Forms', 'KH & LA UI'],
-      },
-      {
-        id: 'power-automate',
-        title: 'Power Automate Workflows',
-        metric: 'Automated multi-level approvals and SLA governance.',
-        iconKey: 'power-automate',
-        tags: ['Auto Routing', 'SLA Rules', 'Governance'],
+        toolIds: ['powerapps', 'powerautomate'],
       },
       {
         id: 'sap-service-layer',
+        discipline: 'engineering',
         title: 'SAP Business One API & SQL',
-        metric: 'Automated Journal Entry posting via Service Layer API.',
+        proof: 'Service Layer REST integration for automated Journal Entry posting',
+        metric: 'SAP B1 API',
         iconKey: 'sap',
-        tags: ['SAP B1 API', 'SAP SQL', 'Auto GL'],
+        toolIds: ['sap', 'sql', 'powerautomate'],
       },
       {
         id: 'python-etl',
-        title: 'Python ETL & QA Rules',
-        metric: '12 automated accounting identity & cash checks.',
+        discipline: 'engineering',
+        title: 'Python ETL & SharePoint Governance',
+        proof: '12 automated accounting identity checks & timestamped audit vaults',
+        metric: '12 Checks',
         iconKey: 'python',
-        tags: ['Python ETL', '12 Checks', 'Data QA'],
-      },
-      {
-        id: 'sharepoint-gov',
-        title: 'SharePoint Governance',
-        metric: 'Centralized document vaults and timestamped audit trails.',
-        iconKey: 'sharepoint',
-        tags: ['SharePoint', 'Audit Logs', 'Master Data'],
+        toolIds: ['python', 'sharepoint'],
       },
     ],
   },
 };
 
+const FILTER_TABS: { id: FilterMode; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'finance', label: 'Finance & Modeling' },
+  { id: 'engineering', label: 'BI & Automation' },
+];
+
 export function ExpertiseSection() {
-  const [activeTab, setActiveTab] = useState<SkillTabId>('finance');
-  const activeGroup = CAPABILITY_MATRIX[activeTab];
+  const [filter, setFilter] = useState<FilterMode>('all');
+  const [activeToolId, setActiveToolId] = useState<string | null>(null);
+
+  const visibleDisciplines: ('finance' | 'engineering')[] =
+    filter === 'all' ? ['finance', 'engineering'] : [filter];
+
+  const handleToggleTool = (toolId: string) => {
+    setActiveToolId((prev) => (prev === toolId ? null : toolId));
+  };
 
   return (
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
+      className="py-12 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="skills-heading"
             title={SKILLS_DATA.title}
-            subtitle="Two disciplines. One integrated architecture."
+            subtitle="Core finance, BI, and enterprise automation capabilities."
             rightSlot={
               <div
                 role="tablist"
-                aria-label="Filter capability domains"
-                className="flex flex-wrap items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] p-1"
+                aria-label="Filter skill disciplines"
+                className="inline-flex items-center gap-1 rounded-[9px] border border-[var(--border)] bg-[var(--panel)] p-1"
               >
-                {(
-                  [
-                    { id: 'finance', label: CAPABILITY_MATRIX.finance.label },
-                    { id: 'engineering', label: CAPABILITY_MATRIX.engineering.label },
-                  ] as const
-                ).map((tab) => {
-                  const isActive = activeTab === tab.id;
+                {FILTER_TABS.map((tab) => {
+                  const isActive = filter === tab.id;
                   return (
                     <button
                       key={tab.id}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`relative px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      onClick={() => {
+                        setFilter(tab.id);
+                        setActiveToolId(null);
+                      }}
+                      className={`relative px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                         isActive
                           ? 'text-[var(--accent-contrast)] font-semibold'
                           : 'text-[var(--muted)] hover:text-[var(--text)]'
@@ -163,8 +161,8 @@ export function ExpertiseSection() {
                     >
                       {isActive && (
                         <motion.span
-                          layoutId="skills-matrix-tab"
-                          transition={{ duration: 0.26, ease: EASE_PRODUCT }}
+                          layoutId="skills-discipline-filter"
+                          transition={{ duration: 0.22, ease: EASE_PRODUCT }}
                           className="absolute inset-0 rounded-[6px] bg-[var(--accent)]"
                         />
                       )}
@@ -177,59 +175,145 @@ export function ExpertiseSection() {
           />
         </Reveal>
 
-        <div className="mt-5">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"
-            >
-              {activeGroup.cards.map((card, idx) => {
-                const iconMeta = TECH_ICONS[card.iconKey];
-                return (
-                  <BentoTiltCard
-                    key={card.id}
-                    dataTestId={`skill-bento-pillar-${idx}`}
-                    maxTiltDeg={1.6}
-                    className="h-full p-4 group"
-                  >
+        {/* Airy, Unboxed 2-Column Executive Capability Matrix */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={filter}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: EASE_PRODUCT }}
+            className={`mt-8 grid grid-cols-1 gap-10 lg:gap-14 ${
+              filter === 'all' ? 'lg:grid-cols-2' : 'lg:grid-cols-1'
+            }`}
+          >
+            {visibleDisciplines.map((disciplineKey) => {
+              const group = DISCIPLINES[disciplineKey];
+              return (
+                <div key={disciplineKey}>
+                  {/* Minimal Column Header */}
+                  <div className="flex items-baseline justify-between gap-4 pb-3">
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-sm font-semibold text-[var(--text)] leading-snug">
-                          {card.title}
-                        </h3>
-                        <span
-                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-[var(--border)] bg-[var(--raised)] text-[var(--muted)] group-hover:text-[var(--brand)] transition-colors duration-150"
-                          style={{ ['--brand' as string]: iconMeta.brandColor }}
-                        >
-                          {iconMeta.render('w-3.5 h-3.5')}
-                        </span>
-                      </div>
-
-                      <p className="mt-1.5 text-xs leading-snug text-[var(--muted)]">
-                        {card.metric}
-                      </p>
+                      <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--text)] tracking-tight">
+                        {group.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[var(--muted)]">{group.subtitle}</p>
                     </div>
+                    <span className="font-mono-data text-[11px] tabular-nums text-[var(--muted)] shrink-0">
+                      0{group.items.length}
+                    </span>
+                  </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-[var(--border)] flex flex-wrap gap-1.5">
-                      {card.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="font-mono-data text-[10px] px-2 py-0.5 rounded-[5px] border border-[var(--border)] bg-[var(--raised)] text-[var(--muted)]"
+                  {/* Clean Hairline Rows — Zero Cards-in-Cards, Zero Pills */}
+                  <ul
+                    className={`border-t border-[var(--border)] ${
+                      filter === 'all'
+                        ? 'divide-y divide-[var(--border)]'
+                        : 'grid grid-cols-1 md:grid-cols-2 gap-x-10 divide-y md:divide-y-0 border-b border-[var(--border)]'
+                    }`}
+                  >
+                    {group.items.map((item, idx) => {
+                      const iconMeta = TECH_ICONS[item.iconKey];
+                      const isToolMatched =
+                        activeToolId !== null && item.toolIds.includes(activeToolId);
+                      const isDimmed = activeToolId !== null && !isToolMatched;
+
+                      return (
+                        <li
+                          key={item.id}
+                          data-testid={`skill-bento-pillar-${idx}`}
+                          className={`group flex items-start justify-between gap-4 py-4 transition-all duration-200 ${
+                            filter !== 'all' ? 'md:border-b md:border-[var(--border)]' : ''
+                          } ${
+                            isToolMatched
+                              ? 'bg-[var(--accent-soft)]/50 -mx-3 px-3 rounded-[8px]'
+                              : ''
+                          } ${isDimmed ? 'opacity-35' : 'opacity-100'}`}
                         >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </BentoTiltCard>
+                          <div className="flex items-start gap-3.5 min-w-0">
+                            <span
+                              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] transition-colors duration-200 group-hover:border-[var(--accent-border)] group-hover:text-[var(--skill-brand)]"
+                              style={{
+                                ['--skill-brand' as string]: iconMeta.brandColor,
+                                color: isToolMatched ? iconMeta.brandColor : undefined,
+                              }}
+                            >
+                              {iconMeta.render('w-4 h-4')}
+                            </span>
+
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-[var(--text)] leading-snug transition-transform duration-200 group-hover:translate-x-0.5">
+                                {item.title}
+                              </div>
+                              <p className="mt-0.5 text-xs text-[var(--muted)] leading-relaxed">
+                                {item.proof}
+                              </p>
+                            </div>
+                          </div>
+
+                          <span className="shrink-0 pt-0.5 font-mono-data text-xs font-semibold tabular-nums text-[var(--accent-text)] whitespace-nowrap">
+                            {item.metric}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Feather-Light Interactive Core Stack Strip */}
+        <Reveal delay={0.04}>
+          <div className="mt-8 pt-5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-[var(--muted)] shrink-0">
+              <span className="font-medium text-[var(--text)]">Core Stack</span>
+              <span aria-hidden="true">·</span>
+              <span>Select a tool to highlight capabilities</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+              {TOOLS_STRIP.map((tool) => {
+                const isSelected = activeToolId === tool.id;
+                const iconMeta = TECH_ICONS[tool.iconKey];
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleToggleTool(tool.id)}
+                    className={`group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? 'bg-[var(--accent-soft)] text-[var(--text)] font-semibold'
+                        : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)]/70'
+                    }`}
+                  >
+                    <span
+                      className="flex items-center shrink-0 transition-colors duration-150 group-hover:text-[var(--tool-brand)]"
+                      style={{
+                        ['--tool-brand' as string]: tool.brandColor,
+                        color: isSelected ? tool.brandColor : undefined,
+                      }}
+                    >
+                      {iconMeta.render('w-3.5 h-3.5')}
+                    </span>
+                    <span>{tool.name}</span>
+                  </button>
                 );
               })}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              {activeToolId && (
+                <button
+                  type="button"
+                  onClick={() => setActiveToolId(null)}
+                  className="ml-1 px-2 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
