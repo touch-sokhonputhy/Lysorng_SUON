@@ -67,7 +67,7 @@ export function ExperienceSection() {
       aria-labelledby="experience-heading"
       className="py-14 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="experience-heading"
@@ -80,14 +80,14 @@ export function ExperienceSection() {
                   onClick={() => setShowTimeline((prev) => !prev)}
                   aria-expanded={showTimeline}
                   aria-controls="visual-timeline-panel"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
-                  <CalendarRange className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                  <CalendarRange className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>Visual Timeline (2021–Present)</span>
                   {showTimeline ? (
-                    <ChevronUp className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.7} />
+                    <ChevronUp className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.7} />
+                    <ChevronDown className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
                   )}
                 </button>
 
@@ -96,9 +96,9 @@ export function ExperienceSection() {
                   download="SUON_LYSORNG_CV.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[38px] rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-4 py-2 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{IDENTITY.primaryCtaLabel}</span>
                 </a>
               </div>
@@ -122,7 +122,7 @@ export function ExperienceSection() {
                   <span className="text-xs font-semibold text-[var(--text)]">
                     Career &amp; Education Timeline (2021 – Present)
                   </span>
-                  <div className="flex items-center gap-4 font-mono-data text-[11px] text-[var(--muted)]">
+                  <div className="flex items-center gap-4 font-mono-data text-xs text-[var(--muted)]">
                     <span className="inline-flex items-center gap-1.5">
                       <span className="w-2.5 h-2.5 rounded-[2px] bg-[#0F2942] dark:bg-emerald-500" aria-hidden="true" />
                       <span>Professional</span>
@@ -141,10 +141,10 @@ export function ExperienceSection() {
                 >
                   <div className="min-w-[620px]">
                     <div className="grid grid-cols-12 items-center pb-2 mb-2 border-b border-[var(--border)]">
-                      <div className="col-span-5 font-mono-data text-[10px] text-[var(--muted)]">
+                      <div className="col-span-5 font-mono-data text-xs text-[var(--muted)]">
                         Role / Program &amp; Institution
                       </div>
-                      <div className="col-span-7 grid grid-cols-6 font-mono-data text-[10px] text-[var(--muted)]">
+                      <div className="col-span-7 grid grid-cols-6 font-mono-data tabular-nums text-xs text-[var(--muted)]">
                         {GANTT_YEARS.map((yr) => (
                           <div key={yr} className="border-l border-[var(--border)] pl-1.5">
                             {yr === 2026 ? '2026+' : yr}
@@ -177,7 +177,7 @@ export function ExperienceSection() {
                             onMouseLeave={() => setActiveEntryId(null)}
                             aria-pressed={isSelected}
                             title={`${entry.title} — ${entry.organization} (${entry.period})`}
-                            className={`w-full text-left grid grid-cols-12 items-center rounded-[6px] py-1.5 px-1.5 transition-colors cursor-pointer ${
+                            className={`w-full min-h-[44px] text-left grid grid-cols-12 items-center rounded-[6px] py-2 px-2 transition-colors duration-200 cursor-pointer ${
                               isSelected ? 'bg-[var(--raised)]' : 'hover:bg-[var(--raised)]/60'
                             }`}
                           >
@@ -186,12 +186,12 @@ export function ExperienceSection() {
                               <div className="text-xs font-semibold text-[var(--text)] leading-snug">
                                 {entry.title}
                               </div>
-                              <div className="font-mono-data text-[10px] text-[var(--muted)] mt-0.5">
+                              <div className="font-mono-data text-[10.5px] text-[var(--muted)] mt-0.5">
                                 {entry.organization} · {entry.period}
                               </div>
                             </div>
 
-                            {/* Clean Unclipped Gantt Duration Bar (No crammed text inside narrow bars) */}
+                            {/* Clean Unclipped Gantt Duration Bar */}
                             <div className="col-span-7 relative h-5 bg-[var(--raised)]/60 rounded-[5px] border border-[var(--border)] overflow-hidden">
                               <div
                                 aria-hidden="true"
@@ -202,7 +202,7 @@ export function ExperienceSection() {
                                 ))}
                               </div>
                               <div
-                                className={`absolute top-1 bottom-1 rounded-[3px] transition-opacity ${
+                                className={`absolute top-1 bottom-1 rounded-[3px] transition-opacity duration-200 ${
                                   isProf
                                     ? 'bg-[#0F2942] dark:bg-emerald-500'
                                     : 'bg-[#0F766E] dark:bg-sky-400'
@@ -267,7 +267,7 @@ export function ExperienceSection() {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`relative inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[6px] text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                         active
                           ? 'text-[var(--accent-contrast)] font-semibold'
                           : 'text-[var(--muted)] hover:text-[var(--text)]'
@@ -280,7 +280,7 @@ export function ExperienceSection() {
                           className="absolute inset-0 rounded-[6px] bg-[var(--accent)]"
                         />
                       )}
-                      <Icon className="relative z-10 w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                      <Icon className="relative z-10 w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                       <span className="relative z-10">{tab.label}</span>
                     </button>
                   );
@@ -311,23 +311,23 @@ export function ExperienceSection() {
                       return (
                         <article
                           key={entry.id}
-                          className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] transition-colors"
+                          className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] transition-colors duration-200"
                         >
                           <div>
-                            <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-[10.5px]">
+                            <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                               <span className="text-[var(--accent-text)] font-semibold">
                                 {entry.period}
                               </span>
                               <span className="inline-flex items-center gap-1 text-[var(--muted)]">
-                                <MapPin className="w-3 h-3" strokeWidth={1.5} aria-hidden="true" />
+                                <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" />
                                 <span>{entry.location}</span>
                               </span>
                             </div>
 
-                            <h3 className="mt-2 text-sm sm:text-[15px] font-semibold text-[var(--text)] leading-snug">
+                            <h3 className="mt-2 text-base font-semibold text-[var(--text)] leading-snug">
                               {entry.title}
                             </h3>
-                            <div className="mt-0.5 text-xs font-medium text-[var(--muted)]">
+                            <div className="mt-0.5 text-sm font-medium text-[var(--muted)]">
                               {entry.organization}
                             </div>
 
@@ -336,11 +336,11 @@ export function ExperienceSection() {
                               {compactBullets.map((bullet) => (
                                 <li
                                   key={bullet}
-                                  className="flex items-start gap-2 text-xs text-[var(--muted)] leading-snug"
+                                  className="flex items-start gap-2 text-sm text-[var(--muted)] leading-relaxed"
                                 >
                                   <span
                                     aria-hidden="true"
-                                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[var(--accent)]"
+                                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-[2px] bg-[var(--accent)]"
                                   />
                                   <span>{bullet}</span>
                                 </li>
@@ -357,12 +357,12 @@ export function ExperienceSection() {
                                   transition={{ duration: 0.2, ease: EASE_PRODUCT }}
                                   className="overflow-hidden"
                                 >
-                                  <div className="mt-3 pt-3 border-t border-[var(--border)] space-y-2 text-xs text-[var(--muted)] leading-relaxed">
+                                  <div className="mt-3 pt-3 border-t border-[var(--border)] space-y-2 text-sm text-[var(--muted)] leading-relaxed">
                                     {entry.description && <p>{entry.description}</p>}
                                     {entry.highlights && entry.highlights.length > 0 && (
                                       <ul className="space-y-1">
                                         {entry.highlights.map((hl) => (
-                                          <li key={hl} className="text-[11.5px]">
+                                          <li key={hl} className="text-xs">
                                             · {hl}
                                           </li>
                                         ))}
@@ -380,23 +380,23 @@ export function ExperienceSection() {
                                 type="button"
                                 onClick={() => toggleRoleDetails(entry.id)}
                                 aria-expanded={isExpanded}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] cursor-pointer transition-colors"
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 px-2 rounded-[6px] text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--panel)] cursor-pointer transition-colors duration-200"
                               >
                                 <span>{isExpanded ? 'Show less' : 'Show more'}</span>
                                 {isExpanded ? (
-                                  <ChevronUp className="w-3.5 h-3.5" strokeWidth={1.6} />
+                                  <ChevronUp className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                                 ) : (
-                                  <ChevronDown className="w-3.5 h-3.5" strokeWidth={1.6} />
+                                  <ChevronDown className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                                 )}
                               </button>
                             )}
                             {entry.linkHref && entry.linkLabel && (
                               <a
                                 href={entry.linkHref}
-                                className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] hover:underline ml-auto"
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 px-2 rounded-[6px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--panel)] transition-colors duration-200 ml-auto cursor-pointer"
                               >
                                 <span>{entry.linkLabel}</span>
-                                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
+                                <ArrowUpRight className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                               </a>
                             )}
                           </div>

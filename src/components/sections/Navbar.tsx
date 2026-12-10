@@ -127,42 +127,42 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--nav-bg)] backdrop-blur-md">
-        {/* Subtle Scroll Progress Line */}
-        <div
-          aria-hidden="true"
-          className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[var(--accent)]"
-          style={{ transform: `scaleX(${scrollProgress})` }}
-        />
+      <header className="sticky top-3 z-40 px-3 sm:px-4 pt-1">
+        <div className="relative mx-auto flex h-15 max-w-6xl items-center justify-between gap-6 rounded-[12px] border border-[var(--border)] bg-[var(--nav-bg)] px-4 sm:px-6 shadow-[var(--shadow-card)] backdrop-blur-md">
+          {/* Subtle Scroll Progress Line */}
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 left-3 right-3 h-[2px] origin-left rounded-full bg-[var(--accent)]"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+          />
 
-        <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           {/* Zone 1: Single-line Brand Wordmark with GSAP Entrance Animation */}
           <a
             ref={brandLinkRef}
             href="#top"
             onClick={(e) => handleLinkClick(e, 'top')}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
-            aria-label="Suon Lysorng — Return to top"
+            className="flex min-h-[44px] items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group rounded-[8px] px-1 transition-colors duration-200"
+            aria-label="Suon Lysorng — Return to top of portfolio"
           >
             <SlBrandLogo
               svgRef={logoSvgRef}
               dataTestId="header-brand-logo-svg"
-              className="h-8 w-8 shrink-0 transition-transform duration-150 group-hover:scale-105"
+              className="h-8 w-8 shrink-0 transition-opacity duration-200 group-hover:opacity-90"
             />
             <div ref={wordmarkRef} className="flex flex-col leading-none">
               <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)]">
                 {IDENTITY.name}
               </span>
-              <span className="font-mono-data text-[9px] text-[var(--accent-text)] mt-0.5">
+              <span className="font-mono-data text-[10px] text-[var(--accent-text)] mt-0.5">
                 FINANCE · BI · SAP B1
               </span>
             </div>
           </a>
 
-          {/* Zone 2: Clean Single-Line Navigation Links */}
+          {/* Zone 2: Clean Single-Line Navigation Links with 44x44px Touch Targets */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-6"
+            className="hidden lg:flex items-center gap-1"
           >
             {NAV_LINKS.map((link) => {
               const isActive = activeSection === link.id;
@@ -172,10 +172,10 @@ export function Navbar({
                   href={`#${link.id}`}
                   onClick={(e) => handleLinkClick(e, link.id)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`relative py-1 text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 ${
+                  className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 rounded-[8px] text-[13px] font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ${
                     isActive
-                      ? 'text-[var(--text)] font-semibold'
-                      : 'text-[var(--muted)] hover:text-[var(--text)]'
+                      ? 'text-[var(--text)] font-semibold bg-[var(--raised)]/70'
+                      : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)]/50'
                   }`}
                 >
                   {link.label}
@@ -184,7 +184,7 @@ export function Navbar({
                       layoutId="nav-active-indicator"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                       aria-hidden="true"
-                      className="absolute left-0 right-0 -bottom-[17px] h-[2px] bg-[var(--accent)]"
+                      className="absolute left-3 right-3 bottom-1 h-[2px] rounded-full bg-[var(--accent)]"
                     />
                   )}
                 </a>
@@ -202,12 +202,12 @@ export function Navbar({
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
-              className="lg:hidden w-10 h-10 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] flex items-center justify-center cursor-pointer"
+              className="lg:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:bg-[var(--raised)] hover:border-[var(--border-strong)] transition-colors duration-200 flex items-center justify-center cursor-pointer"
             >
               {mobileOpen ? (
-                <X className="w-4 h-4" strokeWidth={1.6} />
+                <X className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
               ) : (
-                <Menu className="w-4 h-4" strokeWidth={1.6} />
+                <Menu className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
               )}
             </button>
           </div>
@@ -239,9 +239,9 @@ export function Navbar({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close navigation menu"
-                className="w-10 h-10 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] flex items-center justify-center cursor-pointer"
+                className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:bg-[var(--raised)] transition-colors duration-200 flex items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" strokeWidth={1.6} />
+                <X className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
               </button>
             </div>
 

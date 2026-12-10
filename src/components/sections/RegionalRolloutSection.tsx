@@ -214,15 +214,17 @@ export function RegionalRolloutSection() {
       aria-labelledby="regional-rollout-heading"
       className="py-12 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-5">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
         {/* 1. COMPACT EXECUTIVE HEADER & 4 KPI STRIP */}
         <Reveal>
           <div className="bi-panel overflow-hidden">
             <div className="px-5 py-4 sm:px-6 border-b border-[var(--border)] bg-[var(--raised)]/65 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-[68ch]">
-                <div className="inline-flex items-center gap-2 font-mono-data text-[10.5px] font-semibold tracking-wider text-[var(--accent-text)]">
-                  <Globe2 className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                  <span>CAMBODIA 🇰🇭 → LAOS 🇱🇦 · AUG 2026</span>
+                <div className="inline-flex items-center gap-2 font-mono-data text-xs font-semibold tracking-wider text-[var(--accent-text)]">
+                  <Globe2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span>CAMBODIA (KH)</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                  <span>LAOS (LA) · AUG 2026</span>
                 </div>
                 <h2
                   id="regional-rollout-heading"
@@ -234,7 +236,7 @@ export function RegionalRolloutSection() {
                     staggerStep={0.028}
                   />
                 </h2>
-                <p className="mt-1 text-xs sm:text-sm text-[var(--muted)]">
+                <p className="mt-1 text-base text-[var(--muted)] leading-relaxed">
                   One proven Power Platform system—built at Comin Khmere, deployed across Comin Laos.
                 </p>
               </div>
@@ -243,10 +245,11 @@ export function RegionalRolloutSection() {
                 href={REGIONAL_ROLLOUT.ctaHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+                aria-label="Open LinkedIn post on scaling digital finance across Cambodia and Laos"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-4 py-2 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors duration-200 whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
               >
                 <span>LinkedIn Rollout</span>
-                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
               </a>
             </div>
 
@@ -257,12 +260,12 @@ export function RegionalRolloutSection() {
               {REGIONAL_ROLLOUT.kpis.map((kpi) => (
                 <StaggerItem
                   key={kpi.id}
-                  className="px-4 py-3 hover:bg-[var(--raised)]/40 transition-colors"
+                  className="px-4 py-3.5 hover:bg-[var(--raised)]/40 transition-colors duration-200"
                 >
-                  <div className="font-mono-data text-sm font-semibold text-[var(--text)]">
+                  <div className="font-mono-data tabular-nums text-sm sm:text-base font-semibold text-[var(--text)]">
                     {kpi.value}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[var(--muted)] truncate">
+                  <div className="mt-0.5 text-xs text-[var(--muted)] truncate">
                     {kpi.detail}
                   </div>
                 </StaggerItem>
@@ -298,11 +301,11 @@ export function RegionalRolloutSection() {
               {/* Top Executive Command Bar — Clean, Single-Row, De-Duplicated Controls */}
               <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-[var(--border)] bg-[var(--panel)]">
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
                     {currentPhoto.category === 'Live Power Apps UI' ? (
-                      <Monitor className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <Monitor className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                     ) : (
-                      <Users className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                      <Users className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                     )}
                   </span>
                   <AnimatePresence mode="wait">
@@ -314,10 +317,10 @@ export function RegionalRolloutSection() {
                       transition={{ duration: 0.18, ease: EASE_PRODUCT }}
                       className="min-w-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5"
                     >
-                      <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--text)] truncate">
+                      <h3 className="text-sm sm:text-base font-semibold text-[var(--text)] truncate">
                         {currentPhoto.title}
                       </h3>
-                      <span className="hidden sm:inline font-mono-data text-[11px] text-[var(--muted)] whitespace-nowrap">
+                      <span className="hidden sm:inline font-mono-data text-xs text-[var(--muted)] whitespace-nowrap">
                         · {currentPhoto.category}
                       </span>
                     </motion.div>
@@ -327,7 +330,7 @@ export function RegionalRolloutSection() {
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="font-mono-data text-xs tabular-nums text-[var(--muted)] mr-0.5">
                     <span className="text-[var(--text)] font-semibold">0{safeSlideIdx + 1}</span>
-                    <span className="opacity-50"> / 0{availablePhotos.length}</span>
+                    <span className="opacity-65"> / 0{availablePhotos.length}</span>
                   </span>
 
                   <button
@@ -335,16 +338,16 @@ export function RegionalRolloutSection() {
                     onClick={() => setIsAutoPlaying((prev) => !prev)}
                     aria-label={isAutoPlaying ? 'Pause automatic slideshow' : 'Resume automatic slideshow'}
                     aria-pressed={isAutoPlaying}
-                    className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[7px] border text-[11px] font-medium cursor-pointer transition-all active:scale-95 whitespace-nowrap ${
+                    className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-[8px] border text-xs font-medium cursor-pointer transition-colors duration-200 whitespace-nowrap ${
                       isAutoPlaying
                         ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
                         : 'border-[var(--border)] bg-[var(--raised)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     {isAutoPlaying ? (
-                      <Pause className="w-3.5 h-3.5" strokeWidth={1.8} />
+                      <Pause className="w-4 h-4" strokeWidth={1.8} aria-hidden="true" />
                     ) : (
-                      <Play className="w-3.5 h-3.5 translate-x-[0.5px]" strokeWidth={1.8} />
+                      <Play className="w-4 h-4 translate-x-[0.5px]" strokeWidth={1.8} aria-hidden="true" />
                     )}
                     <span className="hidden sm:inline">{isAutoPlaying ? 'Auto' : 'Paused'}</span>
                   </button>
@@ -353,9 +356,9 @@ export function RegionalRolloutSection() {
                     type="button"
                     onClick={() => setLightboxOpen(true)}
                     aria-label={`Expand ${currentPhoto.title} full-size`}
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[7px] border border-[var(--border-strong)] bg-[var(--raised)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] font-mono-data text-[11px] font-medium cursor-pointer transition-all active:scale-95 whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] font-mono-data text-xs font-medium cursor-pointer transition-colors duration-200 whitespace-nowrap"
                   >
-                    <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <Maximize2 className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                     <span className="hidden sm:inline">Expand</span>
                   </button>
                 </div>
@@ -383,12 +386,13 @@ export function RegionalRolloutSection() {
                 }}
                 className="group/stage touch-pan-y relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[500px] bg-[#EBF0F6] dark:bg-[#08111F] overflow-hidden select-none"
               >
-                {/* Ambient Color-Matched Blurred Studio Backdrop (eliminates harsh side letterboxing) */}
+                {/* Ambient Color-Matched Blurred Studio Backdrop */}
                 <img
                   src={currentPhoto.src}
                   alt=""
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 w-full h-full object-cover scale-110 blur-3xl opacity-20 dark:opacity-25 transition-opacity duration-500"
+                  loading="lazy"
+                  className="pointer-events-none absolute inset-0 w-full h-full object-cover blur-3xl opacity-20 dark:opacity-25 transition-opacity duration-300"
                 />
 
                 {/* Subtle Architectural Grid & Center Vignette */}
@@ -411,7 +415,7 @@ export function RegionalRolloutSection() {
                     animate={reducedMotion ? { opacity: 1 } : 'center'}
                     exit={reducedMotion ? { opacity: 0 } : 'exit'}
                     transition={{
-                      duration: reducedMotion ? 0.12 : 0.32,
+                      duration: reducedMotion ? 0.12 : 0.3,
                       ease: [0.16, 1, 0.3, 1],
                     }}
                     type="button"
@@ -423,16 +427,17 @@ export function RegionalRolloutSection() {
                       setLightboxOpen(true);
                     }}
                     aria-label={`Open ${currentPhoto.title} in full-size view`}
-                    className="relative z-10 w-full h-full flex items-center justify-center px-12 sm:px-16 py-3 sm:py-5 cursor-zoom-in focus-visible:outline-none"
+                    className="relative z-10 w-full h-full flex items-center justify-center px-14 sm:px-18 py-3 sm:py-5 cursor-pointer"
                   >
                     <img
                       src={currentPhoto.src}
                       alt={currentPhoto.alt}
+                      loading="lazy"
                       draggable={false}
                       onError={() =>
                         setFailedPhotos((prev) => ({ ...prev, [currentPhoto.id]: true }))
                       }
-                      className={`max-h-full max-w-full rounded-[10px] border border-black/10 dark:border-white/15 shadow-[0_20px_48px_-16px_rgba(15,23,42,0.38)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.8)] transition-transform duration-500 ease-out group-hover/stage:scale-[1.012] ${
+                      className={`max-h-full max-w-full rounded-[10px] border border-black/10 dark:border-white/15 shadow-[0_20px_48px_-16px_rgba(15,23,42,0.38)] dark:shadow-[0_24px_56px_-16px_rgba(0,0,0,0.8)] transition-colors duration-200 group-hover/stage:border-[var(--accent-border)] ${
                         currentPhoto.fit === 'contain'
                           ? 'h-full w-auto object-contain bg-white dark:bg-[#0D192B]'
                           : 'w-full h-full object-cover object-top'
@@ -441,7 +446,7 @@ export function RegionalRolloutSection() {
                   </motion.button>
                 </AnimatePresence>
 
-                {/* Always-Discoverable Prev / Next Edge Controls */}
+                {/* Always-Discoverable Prev / Next Edge Controls (44x44px Touch Targets) */}
                 {availablePhotos.length > 1 && (
                   <>
                     <button
@@ -451,9 +456,9 @@ export function RegionalRolloutSection() {
                         stepSlide(-1);
                       }}
                       aria-label="Previous rollout capture"
-                      className="flex absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)]/90 backdrop-blur-md text-[var(--text)] shadow-md opacity-80 hover:opacity-100 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-all duration-150 cursor-pointer active:scale-95"
+                      className="flex absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 z-20 h-11 w-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)]/92 backdrop-blur-md text-[var(--text)] shadow-md opacity-85 hover:opacity-100 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors duration-200 cursor-pointer"
                     >
-                      <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.85} />
+                      <ChevronLeft className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -462,9 +467,9 @@ export function RegionalRolloutSection() {
                         stepSlide(1);
                       }}
                       aria-label="Next rollout capture"
-                      className="flex absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)]/90 backdrop-blur-md text-[var(--text)] shadow-md opacity-80 hover:opacity-100 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-all duration-150 cursor-pointer active:scale-95"
+                      className="flex absolute right-2.5 sm:right-4 top-1/2 -translate-y-1/2 z-20 h-11 w-11 min-w-[44px] min-h-[44px] items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--panel)]/92 backdrop-blur-md text-[var(--text)] shadow-md opacity-85 hover:opacity-100 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors duration-200 cursor-pointer"
                     >
-                      <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.85} />
+                      <ChevronRight className="w-5 h-5" strokeWidth={1.85} aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -472,9 +477,9 @@ export function RegionalRolloutSection() {
                 {/* Subtle Bottom-Right Inspect Hint on Hover */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-4 z-20 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/85 backdrop-blur-md font-mono-data text-[10.5px] text-[var(--muted)] opacity-0 group-hover/stage:opacity-100 transition-opacity duration-200"
+                  className="pointer-events-none hidden sm:inline-flex items-center gap-1.5 absolute bottom-3 right-4 z-20 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/90 backdrop-blur-md font-mono-data text-xs text-[var(--muted)] opacity-0 group-hover/stage:opacity-100 transition-opacity duration-200"
                 >
-                  <Maximize2 className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.75} />
+                  <Maximize2 className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.75} />
                   <span>Click image to inspect</span>
                 </div>
               </div>
@@ -490,12 +495,12 @@ export function RegionalRolloutSection() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -3 }}
                       transition={{ duration: 0.16, ease: EASE_PRODUCT }}
-                      className="text-xs sm:text-[13px] leading-relaxed text-[var(--muted)] max-w-[78ch]"
+                      className="text-sm leading-relaxed text-[var(--muted)] max-w-[78ch]"
                     >
                       {currentPhoto.caption}
                     </motion.p>
                   </AnimatePresence>
-                  <span className="hidden lg:inline font-mono-data text-[10.5px] text-[var(--muted)]/80 whitespace-nowrap shrink-0">
+                  <span className="hidden lg:inline font-mono-data text-xs text-[var(--muted)] whitespace-nowrap shrink-0">
                     Swipe or use ← / →
                   </span>
                 </div>
@@ -514,11 +519,12 @@ export function RegionalRolloutSection() {
                         type="button"
                         role="tab"
                         aria-selected={isActive}
+                        aria-label={`View slide ${idx + 1}: ${photo.title}`}
                         onClick={() => goToSlide(idx)}
-                        className={`group relative overflow-hidden flex items-center gap-3 p-2 min-h-[60px] rounded-[9px] border text-left transition-all duration-200 cursor-pointer ${
+                        className={`group relative overflow-hidden flex items-center gap-3 p-2.5 min-h-[60px] rounded-[9px] border text-left transition-colors duration-200 cursor-pointer ${
                           isActive
                             ? 'border-[var(--accent)] bg-[var(--panel)] shadow-sm ring-1 ring-[var(--accent-soft)]'
-                            : 'border-[var(--border)] bg-[var(--panel)]/55 opacity-80 hover:opacity-100 hover:border-[var(--border-strong)] hover:bg-[var(--panel)]'
+                            : 'border-[var(--border)] bg-[var(--panel)]/65 opacity-85 hover:opacity-100 hover:border-[var(--border-strong)] hover:bg-[var(--panel)]'
                         }`}
                       >
                         {/* Animated Top Progress Sweep on Active Card */}
@@ -550,12 +556,12 @@ export function RegionalRolloutSection() {
                             alt=""
                             aria-hidden="true"
                             loading="lazy"
-                            className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.07]"
+                            className="w-full h-full object-cover object-top transition-opacity duration-200 group-hover:opacity-90"
                           />
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5 font-mono-data text-[10px]">
+                          <div className="flex items-center gap-1.5 font-mono-data text-[10.5px] tabular-nums">
                             <span
                               className={
                                 isActive
@@ -565,7 +571,7 @@ export function RegionalRolloutSection() {
                             >
                               0{idx + 1}
                             </span>
-                            <span aria-hidden="true" className="text-[var(--muted)]/45">
+                            <span aria-hidden="true" className="text-[var(--muted)]/55">
                               ·
                             </span>
                             <span className="text-[var(--muted)] truncate">
@@ -573,8 +579,8 @@ export function RegionalRolloutSection() {
                             </span>
                           </div>
                           <div
-                            className={`mt-0.5 text-xs font-semibold leading-tight truncate transition-colors ${
-                              isActive ? 'text-[var(--text)]' : 'text-[var(--text)]/85'
+                            className={`mt-0.5 text-xs font-semibold leading-tight truncate transition-colors duration-200 ${
+                              isActive ? 'text-[var(--text)]' : 'text-[var(--text)]/90'
                             }`}
                           >
                             {SHORT_PHOTO_LABELS[photo.id] ?? photo.title}
@@ -597,17 +603,17 @@ export function RegionalRolloutSection() {
                 const concise = SHORT_BLUEPRINT_LINES[item.step];
                 return (
                   <React.Fragment key={item.step}>
-                    <div className="flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 px-4 py-3">
-                      <div className="flex items-center justify-between gap-2 font-mono-data text-[10.5px]">
+                    <div className="flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 px-4 py-3.5">
+                      <div className="flex items-center justify-between gap-2 font-mono-data text-xs">
                         <span className="font-semibold text-[var(--accent-text)]">
                           {item.step}
                         </span>
                         <span className="text-[var(--muted)]">{item.region}</span>
                       </div>
-                      <h3 className="mt-1 text-sm font-semibold text-[var(--text)]">
+                      <h3 className="mt-1 text-sm sm:text-base font-semibold text-[var(--text)]">
                         {concise?.title ?? item.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[var(--muted)] leading-snug">
+                      <p className="mt-1 text-sm text-[var(--muted)] leading-relaxed">
                         {concise?.line ?? item.subtitle}
                       </p>
                     </div>
@@ -624,27 +630,27 @@ export function RegionalRolloutSection() {
               {REGIONAL_ROLLOUT.architectureStack.map((node, idx) => (
                 <div
                   key={node.label}
-                  className="flex items-center justify-between gap-2 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <span
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-[var(--border)] bg-[var(--raised)]"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--raised)]"
                       style={{ color: TECH_ICONS[node.iconKey].brandColor }}
                     >
-                      {TECH_ICONS[node.iconKey].render('w-3.5 h-3.5')}
+                      {TECH_ICONS[node.iconKey].render('w-4 h-4')}
                     </span>
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-[var(--text)] truncate">
                         {node.label}
                       </div>
-                      <div className="font-mono-data text-[10px] text-[var(--muted)] truncate">
+                      <div className="font-mono-data text-[10.5px] text-[var(--muted)] truncate">
                         {node.role}
                       </div>
                     </div>
                   </div>
                   {idx < REGIONAL_ROLLOUT.architectureStack.length - 1 && (
                     <ArrowRight
-                      className="hidden lg:block w-3.5 h-3.5 text-[var(--muted)] shrink-0"
+                      className="hidden lg:block w-4 h-4 text-[var(--muted)] shrink-0"
                       strokeWidth={1.6}
                       aria-hidden="true"
                     />
@@ -655,7 +661,7 @@ export function RegionalRolloutSection() {
           </div>
         </Reveal>
 
-        {/* 4. INTERACTIVE 5-STAGE 3D POWER PLATFORM PIPELINE MOTION STAGE */}
+        {/* 4. INTERACTIVE 6-STAGE 3D POWER PLATFORM PIPELINE MOTION STAGE */}
         <Reveal delay={0.06}>
           <PowerPlatformMotionStage />
         </Reveal>
@@ -664,12 +670,12 @@ export function RegionalRolloutSection() {
         <Reveal delay={0.07}>
           <div className="exec-card px-5 py-3.5 bg-[var(--panel)] flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <Quote className="w-4 h-4 text-[var(--accent-text)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
-              <p className="text-xs sm:text-sm font-medium italic text-[var(--text)] truncate">
+              <Quote className="w-5 h-5 text-[var(--accent-text)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
+              <p className="text-sm sm:text-base font-medium italic text-[var(--text)]">
                 &ldquo;{REGIONAL_ROLLOUT.quote}&rdquo;
               </p>
             </div>
-            <span className="font-mono-data text-[10.5px] text-[var(--muted)] shrink-0">
+            <span className="font-mono-data text-xs text-[var(--muted)] shrink-0">
               Sponsored by GM Yvan Bolliet &amp; Kelvin Leong · KH &amp; LA
             </span>
           </div>
@@ -705,7 +711,7 @@ export function RegionalRolloutSection() {
             >
               <div className="flex items-center justify-between gap-4 px-5 py-3 border-b border-[var(--border)]">
                 <div className="min-w-0">
-                  <div className="font-mono-data text-[10.5px] text-[var(--muted)]">
+                  <div className="font-mono-data text-xs tabular-nums text-[var(--muted)]">
                     0{safeSlideIdx + 1} / 0{availablePhotos.length} · {currentPhoto.category}
                   </div>
                   <h4 className="text-sm sm:text-base font-semibold text-[var(--text)] truncate">
@@ -724,9 +730,9 @@ export function RegionalRolloutSection() {
                           )
                         }
                         aria-label="Previous rollout image"
-                        className="w-8 h-8 rounded-[7px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                       >
-                        <ChevronLeft className="w-4 h-4" strokeWidth={1.6} />
+                        <ChevronLeft className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -736,9 +742,9 @@ export function RegionalRolloutSection() {
                           )
                         }
                         aria-label="Next rollout image"
-                        className="w-8 h-8 rounded-[7px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
+                        className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                       >
-                        <ChevronRight className="w-4 h-4" strokeWidth={1.6} />
+                        <ChevronRight className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
                       </button>
                     </>
                   )}
@@ -746,9 +752,9 @@ export function RegionalRolloutSection() {
                     type="button"
                     onClick={() => setLightboxOpen(false)}
                     aria-label="Close rollout lightbox"
-                    className="w-8 h-8 rounded-[7px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
-                    <X className="w-4 h-4" strokeWidth={1.6} />
+                    <X className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -757,6 +763,7 @@ export function RegionalRolloutSection() {
                 <img
                   src={currentPhoto.src}
                   alt={currentPhoto.alt}
+                  loading="lazy"
                   className="max-h-[70vh] w-auto max-w-full object-contain rounded-[6px] border border-[var(--border)]"
                 />
               </div>

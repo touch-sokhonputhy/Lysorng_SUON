@@ -21,7 +21,7 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
       aria-label="Site footer"
       className="border-t border-[var(--border)] bg-[var(--panel)]/80"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Identity Block */}
           <div className="md:col-span-5 space-y-2.5">
@@ -38,17 +38,17 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 </div>
               </div>
             </div>
-            <p className="text-xs text-[var(--muted)] leading-relaxed max-w-[44ch]">
+            <p className="text-xs sm:text-sm text-[var(--muted)] leading-[1.65] max-w-[44ch]">
               {IDENTITY.heroTitle}. {IDENTITY.credentialsLine}.
             </p>
           </div>
 
           {/* Quick Section Navigation */}
           <div className="md:col-span-3">
-            <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-3">
+            <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
               Navigation
             </div>
-            <nav aria-label="Footer quick links" className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <nav aria-label="Footer quick links" className="grid grid-cols-2 gap-x-4 gap-y-1">
               {NAV_LINKS.map((link) => (
                 <a
                   key={link.id}
@@ -57,7 +57,7 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                     e.preventDefault();
                     onNavigate(link.id);
                   }}
-                  className="text-xs text-[var(--muted)] hover:text-[var(--text)] transition-colors"
+                  className="inline-flex items-center min-h-[44px] text-xs text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 cursor-pointer"
                 >
                   {link.label}
                 </a>
@@ -67,15 +67,16 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
 
           {/* Direct Links & Resources */}
           <div className="md:col-span-4">
-            <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-3">
+            <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
               Connect &amp; Resources
             </div>
-            <div className="flex flex-col gap-2.5 text-xs">
+            <div className="flex flex-col gap-1 text-xs">
               <a
                 href={`mailto:${IDENTITY.email}`}
-                className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--text)] transition-colors w-fit"
+                aria-label={`Email ${IDENTITY.name} at ${IDENTITY.email}`}
+                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 w-fit cursor-pointer"
               >
-                <Mail className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                 <span className="font-mono-data">{IDENTITY.email}</span>
               </a>
 
@@ -83,33 +84,36 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 href={LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--text)] transition-colors w-fit"
+                aria-label="Open Suon Lysorng LinkedIn Profile"
+                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 w-fit cursor-pointer"
               >
-                <Linkedin className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                <Linkedin className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                 <span>LinkedIn Profile</span>
-                <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.6} aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} aria-hidden="true" />
               </a>
 
               <a
                 href={SEMINAR_LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--text)] transition-colors w-fit"
+                aria-label="View IFA Public Seminar Announcement on LinkedIn"
+                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 w-fit cursor-pointer"
               >
-                <Mic className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                <Mic className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                 <span>IFA Public Seminar Announcement</span>
-                <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.6} aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} aria-hidden="true" />
               </a>
 
               <a
                 href={ROLLOUT_LINKEDIN_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--text)] transition-colors w-fit"
+                aria-label="View Cambodia to Laos Digital Finance Rollout Post on LinkedIn"
+                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 w-fit cursor-pointer"
               >
-                <Globe2 className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                <Globe2 className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                 <span>KH–LA Digital Finance Rollout Post</span>
-                <ExternalLink className="w-3 h-3 opacity-70" strokeWidth={1.6} aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} aria-hidden="true" />
               </a>
 
               <a
@@ -119,9 +123,10 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                   e.preventDefault();
                   onDownloadCv();
                 }}
-                className="inline-flex items-center gap-2 text-[var(--accent-text)] font-medium hover:underline transition-colors w-fit"
+                aria-label="Download Suon Lysorng CV PDF"
+                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--accent-text)] font-medium hover:underline transition-colors duration-200 w-fit cursor-pointer"
               >
-                <Download className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
+                <Download className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                 <span>{IDENTITY.primaryCtaLabel}</span>
               </a>
             </div>
@@ -138,7 +143,8 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
           <button
             type="button"
             onClick={() => onNavigate('top')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer self-start sm:self-auto"
+            aria-label="Scroll back to top of page"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer self-start sm:self-auto"
           >
             <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
             <span>Back to top</span>

@@ -49,7 +49,7 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
       aria-labelledby="contact-heading"
       className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="contact-heading"
@@ -68,7 +68,8 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)]">
                   <a
                     href={`mailto:${IDENTITY.email}`}
-                    className="inline-flex items-center gap-1.5 font-mono-data text-xs text-[var(--accent-text)] hover:underline"
+                    aria-label={`Email ${IDENTITY.name} at ${IDENTITY.email}`}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] py-1 font-mono-data text-xs text-[var(--accent-text)] hover:underline cursor-pointer"
                   >
                     <Mail className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
                     <span>{IDENTITY.email}</span>
@@ -82,7 +83,8 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap"
+                  aria-label={`Copy email address ${IDENTITY.email} to clipboard`}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
                   {copiedEmail ? (
                     <>
@@ -101,7 +103,8 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                   href={LINKEDIN_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors whitespace-nowrap"
+                  aria-label="Visit Suon Lysorng on LinkedIn (opens in new tab)"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
                   <Linkedin className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.7} aria-hidden="true" />
                   <span>LinkedIn</span>
@@ -125,7 +128,7 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                   onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="Your full name"
                   aria-invalid={Boolean(errors.name)}
-                  className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
+                  className="w-full min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text)] placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)] transition-colors duration-200"
                 />
                 {errors.name && (
                   <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.name}</p>
@@ -147,7 +150,7 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                     setForm((prev) => ({ ...prev, organization: e.target.value }))
                   }
                   placeholder="Company or university"
-                  className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
+                  className="w-full min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text)] placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)] transition-colors duration-200"
                 />
               </div>
             </div>
@@ -166,7 +169,7 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                 onChange={(e) => setForm((prev) => ({ ...prev, subject: e.target.value }))}
                 placeholder="Corporate BI training, advisory, or academic research"
                 aria-invalid={Boolean(errors.subject)}
-                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)]"
+                className="w-full min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text)] placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)] transition-colors duration-200"
               />
               {errors.subject && (
                 <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.subject}</p>
@@ -187,7 +190,7 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                 onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                 placeholder="Share details about your project, executive workshop, or research collaboration..."
                 aria-invalid={Boolean(errors.message)}
-                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)]/60 focus:border-[var(--accent)] resize-y"
+                className="w-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text)] placeholder:text-[var(--muted)]/70 focus:border-[var(--accent)] transition-colors duration-200 resize-y"
               />
               {errors.message && (
                 <p className="mt-1 text-xs text-[var(--data-coral)]">{errors.message}</p>

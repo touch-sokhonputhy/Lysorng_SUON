@@ -129,7 +129,7 @@ export function ExpertiseSection() {
       aria-labelledby="skills-heading"
       className="py-12 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="skills-heading"
@@ -139,7 +139,7 @@ export function ExpertiseSection() {
               <div
                 role="tablist"
                 aria-label="Filter skill disciplines"
-                className="inline-flex items-center gap-1 rounded-[9px] border border-[var(--border)] bg-[var(--panel)] p-1"
+                className="inline-flex flex-wrap items-center gap-1 rounded-[9px] border border-[var(--border)] bg-[var(--panel)] p-1"
               >
                 {FILTER_TABS.map((tab) => {
                   const isActive = filter === tab.id;
@@ -153,7 +153,7 @@ export function ExpertiseSection() {
                         setFilter(tab.id);
                         setActiveToolId(null);
                       }}
-                      className={`relative px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3.5 py-2 rounded-[6px] text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                         isActive
                           ? 'text-[var(--accent-contrast)] font-semibold'
                           : 'text-[var(--muted)] hover:text-[var(--text)]'
@@ -194,12 +194,12 @@ export function ExpertiseSection() {
                   {/* Minimal Column Header */}
                   <div className="flex items-baseline justify-between gap-4 pb-3">
                     <div>
-                      <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--text)] tracking-tight">
+                      <h3 className="text-base font-semibold text-[var(--text)] tracking-tight">
                         {group.title}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[var(--muted)]">{group.subtitle}</p>
+                      <p className="mt-0.5 text-sm text-[var(--muted)]">{group.subtitle}</p>
                     </div>
-                    <span className="font-mono-data text-[11px] tabular-nums text-[var(--muted)] shrink-0">
+                    <span className="font-mono-data text-xs tabular-nums text-[var(--muted)] shrink-0">
                       0{group.items.length}
                     </span>
                   </div>
@@ -222,7 +222,7 @@ export function ExpertiseSection() {
                         <li
                           key={item.id}
                           data-testid={`skill-bento-pillar-${idx}`}
-                          className={`group flex items-start justify-between gap-4 py-4 transition-all duration-200 ${
+                          className={`group flex items-start justify-between gap-4 py-4 transition-colors duration-200 ${
                             filter !== 'all' ? 'md:border-b md:border-[var(--border)]' : ''
                           } ${
                             isToolMatched
@@ -232,7 +232,7 @@ export function ExpertiseSection() {
                         >
                           <div className="flex items-start gap-3.5 min-w-0">
                             <span
-                              className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] transition-colors duration-200 group-hover:border-[var(--accent-border)] group-hover:text-[var(--skill-brand)]"
+                              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] transition-colors duration-200 group-hover:border-[var(--accent-border)] group-hover:text-[var(--skill-brand)]"
                               style={{
                                 ['--skill-brand' as string]: iconMeta.brandColor,
                                 color: isToolMatched ? iconMeta.brandColor : undefined,
@@ -242,10 +242,10 @@ export function ExpertiseSection() {
                             </span>
 
                             <div className="min-w-0">
-                              <div className="text-sm font-semibold text-[var(--text)] leading-snug transition-transform duration-200 group-hover:translate-x-0.5">
+                              <div className="text-sm sm:text-base font-semibold text-[var(--text)] leading-snug transition-colors duration-200 group-hover:text-[var(--accent-text)]">
                                 {item.title}
                               </div>
-                              <p className="mt-0.5 text-xs text-[var(--muted)] leading-relaxed">
+                              <p className="mt-0.5 text-sm text-[var(--muted)] leading-relaxed">
                                 {item.proof}
                               </p>
                             </div>
@@ -267,13 +267,13 @@ export function ExpertiseSection() {
         {/* Feather-Light Interactive Core Stack Strip */}
         <Reveal delay={0.04}>
           <div className="mt-8 pt-5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[var(--muted)] shrink-0">
+            <div className="flex items-center gap-2 text-sm text-[var(--muted)] shrink-0">
               <span className="font-medium text-[var(--text)]">Core Stack</span>
               <span aria-hidden="true">·</span>
               <span>Select a tool to highlight capabilities</span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-1 gap-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               {TOOLS_STRIP.map((tool) => {
                 const isSelected = activeToolId === tool.id;
                 const iconMeta = TECH_ICONS[tool.iconKey];
@@ -282,21 +282,22 @@ export function ExpertiseSection() {
                     key={tool.id}
                     type="button"
                     aria-pressed={isSelected}
+                    aria-label={`Filter skills using ${tool.name}`}
                     onClick={() => handleToggleTool(tool.id)}
-                    className={`group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-xs transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`group inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] text-xs transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 border ${
                       isSelected
-                        ? 'bg-[var(--accent-soft)] text-[var(--text)] font-semibold'
-                        : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)]/70'
+                        ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--text)] font-semibold'
+                        : 'border-transparent text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)]/70 hover:border-[var(--border)]'
                     }`}
                   >
                     <span
-                      className="flex items-center shrink-0 transition-colors duration-150 group-hover:text-[var(--tool-brand)]"
+                      className="flex items-center shrink-0 transition-colors duration-200 group-hover:text-[var(--tool-brand)]"
                       style={{
                         ['--tool-brand' as string]: tool.brandColor,
                         color: isSelected ? tool.brandColor : undefined,
                       }}
                     >
-                      {iconMeta.render('w-3.5 h-3.5')}
+                      {iconMeta.render('w-4 h-4')}
                     </span>
                     <span>{tool.name}</span>
                   </button>
@@ -306,7 +307,8 @@ export function ExpertiseSection() {
                 <button
                   type="button"
                   onClick={() => setActiveToolId(null)}
-                  className="ml-1 px-2 py-1 text-[11px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer whitespace-nowrap"
+                  aria-label="Clear tool capability filter"
+                  className="ml-1 inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-3 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
                 >
                   Clear
                 </button>

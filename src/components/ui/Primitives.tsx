@@ -189,7 +189,7 @@ export function BentoTiltCard({
       const el = cardRef.current;
       if (!el || prefersReducedMotion()) return;
       const rect = el.getBoundingClientRect();
-      const { rotateX, rotateY, spotX, spotY } = computeCardTiltAndSpotlight(
+      const { spotX, spotY } = computeCardTiltAndSpotlight(
         e.clientX,
         e.clientY,
         rect,
@@ -198,9 +198,6 @@ export function BentoTiltCard({
       el.style.setProperty('--spot-x', `${spotX}px`);
       el.style.setProperty('--spot-y', `${spotY}px`);
       el.style.setProperty('--spot-opacity', '1');
-      if (enableTilt) {
-        el.style.transform = `perspective(1100px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.008, 1.008, 1)`;
-      }
     },
     [enableTilt, maxTiltDeg]
   );
@@ -209,7 +206,6 @@ export function BentoTiltCard({
     const el = cardRef.current;
     if (!el) return;
     el.style.setProperty('--spot-opacity', '0');
-    el.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
   }, []);
 
   return (
@@ -260,7 +256,7 @@ export function SectionHeading({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 'some' }}
               transition={{ duration: 0.38, delay: 0.08, ease: EASE_PRODUCT }}
-              className="mt-1.5 text-sm text-[var(--muted)] max-w-[68ch] leading-relaxed"
+              className="mt-1.5 text-base text-[var(--muted)] max-w-[68ch] leading-relaxed"
             >
               {subtitle}
             </motion.p>
@@ -274,6 +270,7 @@ export function SectionHeading({
 
 /* ============================================================================
    Button — Executive Navy Primary (Light) / Emerald Primary (Dark)
+   Minimum 44x44px touch target & visible focus-visible ring
    ============================================================================ */
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost';
@@ -292,19 +289,19 @@ export function Button({
     variant === 'primary'
       ? 'bg-[var(--cta-bg)] text-[var(--cta-text)] font-semibold border border-transparent hover:bg-[var(--cta-hover)]'
       : variant === 'secondary'
-      ? 'bg-[var(--panel)] text-[var(--text)] font-medium border border-[var(--border-strong)] hover:bg-[var(--raised)]'
-      : 'bg-transparent text-[var(--muted)] font-medium border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--raised)]';
+      ? 'bg-[var(--panel)] text-[var(--text)] font-medium border border-[var(--border-strong)] hover:bg-[var(--raised)] hover:border-[var(--accent-border)]'
+      : 'bg-transparent text-[var(--muted)] font-medium border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--raised)] hover:border-[var(--border-strong)]';
 
   const sizeClasses =
     size === 'sm'
-      ? 'px-3.5 py-1.5 text-xs min-h-[36px]'
+      ? 'px-3.5 py-2 text-xs min-h-[44px] min-w-[44px]'
       : size === 'lg'
-      ? 'px-5 py-2.5 text-sm min-h-[44px]'
-      : 'px-4 py-2 text-sm min-h-[40px]';
+      ? 'px-5 py-2.5 text-sm min-h-[44px] min-w-[44px]'
+      : 'px-4 py-2 text-sm min-h-[44px] min-w-[44px]';
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-[8px] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[8px] whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${sizeClasses} ${className}`}
       {...rest}
     >
       {children}
@@ -314,9 +311,6 @@ export function Button({
 
 /* ============================================================================
    AssetImage — Resilient Photo Component with object-cover object-top
-   Tries exact relative GitHub Pages asset path first; falls back gracefully
-   to a refined executive architectural card if the photo has not yet been
-   placed in public/assets/img/.
    ============================================================================ */
 interface AssetImageProps {
   src: string;
@@ -369,9 +363,9 @@ export function AssetImage({
       >
         <div className="w-11 h-11 rounded-[10px] border border-white/20 bg-white/10 flex items-center justify-center text-emerald-300">
           {variant === 'lightbox' ? (
-            <User className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+            <User className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
           ) : (
-            <Camera className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
+            <Camera className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
           )}
         </div>
         <p className="mt-3 text-sm font-semibold text-white max-w-[32ch] leading-snug">
@@ -448,7 +442,7 @@ export function MetricCount({ value, suffix = '', className = '' }: MetricCountP
 }
 
 /* ============================================================================
-   Reveal — Restrained ≤360ms fade/slide once on scroll
+   Reveal — Restrained <=360ms fade/slide once on scroll
    ============================================================================ */
 interface RevealProps {
   children: React.ReactNode;
@@ -575,10 +569,10 @@ export function SideDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={`Close ${title}`}
-                className="shrink-0 w-9 h-9 rounded-[8px] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] cursor-pointer"
+                aria-label={`Close ${title} details panel`}
+                className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors duration-200 cursor-pointer"
               >
-                <X className="w-4 h-4" strokeWidth={1.5} />
+                <X className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
             <div className="p-6 flex-1">{children}</div>
@@ -695,10 +689,10 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={`Close ${title}`}
-                className="shrink-0 w-9 h-9 rounded-[8px] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] cursor-pointer"
+                aria-label={`Close ${title} modal`}
+                className="shrink-0 w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors duration-200 cursor-pointer"
               >
-                <X className="w-4 h-4" strokeWidth={1.5} />
+                <X className="w-5 h-5" strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
             <div className="p-5 sm:p-6">{children}</div>
@@ -731,17 +725,17 @@ export function Toast({
           transition={{ duration: 0.18 }}
           className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-[10px] bg-[var(--panel)] border border-[var(--border-strong)] shadow-xl max-w-sm"
         >
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--accent)] text-white">
-            <Check className="w-3.5 h-3.5" strokeWidth={2.2} />
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[var(--accent)] text-white">
+            <Check className="w-4 h-4" strokeWidth={2.2} aria-hidden="true" />
           </span>
-          <span className="text-xs sm:text-sm text-[var(--text)]">{message}</span>
+          <span className="text-sm text-[var(--text)]">{message}</span>
           <button
             type="button"
             onClick={onDismiss}
             aria-label="Dismiss notification"
-            className="ml-1 text-[var(--muted)] hover:text-[var(--text)] p-1 cursor-pointer"
+            className="ml-1 w-11 h-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[8px] text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)] transition-colors duration-200 cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+            <X className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
           </button>
         </motion.div>
       )}
@@ -750,7 +744,7 @@ export function Toast({
 }
 
 /* ============================================================================
-   ThemeToggle (Light / Dark Mode with Smooth Icon Morph & Radial Bloom Origin)
+   ThemeToggle (Light / Dark Mode with 44x44px Touch Target & Visible Focus Ring)
    ============================================================================ */
 export function ThemeToggle({
   theme,
@@ -766,32 +760,36 @@ export function ThemeToggle({
     <button
       type="button"
       onClick={onToggle}
-      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="theme-toggle-bloom-btn w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:bg-[var(--raised)] hover:border-[var(--accent-border)] flex items-center justify-center cursor-pointer shrink-0"
+      aria-label={
+        isDark
+          ? 'Switch to Executive Light theme (currently Dark mode)'
+          : 'Switch to Dark theme (currently Executive Light mode)'
+      }
+      title={isDark ? 'Switch to Executive Light theme' : 'Switch to Dark theme'}
+      className="theme-toggle-bloom-btn w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--text)] hover:bg-[var(--raised)] hover:border-[var(--accent-border)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] flex items-center justify-center cursor-pointer shrink-0"
     >
       <AnimatePresence mode="wait" initial={false}>
         {isDark ? (
           <motion.span
             key="sun"
-            initial={reduced ? false : { opacity: 0, rotate: -75, scale: 0.55 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, rotate: 75, scale: 0.55 }}
-            transition={{ duration: 0.28, ease: EASE_PRODUCT }}
+            initial={reduced ? false : { opacity: 0, rotate: -75 }}
+            animate={{ opacity: 1, rotate: 0 }}
+            exit={reduced ? undefined : { opacity: 0, rotate: 75 }}
+            transition={{ duration: 0.24, ease: EASE_PRODUCT }}
             className="inline-flex items-center justify-center"
           >
-            <Sun className="w-4 h-4 text-emerald-400" strokeWidth={1.7} />
+            <Sun className="w-5 h-5 text-emerald-400" strokeWidth={1.75} aria-hidden="true" />
           </motion.span>
         ) : (
           <motion.span
             key="moon"
-            initial={reduced ? false : { opacity: 0, rotate: 75, scale: 0.55 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={reduced ? undefined : { opacity: 0, rotate: -75, scale: 0.55 }}
-            transition={{ duration: 0.28, ease: EASE_PRODUCT }}
+            initial={reduced ? false : { opacity: 0, rotate: 75 }}
+            animate={{ opacity: 1, rotate: 0 }}
+            exit={reduced ? undefined : { opacity: 0, rotate: -75 }}
+            transition={{ duration: 0.24, ease: EASE_PRODUCT }}
             className="inline-flex items-center justify-center"
           >
-            <Moon className="w-4 h-4 text-[#0F2942]" strokeWidth={1.7} />
+            <Moon className="w-5 h-5 text-[#0F2942]" strokeWidth={1.75} aria-hidden="true" />
           </motion.span>
         )}
       </AnimatePresence>

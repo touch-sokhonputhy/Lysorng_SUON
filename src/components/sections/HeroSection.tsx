@@ -130,7 +130,7 @@ export function HeroSection({
         <HeroFloatingPolyhedrons theme={theme} pointerNdcRef={pointerNdcRef} />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left: Cohesive Executive Header & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between">
@@ -144,15 +144,15 @@ export function HeroSection({
                 {/* Transparent Studio Portrait Over Clean White Studio Frame */}
                 <div
                   data-testid="hero-studio-portrait-frame"
-                  className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[14px] border border-[var(--border-strong)] ring-1 ring-black/5 dark:ring-white/15 bg-white shadow-md"
+                  className="group relative h-24 w-24 sm:h-28 sm:w-28 shrink-0 overflow-hidden rounded-[14px] border border-[var(--border-strong)] ring-1 ring-black/5 dark:ring-white/15 bg-white shadow-md transition-colors duration-200 hover:border-[var(--accent-border)]"
                 >
                   {showPortrait ? (
                     <img
                       src={PROFILE_IMG}
-                      alt={`${IDENTITY.name} — ${IDENTITY.heroTitle}`}
+                      alt={`Portrait of ${IDENTITY.name} — ${IDENTITY.heroTitle} at Comin Asia and IFA in Phnom Penh, Cambodia`}
                       referrerPolicy="no-referrer"
                       onError={() => setPortraitError(true)}
-                      className="relative z-10 h-full w-full bg-white object-contain object-bottom pt-1 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      className="relative z-10 h-full w-full bg-white object-contain object-bottom pt-1 transition-opacity duration-200"
                     />
                   ) : (
                     <div className="relative z-10 flex h-full w-full items-center justify-center">
@@ -162,20 +162,20 @@ export function HeroSection({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="font-mono-data text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">
+                  <p className="font-mono-data text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
                     Finance · BI · SAP B1
                   </p>
-                  <h1 className="mt-1 text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.06] tracking-[-0.03em] text-[var(--text)]">
+                  <h1 className="mt-1 text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text)]">
                     <TextReveal text={IDENTITY.name} mode="words" delay={0.04} staggerStep={0.05} immediate />
                   </h1>
-                  <p className="mt-1.5 text-xs sm:text-[13px] font-medium text-[var(--muted)] leading-snug">
+                  <p className="mt-1.5 text-sm font-medium text-[var(--muted)] leading-snug">
                     Finance Data Analyst, Comin Asia · Lecturer, IFA
                   </p>
                 </div>
               </motion.div>
 
-              {/* High-Impact Single-Line Positioning */}
-              <p className="mt-4 text-[0.95rem] leading-[1.55] text-[var(--muted)] max-w-[44ch]">
+              {/* High-Impact Single-Line Positioning (16px+ mobile body text, 1.65 line-height) */}
+              <p className="mt-4 text-base leading-[1.65] text-[var(--muted)] max-w-[44ch]">
                 <TextReveal
                   text="Turning complex financial data into automated enterprise systems."
                   mode="words"
@@ -188,15 +188,15 @@ export function HeroSection({
               {/* Single-Line Credentials & Location Metadata */}
               <motion.div
                 {...enter(0.16)}
-                className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-[11.5px] text-[var(--muted)]"
+                className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-xs text-[var(--muted)]"
               >
                 <span className="inline-flex items-center gap-1.5 text-[var(--text)]">
-                  <MapPin className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.5} aria-hidden="true" />
+                  <MapPin className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.location}</span>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1 text-[var(--text)]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" strokeWidth={1.6} aria-hidden="true" />
+                  <ShieldCheck className="w-4 h-4 text-[var(--data-green)]" strokeWidth={1.7} aria-hidden="true" />
                   <span>ACCA / FIA (FA1)</span>
                 </span>
                 <span aria-hidden="true">·</span>
@@ -215,15 +215,15 @@ export function HeroSection({
 
                 <Button variant="secondary" size="lg" onClick={onViewProjects}>
                   <span>View Projects</span>
-                  <ArrowUpRight className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.5} aria-hidden="true" />
+                  <ArrowUpRight className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                 </Button>
               </motion.div>
 
-              {/* Compact Quick-Links Row */}
+              {/* Compact Quick-Links Row with 44x44px Touch Targets & Descriptive aria-labels */}
               <motion.div
                 {...enter(0.24)}
                 data-testid="hero-quick-links"
-                className="mt-4 flex flex-wrap items-center gap-1.5"
+                className="mt-4 flex flex-wrap items-center gap-2"
               >
                 {SOCIAL_LINKS.map((link) => (
                   <a
@@ -231,38 +231,40 @@ export function HeroSection({
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
+                    aria-label={`Open ${IDENTITY.name}'s ${link.label} profile in a new tab`}
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                   >
                     <span>{link.label}</span>
-                    <ExternalLink className="w-3 h-3 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                   </a>
                 ))}
 
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  aria-label={`Copy email address ${IDENTITY.email}`}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors cursor-pointer"
+                  aria-label={`Copy email address ${IDENTITY.email} to clipboard`}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check className="w-3 h-3 text-[#10B981]" strokeWidth={2} aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 text-[var(--data-green)]" strokeWidth={2} aria-hidden="true" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Mail className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                      <Mail className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                       <span>{IDENTITY.email}</span>
-                      <Copy className="w-2.5 h-2.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                      <Copy className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                     </>
                   )}
                 </button>
 
                 <a
                   href={IDENTITY.phoneHref}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-[11px] font-medium text-[var(--text)] transition-colors"
+                  aria-label={`Call ${IDENTITY.name} at ${IDENTITY.phoneDisplay}`}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                 >
-                  <Phone className="w-3 h-3 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
+                  <Phone className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.phoneDisplay}</span>
                 </a>
               </motion.div>
@@ -270,7 +272,7 @@ export function HeroSection({
 
             {/* Single Clean Core Stack Row */}
             <motion.div {...enter(0.28)} className="mt-6 pt-4 border-t border-[var(--border)]">
-              <div className="font-mono-data text-[10.5px] uppercase tracking-wider text-[var(--muted)] mb-2">
+              <div className="font-mono-data text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">
                 Core Stack
               </div>
               <ul
@@ -281,15 +283,15 @@ export function HeroSection({
                   <li key={tool.id}>
                     <div
                       title={`${tool.name} — ${tool.category}`}
-                      className="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)]/60 transition-colors duration-150"
+                      className="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)]/60 transition-colors duration-200"
                     >
                       <span
-                        className="text-[var(--muted)] transition-colors duration-150 group-hover:text-[var(--brand)] shrink-0 flex items-center"
+                        className="text-[var(--muted)] transition-colors duration-200 group-hover:text-[var(--brand)] shrink-0 flex items-center"
                         style={{ ['--brand' as string]: tool.brandColor }}
                       >
-                        {TECH_ICONS[tool.iconKey].render('w-3.5 h-3.5')}
+                        {TECH_ICONS[tool.iconKey].render('w-4 h-4')}
                       </span>
-                      <span className="text-[11.5px] font-medium text-[var(--text)] leading-none">
+                      <span className="text-xs font-medium text-[var(--text)] leading-none">
                         {tool.name}
                       </span>
                     </div>

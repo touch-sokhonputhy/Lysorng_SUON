@@ -31,7 +31,7 @@ const ABOUT_PILLARS = [
     title: 'Lecturer & Author',
     summary: '3,000+ trained across IFA & EuroCham; published in Romania.',
     icon: GraduationCap,
-    accentClass: 'text-[#F2C811]',
+    accentClass: 'text-[var(--data-emerald)]',
   },
 ] as const;
 
@@ -42,7 +42,7 @@ export function AboutSection() {
       aria-labelledby="about-heading"
       className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 space-y-5">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
         <Reveal>
           <SectionHeading id="about-heading" title={ABOUT.title} />
         </Reveal>
@@ -53,21 +53,21 @@ export function AboutSection() {
             <div className="lg:col-span-6 exec-card p-5 flex flex-col justify-between gap-3 bg-[var(--raised)]/60">
               <div className="flex items-start gap-3">
                 <Quote
-                  className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-1"
+                  className="w-5 h-5 text-[var(--accent-text)] shrink-0 mt-1"
                   strokeWidth={1.65}
                   aria-hidden="true"
                 />
-                <blockquote className="text-sm sm:text-[15px] leading-[1.55] font-medium text-[var(--text)]">
+                <blockquote className="text-base leading-[1.65] font-medium text-[var(--text)]">
                   “{IDENTITY.quote}”
                 </blockquote>
               </div>
-              <figcaption className="font-mono-data text-[10.5px] text-[var(--muted)] pl-7">
+              <figcaption className="font-mono-data text-xs text-[var(--muted)] pl-8">
                 — {IDENTITY.quoteAttribution}
               </figcaption>
             </div>
 
             <div className="lg:col-span-6 exec-card p-5 flex items-center">
-              <p className="text-sm sm:text-[15px] leading-[1.65] text-[var(--muted)]">
+              <p className="text-base leading-[1.65] text-[var(--muted)]">
                 <strong className="font-semibold text-[var(--text)]">
                   Finance Analyst at Comin Asia
                 </strong>{' '}
@@ -91,22 +91,22 @@ export function AboutSection() {
             const Icon = pillar.icon;
             return (
               <StaggerItem key={pillar.id} className="h-full">
-                <BentoTiltCard maxTiltDeg={1.6} className="h-full p-4 sm:p-5">
+                <BentoTiltCard maxTiltDeg={1.6} className="h-full p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className="font-mono-data text-[10.5px] text-[var(--muted)]">
+                      <span className="font-mono-data text-xs text-[var(--muted)]">
                         {pillar.tag}
                       </span>
                       <span
-                        className={`flex h-7 w-7 items-center justify-center rounded-[7px] border border-[var(--border)] bg-[var(--raised)] ${pillar.accentClass}`}
+                        className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--raised)] ${pillar.accentClass}`}
                       >
-                        <Icon className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
+                        <Icon className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
                       </span>
                     </div>
-                    <h3 className="text-sm sm:text-[15px] font-semibold text-[var(--text)]">
+                    <h3 className="text-base font-semibold text-[var(--text)]">
                       {pillar.title}
                     </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
                       {pillar.summary}
                     </p>
                   </div>

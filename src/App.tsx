@@ -39,9 +39,12 @@ export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-      return resolveInitialTheme(stored);
+      if (stored === 'light' || stored === 'dark') {
+        return resolveInitialTheme(stored);
+      }
+      return 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 

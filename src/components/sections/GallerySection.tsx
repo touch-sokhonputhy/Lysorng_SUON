@@ -72,7 +72,7 @@ export function GallerySection() {
       aria-labelledby="gallery-heading"
       className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="gallery-heading"
@@ -111,7 +111,7 @@ export function GallerySection() {
                         item.fit === 'contain'
                           ? 'object-contain'
                           : `object-cover ${item.objectPosition ?? 'object-top'}`
-                      } transition-transform duration-500 ease-out group-hover:scale-[1.035]`}
+                      } transition-opacity duration-200 group-hover:opacity-95`}
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
@@ -129,23 +129,24 @@ export function GallerySection() {
 
                   <span
                     aria-hidden="true"
-                    className="absolute top-3 right-3 w-8 h-8 rounded-[6px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] group-hover:scale-105 flex items-center justify-center transition-all duration-200"
+                    className="absolute top-3 right-3 w-11 h-11 rounded-[8px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] group-hover:border-[var(--border-strong)] flex items-center justify-center transition-colors duration-200"
                   >
-                    <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <Maximize2 className="w-4 h-4" strokeWidth={1.6} />
                   </span>
                 </button>
 
                 {/* Minimal Caption Bar Below (Full caption shown in Lightbox) */}
-                <div className="px-4 py-3 flex items-start justify-between gap-2 flex-1">
+                <div className="px-4 py-3 flex items-center justify-between gap-2 flex-1">
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(idx)}
-                    className="min-w-0 text-left cursor-pointer"
+                    aria-label={`View caption and details for ${item.title}`}
+                    className="min-w-0 min-h-[44px] flex flex-col justify-center text-left cursor-pointer"
                   >
-                    <div className="font-mono-data text-[10px] text-[var(--muted)] truncate">
+                    <div className="font-mono-data text-[11px] text-[var(--muted)] truncate">
                       {item.location}
                     </div>
-                    <h3 className="mt-0.5 text-sm font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent)] transition-colors">
+                    <h3 className="mt-0.5 text-sm font-semibold leading-snug text-[var(--text)] group-hover:text-[var(--accent-text)] transition-colors duration-200">
                       {item.title}
                     </h3>
                   </button>
@@ -155,10 +156,10 @@ export function GallerySection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`View LinkedIn post for ${item.title}`}
-                      className="shrink-0 mt-0.5 inline-flex items-center gap-1 rounded-[6px] border border-[var(--border)] bg-[var(--raised)] px-2 py-1 font-mono-data text-[10px] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)]/40 transition-colors"
+                      className="shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2 font-mono-data text-xs text-[var(--muted)] hover:text-[var(--accent-text)] hover:border-[var(--accent)]/40 transition-colors duration-200 cursor-pointer"
                     >
                       Post
-                      <ExternalLink className="w-3 h-3" strokeWidth={1.75} aria-hidden="true" />
+                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -198,7 +199,7 @@ export function GallerySection() {
               {/* Lightbox Header */}
               <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[var(--border)]">
                 <div className="min-w-0">
-                  <div className="font-mono-data text-[11px] text-[var(--muted)]">
+                  <div className="font-mono-data text-[11px] tabular-nums text-[var(--muted)]">
                     {lightboxIndex + 1} / {GALLERY.length} · {activeItem.location}
                   </div>
                   <h3 className="text-sm sm:text-base font-semibold text-[var(--text)] truncate">
@@ -212,25 +213,25 @@ export function GallerySection() {
                       setLightboxIndex((lightboxIndex - 1 + GALLERY.length) % GALLERY.length)
                     }
                     aria-label="Previous photo"
-                    className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
-                    <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
+                    <ChevronLeft className="w-4 h-4" strokeWidth={1.6} />
                   </button>
                   <button
                     type="button"
                     onClick={() => setLightboxIndex((lightboxIndex + 1) % GALLERY.length)}
                     aria-label="Next photo"
-                    className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
-                    <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
+                    <ChevronRight className="w-4 h-4" strokeWidth={1.6} />
                   </button>
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(null)}
                     aria-label="Close lightbox"
-                    className="w-9 h-9 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] cursor-pointer"
+                    className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer"
                   >
-                    <X className="w-4 h-4" strokeWidth={1.5} />
+                    <X className="w-4 h-4" strokeWidth={1.6} />
                   </button>
                 </div>
               </div>

@@ -7,12 +7,12 @@
    ============================================================================ */
 
 :root {
-  /* Light Theme (Default) — Executive Finance & Academic Clarity */
-  --bg: #F6F8FB;
-  --panel: #FFFFFF;
+  /* Light Theme (Default) — Executive Finance & Academic Clarity (WCAG AA/AAA >= 4.5:1) */
+  --bg: #F8FAFC;
+  --panel: rgba(255, 255, 255, 0.9);
   --raised: #F1F5F9;
-  --nav-bg: rgba(246, 248, 251, 0.9);
-  --border: #E2E8F0;
+  --nav-bg: rgba(255, 255, 255, 0.88);
+  --border: #E5E7EB;
   --border-strong: #CBD5E1;
   --text: #0F172A;
   --muted: #475569;
@@ -24,23 +24,23 @@
   --cta-hover: #173B5E;
   --cta-text: #FFFFFF;
 
-  /* Supporting Emerald / Slate Accent */
+  /* Supporting Emerald / Slate Accent (>= 4.5:1 on white) */
   --accent: #0F766E;
   --accent-text: #0F766E;
   --accent-contrast: #FFFFFF;
-  --accent-soft: rgba(15, 118, 110, 0.08);
-  --accent-border: rgba(15, 118, 110, 0.25);
+  --accent-soft: rgba(15, 118, 110, 0.09);
+  --accent-border: rgba(15, 118, 110, 0.32);
 
   /* Chart Data Palette */
   --data-navy: #0F2942;
   --data-emerald: #0F766E;
-  --data-green: #10B981;
-  --data-blue: #2563EB;
-  --data-slate: #64748B;
-  --data-coral: #E11D48;
+  --data-green: #047857;
+  --data-blue: #1D4ED8;
+  --data-slate: #475569;
+  --data-coral: #BE123C;
 
-  --shadow-card: 0 1px 2px rgba(15, 41, 66, 0.04), 0 6px 20px -10px rgba(15, 41, 66, 0.08);
-  --shadow-sidebar: 0 2px 6px rgba(15, 41, 66, 0.05), 0 14px 32px -16px rgba(15, 41, 66, 0.1);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+  --shadow-sidebar: 0 2px 6px rgba(15, 23, 42, 0.05), 0 14px 32px -16px rgba(15, 23, 42, 0.1);
 
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -50,14 +50,14 @@
 }
 
 .dark {
-  /* Dark Theme — Deep Navy-Slate Executive Workspace */
-  --bg: #0B1220;
-  --panel: #111B2E;
-  --raised: #17243C;
-  --nav-bg: rgba(11, 18, 32, 0.9);
-  --border: #1E2E4A;
-  --border-strong: #2E446B;
-  --text: #F1F5F9;
+  /* Dark Theme — Deep #0B0D12 Executive Analytics Workspace */
+  --bg: #0B0D12;
+  --panel: #121620;
+  --raised: #181E2C;
+  --nav-bg: rgba(18, 22, 32, 0.88);
+  --border: #222A3A;
+  --border-strong: #334155;
+  --text: #F8FAFC;
   --muted: #94A3B8;
 
   /* Brand & Action Tokens */
@@ -72,7 +72,7 @@
   --accent-text: #34D399;
   --accent-contrast: #042016;
   --accent-soft: rgba(16, 185, 129, 0.14);
-  --accent-border: rgba(52, 211, 153, 0.32);
+  --accent-border: rgba(52, 211, 153, 0.35);
 
   /* Chart Data Palette */
   --data-navy: #38BDF8;
@@ -82,8 +82,8 @@
   --data-slate: #94A3B8;
   --data-coral: #FB7185;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -14px rgba(0, 0, 0, 0.55);
-  --shadow-sidebar: 0 4px 12px rgba(0, 0, 0, 0.35), 0 16px 36px -18px rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+  --shadow-sidebar: 0 4px 12px rgba(0, 0, 0, 0.4), 0 16px 36px -18px rgba(0, 0, 0, 0.7);
 
   color-scheme: dark;
 }
@@ -93,6 +93,7 @@
     background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
+    font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -101,14 +102,15 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    line-height: 1.62;
+    font-size: 1rem;
+    line-height: 1.65;
     min-height: 100vh;
     overflow-x: clip;
     transition: background-color 200ms ease, color 200ms ease;
   }
 
   section[id] {
-    scroll-margin-top: 84px;
+    scroll-margin-top: 96px;
   }
 
   h1, h2, h3, h4 {
@@ -126,6 +128,7 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--accent-soft);
     border-radius: 6px;
   }
 }
@@ -143,25 +146,30 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Single-elevation card surfaces */
+/* Single-elevation card surfaces (bg-white/90 glass in light mode, #121620 in dark mode) */
 .exec-card,
 .bi-panel {
   background-color: var(--panel);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   border-radius: 12px;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 360ms ease,
-    color 320ms ease;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease;
 }
 
 .exec-sidebar-card {
   background-color: var(--panel);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sidebar);
   border-radius: 14px;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 360ms ease;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
 }
 
 .exec-surface,
@@ -169,8 +177,9 @@
   background-color: var(--raised);
   border: 1px solid var(--border);
   border-radius: 10px;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 360ms ease;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease;
 }
 
 /* Animated connector flow for SAP automation diagram */

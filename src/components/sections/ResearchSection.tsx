@@ -65,7 +65,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
       aria-labelledby="research-heading"
       className="py-14 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             id="research-heading"
@@ -76,11 +76,12 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 href={RESEARCH.book.doiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] font-mono-data text-xs font-medium text-[var(--accent-text)] transition-colors whitespace-nowrap"
+                aria-label={`Open volume DOI ${RESEARCH.book.doi} in a new tab`}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--accent-text)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
               >
-                <BookOpen className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
+                <BookOpen className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                 <span>DOI {RESEARCH.book.doi}</span>
-                <ExternalLink className="w-3 h-3" strokeWidth={1.6} aria-hidden="true" />
+                <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
               </a>
             }
           />
@@ -105,28 +106,28 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                   className="p-5 h-full flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-[11px]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
                         {paper.award ? (
                           <>
-                            <Award className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                            <Award className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                             <span>{paper.award.badge} · {paper.publisher.split(',')[0]}</span>
                           </>
                         ) : (
                           <>
-                            <BookOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                            <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                             <span>Peer-Reviewed Chapter · {paper.year}</span>
                           </>
                         )}
                       </span>
-                      <span className="text-[var(--muted)]">{paper.year}</span>
+                      <span className="text-[var(--muted)] tabular-nums">{paper.year}</span>
                     </div>
 
-                    <h3 className="text-[15px] font-semibold leading-snug text-[var(--text)]">
+                    <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
                       {paper.title}
                     </h3>
 
-                    <p className="text-xs text-[var(--muted)] leading-snug">
+                    <p className="text-sm text-[var(--muted)] leading-relaxed">
                       {paper.award
                         ? `2nd Prize · Universitatea Dimitrie Cantemir (${paper.award.date}) · LSI Business School.`
                         : `Published in Editura Universitară, Romania · ISBN ${paper.isbn}.`}
@@ -135,20 +136,21 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
 
                   <div className="space-y-3">
                     <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => copyText(paper, 'apa')}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
+                          aria-label={`Copy APA citation for ${paper.title}`}
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                         >
                           {copiedApa ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={2} />
+                              <Check className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={2} aria-hidden="true" />
                               <span>Copied</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} />
+                              <Copy className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                               <span>Copy Citation</span>
                             </>
                           )}
@@ -159,14 +161,15 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           onClick={() => toggleBibtex(paper.id)}
                           aria-expanded={isOpen}
                           aria-controls={`bibtex-${paper.id}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors cursor-pointer"
+                          aria-label={`Toggle BibTeX citation for ${paper.title}`}
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                         >
-                          <Code2 className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                          <Code2 className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                           <span>BibTeX</span>
                           {isOpen ? (
-                            <ChevronUp className="w-3 h-3 text-[var(--muted)]" strokeWidth={1.6} />
+                            <ChevronUp className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                           ) : (
-                            <ChevronDown className="w-3 h-3 text-[var(--muted)]" strokeWidth={1.6} />
+                            <ChevronDown className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                           )}
                         </button>
                       </div>
@@ -175,10 +178,11 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                         href={paper.doiUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] hover:underline whitespace-nowrap"
+                        aria-label={`Open DOI link for ${paper.title} in a new tab`}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
                       >
                         <span>View DOI</span>
-                        <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
+                        <ExternalLink className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                       </a>
                     </div>
 
@@ -193,29 +197,30 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           className="overflow-hidden"
                         >
                           <div className="rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] overflow-hidden">
-                            <div className="flex items-center justify-between px-3 py-1.5 border-b border-[var(--border)] bg-[var(--panel)]">
-                              <span className="font-mono-data text-[10.5px] text-[var(--muted)]">
+                            <div className="flex items-center justify-between px-3 py-1 border-b border-[var(--border)] bg-[var(--panel)]">
+                              <span className="font-mono-data text-xs text-[var(--muted)]">
                                 {paper.id}.bib
                               </span>
                               <button
                                 type="button"
                                 onClick={() => copyText(paper, 'bibtex')}
-                                className="inline-flex items-center gap-1 font-mono-data text-[10.5px] text-[var(--accent-text)] hover:underline cursor-pointer"
+                                aria-label={`Copy BibTeX entry for ${paper.title}`}
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] font-mono-data text-xs text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 cursor-pointer"
                               >
                                 {copiedBib ? (
                                   <>
-                                    <Check className="w-3 h-3" strokeWidth={2} />
+                                    <Check className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
                                     <span>Copied</span>
                                   </>
                                 ) : (
                                   <>
-                                    <Copy className="w-3 h-3" strokeWidth={1.6} />
+                                    <Copy className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
                                     <span>Copy BibTeX</span>
                                   </>
                                 )}
                               </button>
                             </div>
-                            <pre className="p-3 text-[11px] leading-relaxed font-mono-data text-[var(--text)] overflow-x-auto">
+                            <pre className="p-3 text-xs leading-relaxed font-mono-data text-[var(--text)] overflow-x-auto">
                               <code>{paper.bibtex}</code>
                             </pre>
                           </div>
@@ -229,42 +234,43 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
           })}
 
           {/* Card 3: Featured IFA Seminar */}
-          <StaggerItem className="h-full" >
+          <StaggerItem className="h-full">
             <BentoTiltCard
               as="article"
               maxTiltDeg={1.5}
               className="p-5 h-full flex flex-col justify-between gap-4"
             >
               <div id="speaking-leadership" className="space-y-2.5 scroll-mt-24">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
-                    <Mic className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <Mic className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                     <span>Featured Seminar · {seminar.date}</span>
                   </span>
                   <span className="text-[var(--muted)]">IFA</span>
                 </div>
 
-                <h3 className="text-[15px] font-semibold leading-snug text-[var(--text)]">
+                <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
                   {seminar.title}
                 </h3>
 
-                <p className="text-xs text-[var(--muted)] leading-snug">
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
                   Featured Speaker with IFA President — AI, Excel &amp; Power BI storytelling.
                 </p>
               </div>
 
               <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-data text-[11px] text-[var(--muted)]">
+                <span className="font-mono-data text-xs text-[var(--muted)]">
                   Beyond ACAR · AI &amp; BI
                 </span>
                 <a
                   href={seminar.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors whitespace-nowrap"
+                  aria-label={`View LinkedIn announcement for ${seminar.title}`}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer"
                 >
                   <span>View Post</span>
-                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
+                  <ExternalLink className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                 </a>
               </div>
             </BentoTiltCard>
@@ -278,20 +284,20 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
               className="p-5 h-full flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
-                    <FileText className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <FileText className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                     <span>Thought Leadership &amp; Training</span>
                   </span>
-                  <span className="text-[var(--muted)]">1,772+ Followers</span>
+                  <span className="text-[var(--muted)] tabular-nums">1,772+ Followers</span>
                 </div>
 
-                <h3 className="text-[15px] font-semibold leading-snug text-[var(--text)]">
+                <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
                   {articleHighlight?.title ??
                     'The Power of Networking & Regional BI Corporate Enablement'}
                 </h3>
 
-                <p className="text-xs text-[var(--muted)] leading-snug">
+                <p className="text-sm text-[var(--muted)] leading-relaxed">
                   {trainingHighlight
                     ? 'Strategic career essays alongside Power BI corporate training for RMA Laos & IFA.'
                     : 'Strategic career commentary connecting relationship-building with technical mastery.'}
@@ -299,7 +305,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
               </div>
 
               <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-data text-[11px] text-[var(--muted)]">
+                <span className="font-mono-data text-xs tabular-nums text-[var(--muted)]">
                   RMA Laos Trainer · 124 LinkedIn Posts
                 </span>
                 {articleHighlight?.href && (
@@ -307,10 +313,11 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                     href={articleHighlight.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] hover:underline whitespace-nowrap"
+                    aria-label={`Read "${articleHighlight.title}" on LinkedIn`}
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
                   >
                     <span>Read on LinkedIn</span>
-                    <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
+                    <ExternalLink className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                   </a>
                 )}
               </div>
