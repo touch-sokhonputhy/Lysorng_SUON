@@ -234,7 +234,6 @@
     transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
     box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
 .spotlight-bento-card:hover {
@@ -431,6 +430,34 @@
   animation: ppParticleRise 1.3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
+/* Hero immediate first-paint subtle fade-up stagger (never hides hero at opacity: 0) */
+@keyframes heroSubtleSlideUp {
+  0% {
+    opacity: 0.9;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-stagger-1 {
+  animation: heroSubtleSlideUp 460ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+}
+
+.hero-stagger-2 {
+  animation: heroSubtleSlideUp 480ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.hero-stagger-3 {
+  animation: heroSubtleSlideUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.hero-stagger-4 {
+  animation: heroSubtleSlideUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -441,11 +468,17 @@
     scroll-behavior: auto !important;
   }
 
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
   .animate-connector-flow,
   .pp-circuit-flow,
   .pp-float-card-z,
   .pp-emerald-spark {
     animation: none;
+    transform: none !important;
+    opacity: 1 !important;
   }
 
   .spotlight-bento-card {

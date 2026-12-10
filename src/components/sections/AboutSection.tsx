@@ -1,13 +1,8 @@
 import { Building2, GraduationCap, LineChart, Quote } from 'lucide-react';
 import { ABOUT, IDENTITY } from '../../data/content';
-import {
-  BentoTiltCard,
-  Reveal,
-  SectionHeading,
-  StaggerGroup,
-  StaggerItem,
-} from '../ui/Primitives';
+import { BentoTiltCard, SectionHeading } from '../ui/Primitives';
 import { HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 const ABOUT_PILLARS = [
   {
@@ -45,54 +40,65 @@ export function AboutSection() {
     >
       <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
-        <Reveal>
-          <SectionHeading id="about-heading" title={ABOUT.title} />
-        </Reveal>
+        <ScrollSlideIn direction="up">
+          <SectionHeading
+            id="about-heading"
+            eyebrow="01 · Profile"
+            title={ABOUT.title}
+          />
+        </ScrollSlideIn>
 
-        {/* Minimalist Quote + Single Crisp Positioning Thesis */}
-        <Reveal delay={0.04}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div className="lg:col-span-6 exec-card p-5 flex flex-col justify-between gap-3 bg-[var(--raised)]/60">
-              <div className="flex items-start gap-3">
-                <Quote
-                  className="w-5 h-5 text-[var(--accent-text)] shrink-0 mt-1"
-                  strokeWidth={1.65}
-                  aria-hidden="true"
-                />
-                <blockquote className="text-base leading-[1.65] font-medium text-[var(--text)]">
-                  “{IDENTITY.quote}”
-                </blockquote>
+        {/* Alternating Directional 2-Column Slide-In on Desktop (-20px / +20px), Upward 12px on Mobile */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-x-clip">
+          <div className="lg:col-span-6 h-full">
+            <ScrollSlideIn direction="left" className="h-full">
+              <div className="exec-card h-full p-5 flex flex-col justify-between gap-3 bg-[var(--raised)]/60">
+                <div className="flex items-start gap-3">
+                  <Quote
+                    className="w-5 h-5 text-[var(--accent-text)] shrink-0 mt-1"
+                    strokeWidth={1.65}
+                    aria-hidden="true"
+                  />
+                  <blockquote className="text-base leading-[1.65] font-medium text-[var(--text)]">
+                    “{IDENTITY.quote}”
+                  </blockquote>
+                </div>
+                <figcaption className="font-mono-data text-xs text-[var(--muted)] pl-8">
+                  — {IDENTITY.quoteAttribution}
+                </figcaption>
               </div>
-              <figcaption className="font-mono-data text-xs text-[var(--muted)] pl-8">
-                — {IDENTITY.quoteAttribution}
-              </figcaption>
-            </div>
-
-            <div className="lg:col-span-6 exec-card p-5 flex items-center">
-              <p className="text-base leading-[1.65] text-[var(--muted)]">
-                <strong className="font-semibold text-[var(--text)]">
-                  Finance Analyst at Comin Asia
-                </strong>{' '}
-                and{' '}
-                <strong className="font-semibold text-[var(--text)]">
-                  Lecturer at IFA
-                </strong>
-                —bridging accounting rigor with Power Platform, SAP Business One, and executive BI
-                across Cambodia and Laos.
-              </p>
-            </div>
+            </ScrollSlideIn>
           </div>
-        </Reveal>
 
-        {/* 3 Razor-Sharp Pillar Cards */}
-        <StaggerGroup
-          staggerDelay={0.06}
-          className="grid grid-cols-1 md:grid-cols-3 gap-4"
-        >
-          {ABOUT_PILLARS.map((pillar) => {
+          <div className="lg:col-span-6 h-full">
+            <ScrollSlideIn direction="right" delayMs={70} className="h-full">
+              <div className="exec-card h-full p-5 flex items-center">
+                <p className="text-base leading-[1.65] text-[var(--muted)]">
+                  <strong className="font-semibold text-[var(--text)]">
+                    Finance Analyst at Comin Asia
+                  </strong>{' '}
+                  and{' '}
+                  <strong className="font-semibold text-[var(--text)]">
+                    Lecturer at IFA
+                  </strong>
+                  —bridging accounting rigor with Power Platform, SAP Business One, and executive BI
+                  across Cambodia and Laos.
+                </p>
+              </div>
+            </ScrollSlideIn>
+          </div>
+        </div>
+
+        {/* 3 Razor-Sharp Pillar Cards with 70ms Stagger (Capped at 280ms) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 overflow-x-clip">
+          {ABOUT_PILLARS.map((pillar, idx) => {
             const Icon = pillar.icon;
             return (
-              <StaggerItem key={pillar.id} className="h-full">
+              <ScrollSlideIn
+                key={pillar.id}
+                delayMs={getCappedStaggerMs(idx)}
+                className="h-full"
+              >
                 <BentoTiltCard maxTiltDeg={1.6} className="h-full p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2.5">
@@ -113,10 +119,10 @@ export function AboutSection() {
                     </p>
                   </div>
                 </BentoTiltCard>
-              </StaggerItem>
+              </ScrollSlideIn>
             );
           })}
-        </StaggerGroup>
+        </div>
       </div>
     </section>
   );

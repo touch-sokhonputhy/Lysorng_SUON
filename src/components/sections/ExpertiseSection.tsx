@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { SKILLS_DATA, TOOLS_STRIP } from '../../data/content';
 import { TECH_ICONS, type TechIconKey } from '../ui/BrandIcons';
 import { EASE_PRODUCT, Reveal, SectionHeading } from '../ui/Primitives';
-import { AnimatedKpiValue, HairlineDivider, ScrollReveal } from '../ui/ScrollReveal';
+import { AnimatedKpiValue, HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 type FilterMode = 'all' | 'finance' | 'engineering';
 
@@ -135,6 +136,7 @@ export function ExpertiseSection() {
         <Reveal>
           <SectionHeading
             id="skills-heading"
+            eyebrow="02 · Capabilities"
             title={SKILLS_DATA.title}
             subtitle="Core finance, BI, and enterprise automation capabilities."
             rightSlot={
@@ -185,14 +187,20 @@ export function ExpertiseSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-            className={`mt-8 grid grid-cols-1 gap-10 lg:gap-14 ${
+            className={`mt-8 grid grid-cols-1 gap-10 lg:gap-14 overflow-x-clip ${
               filter === 'all' ? 'lg:grid-cols-2' : 'lg:grid-cols-1'
             }`}
           >
-            {visibleDisciplines.map((disciplineKey) => {
+            {visibleDisciplines.map((disciplineKey, colIdx) => {
               const group = DISCIPLINES[disciplineKey];
+              const colDirection =
+                filter === 'all' ? (colIdx === 0 ? 'left' : 'right') : 'up';
               return (
-                <div key={disciplineKey}>
+                <ScrollSlideIn
+                  key={disciplineKey}
+                  direction={colDirection}
+                  delayMs={colIdx === 1 ? 70 : 0}
+                >
                   {/* Minimal Column Header */}
                   <div className="flex items-baseline justify-between gap-4 pb-3">
                     <div>
@@ -221,10 +229,10 @@ export function ExpertiseSection() {
                       const isDimmed = activeToolId !== null && !isToolMatched;
 
                       return (
-                        <ScrollReveal
+                        <ScrollSlideIn
                           key={item.id}
                           as="li"
-                          delayMs={idx * 60}
+                          delayMs={getCappedStaggerMs(idx)}
                           className={`group flex items-start justify-between gap-4 py-4 transition-colors duration-200 ${
                             filter !== 'all' ? 'md:border-b md:border-[var(--border)]' : ''
                           } ${
@@ -261,11 +269,11 @@ export function ExpertiseSection() {
                             value={item.metric}
                             className="shrink-0 pt-0.5 text-xs font-semibold text-[var(--accent-text)] whitespace-nowrap"
                           />
-                        </ScrollReveal>
+                        </ScrollSlideIn>
                       );
                     })}
                   </ul>
-                </div>
+                </ScrollSlideIn>
               );
             })}
           </motion.div>

@@ -8,7 +8,8 @@ import {
   splitTextForReveal,
   type ThemeMode,
 } from '../../utils/portfolioLogic';
-import { HairlineDivider, ScrollReveal, type ScrollDirection } from './ScrollReveal';
+import { HairlineDivider } from './ScrollReveal';
+import { ScrollSlideIn, type ScrollDirection } from './ScrollSlideIn';
 
 export const EASE_PRODUCT = [0.22, 1, 0.36, 1] as const;
 
@@ -88,7 +89,7 @@ export function TextReveal({
 }
 
 /* ============================================================================
-   StaggerGroup & StaggerItem — Bi-Directional 60ms Stagger Reveal
+   StaggerGroup & StaggerItem — Bi-Directional 70ms Stagger Reveal
    ============================================================================ */
 interface StaggerGroupProps {
   children: React.ReactNode;
@@ -103,7 +104,7 @@ interface StaggerGroupProps {
 export function StaggerGroup({
   children,
   className = '',
-  staggerDelay = 0.06,
+  staggerDelay = 0.07,
   delayChildren = 0.02,
   as = 'div',
   ariaLabel,
@@ -149,11 +150,11 @@ export function StaggerItem({ children, className = '', as = 'div' }: StaggerIte
   return (
     <MotionTag
       variants={{
-        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: isMobile ? 10 : 14 },
+        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: isMobile ? 12 : 16 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.44, ease: EASE_PRODUCT },
+          transition: { duration: 0.5, ease: EASE_PRODUCT },
         },
       }}
       className={className}
@@ -223,10 +224,11 @@ export function BentoTiltCard({
 }
 
 /* ============================================================================
-   SectionHeading — Clean Executive Title + Masked Text Reveal + Hairline Rule
+   SectionHeading — Eyebrow + 16px Slide-Up Heading + Accent Hairline Divider
    ============================================================================ */
 interface SectionHeadingProps {
   id?: string;
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   rightSlot?: React.ReactNode;
@@ -235,37 +237,36 @@ interface SectionHeadingProps {
 
 export function SectionHeading({
   id,
+  eyebrow,
   title,
   subtitle,
   rightSlot,
   className = '',
 }: SectionHeadingProps) {
-  const reduced = prefersReducedMotion();
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
+          {eyebrow && (
+            <p className="font-mono-data text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-1">
+              {eyebrow}
+            </p>
+          )}
           <h2
             id={id}
             className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--text)]"
           >
-            <TextReveal text={title} mode="words" staggerStep={0.04} />
+            {title}
           </h2>
           {subtitle && (
-            <motion.p
-              initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.12 }}
-              transition={{ duration: 0.42, delay: 0.06, ease: EASE_PRODUCT }}
-              className="mt-1.5 text-base text-[var(--muted)] max-w-[68ch] leading-relaxed"
-            >
+            <p className="mt-1.5 text-base text-[var(--muted)] max-w-[68ch] leading-relaxed">
               {subtitle}
-            </motion.p>
+            </p>
           )}
         </div>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>
-      <HairlineDivider delayMs={60} />
+      <HairlineDivider accent delayMs={70} />
     </div>
   );
 }
@@ -444,7 +445,7 @@ export function MetricCount({ value, suffix = '', className = '' }: MetricCountP
 }
 
 /* ============================================================================
-   Reveal — Bi-Directional Swiss-Style ScrollReveal Wrapper (400–500ms)
+   Reveal — Bi-Directional Executive ScrollSlideIn Wrapper (450–550ms)
    ============================================================================ */
 interface RevealProps {
   children: React.ReactNode;
@@ -455,13 +456,13 @@ interface RevealProps {
 
 export function Reveal({ children, delay = 0, direction = 'up', className = '' }: RevealProps) {
   return (
-    <ScrollReveal
+    <ScrollSlideIn
       delayMs={Math.round(delay * 1000)}
       direction={direction}
       className={className}
     >
       {children}
-    </ScrollReveal>
+    </ScrollSlideIn>
   );
 }
 

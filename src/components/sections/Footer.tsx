@@ -9,6 +9,7 @@ import {
   ROLLOUT_LINKEDIN_URL,
   SEMINAR_LINKEDIN_URL,
 } from '../../data/content';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 interface FooterProps {
   onNavigate: (id: string) => void;
@@ -21,10 +22,14 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
       aria-label="Site footer"
       className="border-t border-[var(--border)] bg-[var(--panel)]/80"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 overflow-x-clip">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Identity Block */}
-          <div className="md:col-span-5 space-y-2.5">
+          <ScrollSlideIn
+            delayMs={getCappedStaggerMs(0)}
+            rootMargin="0px 0px 0px 0px"
+            className="md:col-span-5 space-y-2.5"
+          >
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] bg-[var(--cta-bg)] text-[var(--cta-text)] font-display text-xs font-bold tracking-tight">
                 {IDENTITY.monogram}
@@ -41,10 +46,14 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
             <p className="text-xs sm:text-sm text-[var(--muted)] leading-[1.65] max-w-[44ch]">
               {IDENTITY.heroTitle}. {IDENTITY.credentialsLine}.
             </p>
-          </div>
+          </ScrollSlideIn>
 
           {/* Quick Section Navigation */}
-          <div className="md:col-span-3">
+          <ScrollSlideIn
+            delayMs={getCappedStaggerMs(1)}
+            rootMargin="0px 0px 0px 0px"
+            className="md:col-span-3"
+          >
             <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
               Navigation
             </div>
@@ -63,10 +72,14 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 </a>
               ))}
             </nav>
-          </div>
+          </ScrollSlideIn>
 
           {/* Direct Links & Resources */}
-          <div className="md:col-span-4">
+          <ScrollSlideIn
+            delayMs={getCappedStaggerMs(2)}
+            rootMargin="0px 0px 0px 0px"
+            className="md:col-span-4"
+          >
             <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
               Connect &amp; Resources
             </div>
@@ -130,11 +143,15 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 <span>{IDENTITY.primaryCtaLabel}</span>
               </a>
             </div>
-          </div>
+          </ScrollSlideIn>
         </div>
 
         {/* Bottom Copyright Bar */}
-        <div className="mt-8 pt-5 border-t border-[var(--border)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[11px] text-[var(--muted)]">
+        <ScrollSlideIn
+          delayMs={getCappedStaggerMs(3)}
+          rootMargin="0px 0px 0px 0px"
+          className="mt-8 pt-5 border-t border-[var(--border)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[11px] text-[var(--muted)]"
+        >
           <div className="space-y-0.5">
             <p className="font-mono-data">{FOOTER.copyright}</p>
             <p>{FOOTER.trademarkNote}</p>
@@ -149,7 +166,7 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
             <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
             <span>Back to top</span>
           </button>
-        </div>
+        </ScrollSlideIn>
       </div>
     </footer>
   );

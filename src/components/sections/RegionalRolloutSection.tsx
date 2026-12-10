@@ -25,11 +25,10 @@ import { TECH_ICONS } from '../ui/BrandIcons';
 import {
   EASE_PRODUCT,
   Reveal,
-  StaggerGroup,
-  StaggerItem,
   TextReveal,
 } from '../ui/Primitives';
 import { AnimatedKpiValue, HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 const SHORT_PHOTO_LABELS: Record<string, string> = {
   'enterprise-digital-form-ui': 'Enterprise Portal V3',
@@ -228,6 +227,7 @@ export function RegionalRolloutSection() {
             <div className="px-5 py-4 sm:px-6 border-b border-[var(--border)] bg-[var(--raised)]/65 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-[68ch]">
                 <div className="inline-flex items-center gap-2 font-mono-data text-xs font-semibold tracking-wider text-[var(--accent-text)]">
+                  <span>04 ·</span>
                   <Globe2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>CAMBODIA (KH)</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
@@ -260,13 +260,11 @@ export function RegionalRolloutSection() {
               </a>
             </div>
 
-            <StaggerGroup
-              staggerDelay={0.06}
-              className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] bg-[var(--panel)]"
-            >
-              {REGIONAL_ROLLOUT.kpis.map((kpi) => (
-                <StaggerItem
+            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] bg-[var(--panel)] overflow-x-clip">
+              {REGIONAL_ROLLOUT.kpis.map((kpi, idx) => (
+                <ScrollSlideIn
                   key={kpi.id}
+                  delayMs={getCappedStaggerMs(idx)}
                   className="px-4 py-3.5 hover:bg-[var(--raised)]/40 transition-colors duration-200"
                 >
                   <div className="text-sm sm:text-base font-semibold text-[var(--text)]">
@@ -275,9 +273,9 @@ export function RegionalRolloutSection() {
                   <div className="mt-0.5 text-xs text-[var(--muted)] truncate">
                     {kpi.detail}
                   </div>
-                </StaggerItem>
+                </ScrollSlideIn>
               ))}
-            </StaggerGroup>
+            </div>
 
             {/* Clean Case-Study View Toggle: Finance Digital Form Screenshots + 3D SAP B1 Pipeline */}
             <div className="px-4 sm:px-6 py-2.5 border-t border-[var(--border)] bg-[var(--raised)]/60 flex flex-wrap items-center justify-between gap-2.5">
@@ -664,12 +662,15 @@ export function RegionalRolloutSection() {
             </div>
 
             <div className={`${showBlueprintMobile ? 'block' : 'hidden'} md:block space-y-3.5`}>
-              <div className="flex flex-col lg:flex-row items-stretch gap-2.5 lg:gap-0">
+              <div className="flex flex-col lg:flex-row items-stretch gap-2.5 lg:gap-0 overflow-x-clip">
               {REGIONAL_ROLLOUT.blueprintSteps.map((item, idx) => {
                 const concise = SHORT_BLUEPRINT_LINES[item.step];
                 return (
                   <React.Fragment key={item.step}>
-                    <div className="flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 px-4 py-3.5">
+                    <ScrollSlideIn
+                      delayMs={getCappedStaggerMs(idx)}
+                      className="flex-1 rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 px-4 py-3.5"
+                    >
                       <div className="flex items-center justify-between gap-2 font-mono-data text-xs">
                         <span className="font-semibold text-[var(--accent-text)]">
                           {item.step}
@@ -682,7 +683,7 @@ export function RegionalRolloutSection() {
                       <p className="mt-1 text-sm text-[var(--muted)] leading-relaxed">
                         {concise?.line ?? item.subtitle}
                       </p>
-                    </div>
+                    </ScrollSlideIn>
                     {idx < REGIONAL_ROLLOUT.blueprintSteps.length - 1 && (
                       <HorizontalFlowConnector />
                     )}
@@ -692,10 +693,11 @@ export function RegionalRolloutSection() {
             </div>
 
             {/* Single Horizontal 4-Tool Pipeline */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 overflow-x-clip">
               {REGIONAL_ROLLOUT.architectureStack.map((node, idx) => (
-                <div
+                <ScrollSlideIn
                   key={node.label}
+                  delayMs={getCappedStaggerMs(idx)}
                   className="flex items-center justify-between gap-2 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] px-3 py-2.5"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -721,7 +723,7 @@ export function RegionalRolloutSection() {
                       aria-hidden="true"
                     />
                   )}
-                </div>
+                </ScrollSlideIn>
               ))}
               </div>
             </div>

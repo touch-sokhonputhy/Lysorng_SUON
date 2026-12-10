@@ -120,10 +120,10 @@ export function HeroSection({
           {/* Left: Cohesive Executive Header & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              {/* Unified Executive Portrait + Name + Role Header (Immediate First Paint) */}
+              {/* Unified Executive Portrait + Name + Role Header (Immediate First Paint + Subtle Stagger) */}
               <div
                 data-testid="hero-executive-portrait-card"
-                className="flex items-center gap-4 sm:gap-5"
+                className="hero-stagger-1 flex items-center gap-4 sm:gap-5"
               >
                 {/* Transparent Studio Portrait Over Clean White Studio Frame */}
                 <div
@@ -159,12 +159,12 @@ export function HeroSection({
               </div>
 
               {/* High-Impact Single-Line Positioning (Immediate First Paint, 16px+ body, 1.65 line-height) */}
-              <p className="mt-4 text-base leading-[1.65] text-[var(--muted)] max-w-[44ch]">
+              <p className="hero-stagger-2 mt-4 text-base leading-[1.65] text-[var(--muted)] max-w-[44ch]">
                 Turning complex financial data into automated enterprise systems.
               </p>
 
               {/* Single-Line Credentials & Location Metadata */}
-              <div className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-xs text-[var(--muted)]">
+              <div className="hero-stagger-2 mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-xs text-[var(--muted)]">
                 <span className="inline-flex items-center gap-1.5 text-[var(--text)]">
                   <MapPin className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.location}</span>
@@ -179,7 +179,7 @@ export function HeroSection({
               </div>
 
               {/* Primary CTAs */}
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="hero-stagger-3 mt-5 flex flex-wrap items-center gap-3">
                 <Button variant="primary" size="lg" onClick={onDownloadCv}>
                   <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{IDENTITY.primaryCtaLabel}</span>
@@ -194,7 +194,7 @@ export function HeroSection({
               {/* Compact Quick-Links Row with 44x44px Touch Targets & Descriptive aria-labels */}
               <div
                 data-testid="hero-quick-links"
-                className="mt-4 flex flex-wrap items-center gap-2"
+                className="hero-stagger-3 mt-4 flex flex-wrap items-center gap-2"
               >
                 {SOCIAL_LINKS.map((link) => (
                   <a
@@ -242,7 +242,7 @@ export function HeroSection({
             </div>
 
             {/* Single Clean Core Stack Row */}
-            <div className="mt-6 pt-4 border-t border-[var(--border)]">
+            <div className="hero-stagger-4 mt-6 pt-4 border-t border-[var(--border)]">
               <div className="font-mono-data text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">
                 Core Stack
               </div>
@@ -273,7 +273,7 @@ export function HeroSection({
           </div>
 
           {/* Right: Interactive Power BI Executive Console */}
-          <div className="lg:col-span-7">
+          <div className="hero-stagger-2 lg:col-span-7">
             <HeroReportCanvas theme={theme} />
           </div>
         </div>

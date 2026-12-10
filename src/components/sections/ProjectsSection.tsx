@@ -50,7 +50,8 @@ import {
   SectionHeading,
   SideDrawer,
 } from '../ui/Primitives';
-import { AnimatedKpiValue, HairlineDivider, ScrollReveal } from '../ui/ScrollReveal';
+import { AnimatedKpiValue, HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 interface ProjectsSectionProps {
   theme: ThemeMode;
@@ -394,6 +395,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
         <Reveal>
           <SectionHeading
             id="projects-heading"
+            eyebrow="05 · Case Studies"
             title="Projects"
             subtitle="Credit risk research, SAP automation, and multi-entity BI."
             rightSlot={
@@ -482,72 +484,76 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                   </div>
 
                   <div className="p-5 sm:p-6 space-y-5">
-                    {/* Streamlined 12-Col Bento: Executive Summary + Top 4 KPIs (Left) & Interactive 3D Forecast Console (Right) */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                      <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-                        <p className="text-base leading-relaxed text-[var(--muted)]">
-                          {CONCISE_PROJECT_LINES[project.id] ?? project.summary}
-                        </p>
+                    {/* Streamlined 12-Col Bento: Directional Left/Right Slide-In on Desktop, Upward 12px on Mobile */}
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start overflow-x-clip">
+                      <div className="lg:col-span-5">
+                        <ScrollSlideIn direction="left" className="flex flex-col justify-between gap-4">
+                          <p className="text-base leading-relaxed text-[var(--muted)]">
+                            {CONCISE_PROJECT_LINES[project.id] ?? project.summary}
+                          </p>
 
-                        {/* Top 4 High-Signal KPIs */}
-                        <div className="grid grid-cols-2 gap-2.5">
-                          {FLAGSHIP_TOP_KPIS.map((stat) => (
-                            <div
-                              key={stat.value}
-                              className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-3"
+                          {/* Top 4 High-Signal KPIs */}
+                          <div className="grid grid-cols-2 gap-2.5">
+                            {FLAGSHIP_TOP_KPIS.map((stat) => (
+                              <div
+                                key={stat.value}
+                                className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-3"
+                              >
+                                <div className="text-base font-semibold text-[var(--text)] leading-none">
+                                  <AnimatedKpiValue value={stat.value} />
+                                </div>
+                                <div className="mt-1.5 text-xs text-[var(--muted)] leading-tight">
+                                  {stat.label}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Tech Badges */}
+                          <div className="flex flex-wrap gap-1.5">
+                            {project.tags.map((tag) => (
+                              <TechBadge key={tag} label={tag} />
+                            ))}
+                          </div>
+
+                          {/* Progressive Disclosure Controls */}
+                          <div className="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setShowTechArchitecture((prev) => !prev)}
+                              aria-expanded={showTechArchitecture}
+                              className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                             >
-                              <div className="text-base font-semibold text-[var(--text)] leading-none">
-                                <AnimatedKpiValue value={stat.value} />
-                              </div>
-                              <div className="mt-1.5 text-xs text-[var(--muted)] leading-tight">
-                                {stat.label}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                              <span>
+                                {showTechArchitecture
+                                  ? 'Hide ETL & 14-Ratio Architecture'
+                                  : 'Show Technical ETL & 14-Ratio Architecture'}
+                              </span>
+                              {showTechArchitecture ? (
+                                <ChevronUp className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
+                              )}
+                            </button>
 
-                        {/* Tech Badges */}
-                        <div className="flex flex-wrap gap-1.5">
-                          {project.tags.map((tag) => (
-                            <TechBadge key={tag} label={tag} />
-                          ))}
-                        </div>
-
-                        {/* Progressive Disclosure Controls */}
-                        <div className="pt-2 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setShowTechArchitecture((prev) => !prev)}
-                            aria-expanded={showTechArchitecture}
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
-                          >
-                            <span>
-                              {showTechArchitecture
-                                ? 'Hide ETL & 14-Ratio Architecture'
-                                : 'Show Technical ETL & 14-Ratio Architecture'}
-                            </span>
-                            {showTechArchitecture ? (
-                              <ChevronUp className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
-                            ) : (
-                              <ChevronDown className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
-                            )}
-                          </button>
-
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setSelectedProject(project)}
-                            aria-label={`View case study details for ${project.title}`}
-                          >
-                            <PanelRightOpen className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-                            <span>View case study</span>
-                          </Button>
-                        </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setSelectedProject(project)}
+                              aria-label={`View case study details for ${project.title}`}
+                            >
+                              <PanelRightOpen className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
+                              <span>View case study</span>
+                            </Button>
+                          </div>
+                        </ScrollSlideIn>
                       </div>
 
                       {/* Right Column: Interactive 3D Scenario Surface Console — UNTOUCHED */}
                       <div className="lg:col-span-7">
-                        <ScenarioChartPanel theme={theme} />
+                        <ScrollSlideIn direction="right" delayMs={70}>
+                          <ScenarioChartPanel theme={theme} />
+                        </ScrollSlideIn>
                       </div>
                     </div>
 
@@ -685,7 +691,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
             ))}
 
           {/* Supporting 3-Column Project Grid */}
-          <motion.div layout className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <motion.div layout className="grid grid-cols-1 lg:grid-cols-3 gap-5 overflow-x-clip">
             <AnimatePresence mode="popLayout">
               {visibleProjects
                 .filter((p) => !p.featured)
@@ -700,7 +706,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                     }}
                     className="h-full"
                   >
-                    <ScrollReveal delayMs={idx * 60} className="h-full">
+                    <ScrollSlideIn delayMs={getCappedStaggerMs(idx)} className="h-full">
                     <BentoTiltCard
                       as="article"
                       maxTiltDeg={2.0}
@@ -770,7 +776,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                         </Button>
                       </div>
                     </BentoTiltCard>
-                    </ScrollReveal>
+                    </ScrollSlideIn>
                   </motion.div>
                 ))}
             </AnimatePresence>

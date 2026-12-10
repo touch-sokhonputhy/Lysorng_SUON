@@ -16,12 +16,10 @@ import { RESEARCH, SPEAKING_AND_LEADERSHIP, type PublicationItem } from '../../d
 import {
   BentoTiltCard,
   EASE_PRODUCT,
-  Reveal,
   SectionHeading,
-  StaggerGroup,
-  StaggerItem,
 } from '../ui/Primitives';
 import { HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 interface ResearchSectionProps {
   onNotify: (message: string) => void;
@@ -68,9 +66,10 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
     >
       <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <Reveal>
+        <ScrollSlideIn direction="up">
           <SectionHeading
             id="research-heading"
+            eyebrow="03 · Publications & Speaking"
             title="Research & Speaking"
             subtitle="Peer-reviewed chapters, keynote seminars, and corporate BI enablement."
             rightSlot={
@@ -87,21 +86,22 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
               </a>
             }
           />
-        </Reveal>
+        </ScrollSlideIn>
 
         {/* Balanced 2x2 Bento Grid: 2 Academic Chapters + Featured IFA Seminar + Thought Leadership & Training */}
-        <StaggerGroup
-          staggerDelay={0.06}
-          className="mt-7 grid grid-cols-1 lg:grid-cols-2 gap-4"
-        >
+        <div className="mt-7 grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-x-clip">
           {/* Cards 1 & 2: Peer-Reviewed Book Chapters */}
-          {RESEARCH.papers.map((paper) => {
+          {RESEARCH.papers.map((paper, idx) => {
             const isOpen = Boolean(expandedBibtex[paper.id]);
             const copiedApa = copiedId === `${paper.id}-apa`;
             const copiedBib = copiedId === `${paper.id}-bibtex`;
 
             return (
-              <StaggerItem key={paper.id} className="h-full">
+              <ScrollSlideIn
+                key={paper.id}
+                delayMs={getCappedStaggerMs(idx)}
+                className="h-full"
+              >
                 <BentoTiltCard
                   as="article"
                   maxTiltDeg={1.5}
@@ -235,12 +235,12 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                     </AnimatePresence>
                   </div>
                 </BentoTiltCard>
-              </StaggerItem>
+              </ScrollSlideIn>
             );
           })}
 
           {/* Card 3: Featured IFA Seminar */}
-          <StaggerItem className="h-full">
+          <ScrollSlideIn delayMs={getCappedStaggerMs(2)} className="h-full">
             <BentoTiltCard
               as="article"
               maxTiltDeg={1.5}
@@ -280,10 +280,10 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 </a>
               </div>
             </BentoTiltCard>
-          </StaggerItem>
+          </ScrollSlideIn>
 
           {/* Card 4: Thought Leadership & Corporate BI Enablement */}
-          <StaggerItem className="h-full">
+          <ScrollSlideIn delayMs={getCappedStaggerMs(3)} className="h-full">
             <BentoTiltCard
               as="article"
               maxTiltDeg={1.5}
@@ -328,8 +328,8 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 )}
               </div>
             </BentoTiltCard>
-          </StaggerItem>
-        </StaggerGroup>
+          </ScrollSlideIn>
+        </div>
       </div>
     </section>
   );

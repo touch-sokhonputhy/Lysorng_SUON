@@ -23,7 +23,8 @@ import {
 } from '../../data/content';
 import { computeGanttPercentRange } from '../../utils/portfolioLogic';
 import { EASE_PRODUCT, Reveal, SectionHeading } from '../ui/Primitives';
-import { HairlineDivider, ScrollReveal } from '../ui/ScrollReveal';
+import { HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 const GANTT_YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
 
@@ -73,6 +74,7 @@ export function ExperienceSection() {
         <Reveal>
           <SectionHeading
             id="experience-heading"
+            eyebrow="06 · Career & Credentials"
             title="Experience & Credentials"
             subtitle="Corporate finance, lecturing, education, and certifications."
             rightSlot={
@@ -300,7 +302,7 @@ export function ExperienceSection() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-                    className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+                    className="grid grid-cols-1 lg:grid-cols-3 gap-4 overflow-x-clip"
                   >
                     {EXPERIENCE.professional.map((entry, idx) => {
                       const compactBullets =
@@ -311,7 +313,7 @@ export function ExperienceSection() {
                       );
 
                       return (
-                        <ScrollReveal key={entry.id} delayMs={idx * 60} className="h-full">
+                        <ScrollSlideIn key={entry.id} delayMs={getCappedStaggerMs(idx)} className="h-full">
                         <article
                           className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                         >
@@ -403,7 +405,7 @@ export function ExperienceSection() {
                             )}
                           </div>
                         </article>
-                        </ScrollReveal>
+                        </ScrollSlideIn>
                       );
                     })}
                   </motion.div>
@@ -417,10 +419,10 @@ export function ExperienceSection() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-                    className="grid grid-cols-1 md:grid-cols-2 gap-3.5"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-3.5 overflow-x-clip"
                   >
                     {EXPERIENCE.education.map((entry, idx) => (
-                      <ScrollReveal key={entry.id} delayMs={idx * 60} className="h-full">
+                      <ScrollSlideIn key={entry.id} delayMs={getCappedStaggerMs(idx)} className="h-full">
                       <article
                         className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                       >
@@ -445,7 +447,7 @@ export function ExperienceSection() {
                           </p>
                         )}
                       </article>
-                      </ScrollReveal>
+                      </ScrollSlideIn>
                     ))}
                   </motion.div>
                 )}
@@ -460,9 +462,9 @@ export function ExperienceSection() {
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
                     className="space-y-4"
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 overflow-x-clip">
                       {CERTIFICATIONS.map((cert, idx) => (
-                        <ScrollReveal key={cert.id} delayMs={idx * 60} className="h-full">
+                        <ScrollSlideIn key={cert.id} delayMs={getCappedStaggerMs(idx)} className="h-full">
                         <article
                           className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 flex flex-col justify-between gap-2 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                         >
@@ -484,7 +486,7 @@ export function ExperienceSection() {
                             {cert.detail}
                           </p>
                         </article>
-                        </ScrollReveal>
+                        </ScrollSlideIn>
                       ))}
                     </div>
 
@@ -515,10 +517,10 @@ export function ExperienceSection() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-                    className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+                    className="grid grid-cols-1 lg:grid-cols-3 gap-4 overflow-x-clip"
                   >
                     {CIVIC_LEADERSHIP.map((item, idx) => (
-                      <ScrollReveal key={item.id} delayMs={idx * 60} className="h-full">
+                      <ScrollSlideIn key={item.id} delayMs={getCappedStaggerMs(idx)} className="h-full">
                       <article
                         className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                       >
@@ -544,7 +546,7 @@ export function ExperienceSection() {
                           {item.initiatives.join(' · ')}
                         </div>
                       </article>
-                      </ScrollReveal>
+                      </ScrollSlideIn>
                     ))}
                   </motion.div>
                 )}

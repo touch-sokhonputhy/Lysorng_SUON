@@ -7,10 +7,9 @@ import {
   EASE_PRODUCT,
   Reveal,
   SectionHeading,
-  StaggerGroup,
-  StaggerItem,
 } from '../ui/Primitives';
 import { HairlineDivider } from '../ui/ScrollReveal';
+import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
 export function GallerySection() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -78,18 +77,20 @@ export function GallerySection() {
         <Reveal>
           <SectionHeading
             id="gallery-heading"
+            eyebrow="07 · Milestones"
             title={GALLERY_SECTION.title}
             subtitle="Keynotes, enterprise launches, and international milestones."
           />
         </Reveal>
 
-        {/* Balanced 3-Column Photo Grid with Bento Tilt + Spotlight + Stagger */}
-        <StaggerGroup
-          staggerDelay={0.06}
-          className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5"
-        >
+        {/* Balanced 3-Column Photo Grid with Bento Tilt + 70ms Stagger (Capped at 280ms) */}
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5 overflow-x-clip">
           {GALLERY.map((item, idx) => (
-            <StaggerItem key={item.id} className="h-full">
+            <ScrollSlideIn
+              key={item.id}
+              delayMs={getCappedStaggerMs(idx)}
+              className="h-full"
+            >
               <BentoTiltCard
                 as="article"
                 maxTiltDeg={2.5}
@@ -166,9 +167,9 @@ export function GallerySection() {
                   )}
                 </div>
               </BentoTiltCard>
-            </StaggerItem>
+            </ScrollSlideIn>
           ))}
-        </StaggerGroup>
+        </div>
       </div>
 
       {/* Keyboard-Accessible Lightbox */}
