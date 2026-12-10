@@ -1,58 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="slBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F2942" />
-      <stop offset="55%" stop-color="#091929" />
-      <stop offset="100%" stop-color="#062E22" />
-    </linearGradient>
-    <linearGradient id="slEmerald" x1="12" y1="52" x2="54" y2="12" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#059669" />
-      <stop offset="50%" stop-color="#10B981" />
-      <stop offset="100%" stop-color="#34D399" />
-    </linearGradient>
-    <linearGradient id="slGold" x1="14" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F8FAFC" />
-      <stop offset="100%" stop-color="#CBD5E1" />
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <!-- Dark #0B0D12 rounded square background with subtle Power BI gold border -->
+  <rect width="192" height="192" rx="42" fill="#0B0D12" />
+  <rect x="7" y="7" width="178" height="178" rx="36" stroke="#F2C811" stroke-opacity="0.32" stroke-width="4" />
 
-  <!-- Outer Rounded Executive Emblem -->
-  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#slBg)" stroke="url(#slEmerald)" stroke-width="2.5" />
-  <rect x="6" y="6" width="52" height="52" rx="11.5" stroke="#34D399" stroke-opacity="0.22" stroke-width="1" />
-
-  <!-- Subtle BI Coordinate Grid Lines -->
-  <path d="M12 48H52" stroke="#10B981" stroke-opacity="0.35" stroke-width="1.2" stroke-linecap="round" />
-
-  <!-- Ascending 3D-style BI Analytics Bars (Right Background Accent) -->
-  <rect x="37" y="34" width="3.8" height="13" rx="1.5" fill="#10B981" fill-opacity="0.35" />
-  <rect x="42.5" y="27" width="3.8" height="20" rx="1.5" fill="#10B981" fill-opacity="0.6" />
-  <rect x="48" y="19" width="3.8" height="28" rx="1.5" fill="url(#slEmerald)" />
-
-  <!-- Engineered Geometric 'S' Monogram -->
+  <!-- Bold Power BI yellow #F2C811 "SL" monogram rendered as crisp vector paths (font-independent for Googlebot) -->
   <path
-    d="M28.5 20.5H17.5C15.567 20.5 14 22.067 14 24V27.5C14 29.433 15.567 31 17.5 31H25C26.933 31 28.5 32.567 28.5 34.5V39.5C28.5 41.433 26.933 43 25 43H14"
-    stroke="url(#slGold)"
-    stroke-width="4.2"
+    d="M86 68C86 58.6 76.2 52 63.5 52C49.5 52 40 59.8 40 71C40 81.6 48.2 87.2 61.5 91.5L68.5 93.8C79.2 97.2 86 102.5 86 113.5C86 126.2 75.4 136 60.5 136C45.8 136 37 127.5 37 116"
+    stroke="#F2C811"
+    stroke-width="19"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
-
-  <!-- Engineered Geometric 'L' Monogram interlocked with BI Trend Trajectory -->
   <path
-    d="M34 17V43H49.5"
-    stroke="url(#slEmerald)"
-    stroke-width="4.2"
+    d="M114 53V135H154"
+    stroke="#F2C811"
+    stroke-width="19"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
-
-  <!-- Upward Financial Intelligence Trend Line & Peak Node -->
-  <path
-    d="M15 16L25 12.5L34 15.5L49.5 11.5"
-    stroke="#34D399"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="49.5" cy="11.5" r="2.6" fill="#F8FAFC" stroke="#10B981" stroke-width="1.5" />
 </svg>
