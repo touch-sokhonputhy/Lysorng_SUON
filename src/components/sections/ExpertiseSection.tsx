@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { SKILLS_DATA, TOOLS_STRIP } from '../../data/content';
 import { TECH_ICONS, type TechIconKey } from '../ui/BrandIcons';
 import { EASE_PRODUCT, Reveal, SectionHeading } from '../ui/Primitives';
+import { AnimatedKpiValue, HairlineDivider, ScrollReveal } from '../ui/ScrollReveal';
 
 type FilterMode = 'all' | 'finance' | 'engineering';
 
@@ -127,8 +128,9 @@ export function ExpertiseSection() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="py-12 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -219,9 +221,10 @@ export function ExpertiseSection() {
                       const isDimmed = activeToolId !== null && !isToolMatched;
 
                       return (
-                        <li
+                        <ScrollReveal
                           key={item.id}
-                          data-testid={`skill-bento-pillar-${idx}`}
+                          as="li"
+                          delayMs={idx * 60}
                           className={`group flex items-start justify-between gap-4 py-4 transition-colors duration-200 ${
                             filter !== 'all' ? 'md:border-b md:border-[var(--border)]' : ''
                           } ${
@@ -230,7 +233,10 @@ export function ExpertiseSection() {
                               : ''
                           } ${isDimmed ? 'opacity-35' : 'opacity-100'}`}
                         >
-                          <div className="flex items-start gap-3.5 min-w-0">
+                          <div
+                            data-testid={`skill-bento-pillar-${idx}`}
+                            className="flex items-start gap-3.5 min-w-0"
+                          >
                             <span
                               className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--panel)] text-[var(--muted)] transition-colors duration-200 group-hover:border-[var(--accent-border)] group-hover:text-[var(--skill-brand)]"
                               style={{
@@ -251,10 +257,11 @@ export function ExpertiseSection() {
                             </div>
                           </div>
 
-                          <span className="shrink-0 pt-0.5 font-mono-data text-xs font-semibold tabular-nums text-[var(--accent-text)] whitespace-nowrap">
-                            {item.metric}
-                          </span>
-                        </li>
+                          <AnimatedKpiValue
+                            value={item.metric}
+                            className="shrink-0 pt-0.5 text-xs font-semibold text-[var(--accent-text)] whitespace-nowrap"
+                          />
+                        </ScrollReveal>
                       );
                     })}
                   </ul>

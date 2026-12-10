@@ -7,6 +7,7 @@ import {
   StaggerGroup,
   StaggerItem,
 } from '../ui/Primitives';
+import { HairlineDivider } from '../ui/ScrollReveal';
 
 const ABOUT_PILLARS = [
   {
@@ -40,8 +41,9 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
         <Reveal>
           <SectionHeading id="about-heading" title={ABOUT.title} />
@@ -84,7 +86,7 @@ export function AboutSection() {
 
         {/* 3 Razor-Sharp Pillar Cards */}
         <StaggerGroup
-          staggerDelay={0.05}
+          staggerDelay={0.06}
           className="grid grid-cols-1 md:grid-cols-3 gap-4"
         >
           {ABOUT_PILLARS.map((pillar) => {

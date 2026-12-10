@@ -267,6 +267,18 @@ export default function App() {
         Skip to content
       </a>
 
+      {/* Top Reading Progress Indicator (2px GPU-accelerated scaleX along viewport top edge) */}
+      <div
+        aria-hidden="true"
+        data-testid="top-reading-progress"
+        className="fixed top-0 left-0 right-0 z-50 h-[2px] pointer-events-none bg-transparent"
+      >
+        <div
+          className="h-full w-full origin-left bg-[var(--accent)] will-change-transform transition-colors duration-200"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
+
       <Navbar
         theme={theme}
         onToggleTheme={handleToggleTheme}

@@ -8,8 +8,9 @@ import {
   splitTextForReveal,
   type ThemeMode,
 } from '../../utils/portfolioLogic';
+import { HairlineDivider, ScrollReveal, type ScrollDirection } from './ScrollReveal';
 
-export const EASE_PRODUCT = [0.16, 1, 0.3, 1] as const;
+export const EASE_PRODUCT = [0.22, 1, 0.36, 1] as const;
 
 /* ============================================================================
    TextReveal — Masked Word / Line Slide-Up & Fade Reveal
@@ -87,7 +88,7 @@ export function TextReveal({
 }
 
 /* ============================================================================
-   StaggerGroup & StaggerItem — Scroll-Triggered Progressive Stagger Animation
+   StaggerGroup & StaggerItem — Bi-Directional 60ms Stagger Reveal
    ============================================================================ */
 interface StaggerGroupProps {
   children: React.ReactNode;
@@ -117,7 +118,7 @@ export function StaggerGroup({
       role={role}
       initial={reduced ? 'visible' : 'hidden'}
       whileInView="visible"
-      viewport={{ once: true, amount: 'some' }}
+      viewport={{ once: false, amount: 0.12 }}
       variants={{
         hidden: {},
         visible: {
@@ -142,17 +143,17 @@ interface StaggerItemProps {
 
 export function StaggerItem({ children, className = '', as = 'div' }: StaggerItemProps) {
   const reduced = prefersReducedMotion();
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   const MotionTag = as === 'li' ? motion.li : as === 'article' ? motion.article : motion.div;
 
   return (
     <MotionTag
       variants={{
-        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 14, scale: 0.985 },
+        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: isMobile ? 10 : 14 },
         visible: {
           opacity: 1,
           y: 0,
-          scale: 1,
-          transition: { duration: 0.42, ease: EASE_PRODUCT },
+          transition: { duration: 0.44, ease: EASE_PRODUCT },
         },
       }}
       className={className}
@@ -241,7 +242,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const reduced = prefersReducedMotion();
   return (
-    <div className={`pb-4 border-b border-[var(--border)] ${className}`}>
+    <div className={`space-y-4 ${className}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2
@@ -254,8 +255,8 @@ export function SectionHeading({
             <motion.p
               initial={reduced ? { opacity: 1 } : { opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 'some' }}
-              transition={{ duration: 0.38, delay: 0.08, ease: EASE_PRODUCT }}
+              viewport={{ once: false, amount: 0.12 }}
+              transition={{ duration: 0.42, delay: 0.06, ease: EASE_PRODUCT }}
               className="mt-1.5 text-base text-[var(--muted)] max-w-[68ch] leading-relaxed"
             >
               {subtitle}
@@ -264,6 +265,7 @@ export function SectionHeading({
         </div>
         {rightSlot && <div className="shrink-0">{rightSlot}</div>}
       </div>
+      <HairlineDivider delayMs={60} />
     </div>
   );
 }
@@ -406,7 +408,7 @@ interface MetricCountProps {
 
 export function MetricCount({ value, suffix = '', className = '' }: MetricCountProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const inView = useInView(ref, { once: false, amount: 0.12 });
   const [display, setDisplay] = useState<number>(value);
 
   useEffect(() => {
@@ -415,7 +417,7 @@ export function MetricCount({ value, suffix = '', className = '' }: MetricCountP
       return;
     }
 
-    const duration = 650;
+    const duration = 700;
     const start = performance.now();
     let rafId = 0;
 
@@ -442,26 +444,24 @@ export function MetricCount({ value, suffix = '', className = '' }: MetricCountP
 }
 
 /* ============================================================================
-   Reveal — Restrained <=360ms fade/slide once on scroll
+   Reveal — Bi-Directional Swiss-Style ScrollReveal Wrapper (400–500ms)
    ============================================================================ */
 interface RevealProps {
   children: React.ReactNode;
   delay?: number;
+  direction?: ScrollDirection;
   className?: string;
 }
 
-export function Reveal({ children, delay = 0, className = '' }: RevealProps) {
-  const reduced = prefersReducedMotion();
+export function Reveal({ children, delay = 0, direction = 'up', className = '' }: RevealProps) {
   return (
-    <motion.div
-      initial={reduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.35, delay, ease: EASE_PRODUCT }}
+    <ScrollReveal
+      delayMs={Math.round(delay * 1000)}
+      direction={direction}
       className={className}
     >
       {children}
-    </motion.div>
+    </ScrollReveal>
   );
 }
 

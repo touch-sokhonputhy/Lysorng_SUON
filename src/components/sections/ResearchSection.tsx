@@ -21,6 +21,7 @@ import {
   StaggerGroup,
   StaggerItem,
 } from '../ui/Primitives';
+import { HairlineDivider } from '../ui/ScrollReveal';
 
 interface ResearchSectionProps {
   onNotify: (message: string) => void;
@@ -63,8 +64,9 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
     <section
       id="research"
       aria-labelledby="research-heading"
-      className="py-14 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -141,7 +143,11 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           type="button"
                           onClick={() => copyText(paper, 'apa')}
                           aria-label={`Copy APA citation for ${paper.title}`}
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
+                          className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                            copiedApa
+                              ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                              : 'border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] hover:bg-[var(--panel)] text-[var(--text)]'
+                          }`}
                         >
                           {copiedApa ? (
                             <>
@@ -162,7 +168,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           aria-expanded={isOpen}
                           aria-controls={`bibtex-${paper.id}`}
                           aria-label={`Toggle BibTeX citation for ${paper.title}`}
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
                         >
                           <Code2 className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                           <span>BibTeX</span>

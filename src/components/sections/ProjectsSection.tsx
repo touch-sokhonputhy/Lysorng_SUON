@@ -50,6 +50,7 @@ import {
   SectionHeading,
   SideDrawer,
 } from '../ui/Primitives';
+import { AnimatedKpiValue, HairlineDivider, ScrollReveal } from '../ui/ScrollReveal';
 
 interface ProjectsSectionProps {
   theme: ThemeMode;
@@ -386,8 +387,9 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="py-10 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -494,8 +496,8 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                               key={stat.value}
                               className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3.5 py-3"
                             >
-                              <div className="font-mono-data tabular-nums text-base font-semibold text-[var(--text)] leading-none">
-                                {stat.value}
+                              <div className="text-base font-semibold text-[var(--text)] leading-none">
+                                <AnimatedKpiValue value={stat.value} />
                               </div>
                               <div className="mt-1.5 text-xs text-[var(--muted)] leading-tight">
                                 {stat.label}
@@ -691,16 +693,14 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                   <motion.div
                     key={project.id}
                     layout
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{
                       duration: 0.28,
-                      delay: idx * 0.04,
                       ease: EASE_PRODUCT,
                     }}
                     className="h-full"
                   >
+                    <ScrollReveal delayMs={idx * 60} className="h-full">
                     <BentoTiltCard
                       as="article"
                       maxTiltDeg={2.0}
@@ -736,8 +736,8 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                               key={kpi.label}
                               className="rounded-[6px] border border-[var(--border)] bg-[var(--raised)] px-2.5 py-2 flex flex-col justify-between"
                             >
-                              <div className="font-mono-data tabular-nums text-xs font-semibold text-[var(--text)] leading-snug">
-                                {kpi.value}
+                              <div className="text-xs font-semibold text-[var(--text)] leading-snug">
+                                <AnimatedKpiValue value={kpi.value} />
                               </div>
                               <div className="mt-0.5 text-[10.5px] text-[var(--muted)] leading-tight">
                                 {kpi.label}
@@ -770,6 +770,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                         </Button>
                       </div>
                     </BentoTiltCard>
+                    </ScrollReveal>
                   </motion.div>
                 ))}
             </AnimatePresence>

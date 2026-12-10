@@ -10,6 +10,7 @@ import {
   StaggerGroup,
   StaggerItem,
 } from '../ui/Primitives';
+import { HairlineDivider } from '../ui/ScrollReveal';
 
 export function GallerySection() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -70,8 +71,9 @@ export function GallerySection() {
     <section
       id="gallery"
       aria-labelledby="gallery-heading"
-      className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -83,7 +85,7 @@ export function GallerySection() {
 
         {/* Balanced 3-Column Photo Grid with Bento Tilt + Spotlight + Stagger */}
         <StaggerGroup
-          staggerDelay={0.075}
+          staggerDelay={0.06}
           className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5"
         >
           {GALLERY.map((item, idx) => (

@@ -12,7 +12,7 @@ interface NavbarProps {
   theme: ThemeMode;
   onToggleTheme: (e: React.MouseEvent<HTMLButtonElement>) => void;
   activeSection: string;
-  scrollProgress: number;
+  scrollProgress?: number;
   onNavigate: (id: string) => void;
   onDownloadCv?: () => void;
 }
@@ -21,7 +21,6 @@ export function Navbar({
   theme,
   onToggleTheme,
   activeSection,
-  scrollProgress,
   onNavigate,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -129,13 +128,6 @@ export function Navbar({
     <>
       <header className="sticky top-3 z-40 px-3 sm:px-4 pt-1">
         <div className="relative mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 sm:gap-6 rounded-[12px] border border-[var(--border)] bg-[var(--nav-bg)] px-3.5 sm:px-6 shadow-[var(--shadow-card)] backdrop-blur-md">
-          {/* Subtle Scroll Progress Line */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-0 left-3 right-3 h-[2px] origin-left rounded-full bg-[var(--accent)]"
-            style={{ transform: `scaleX(${scrollProgress})` }}
-          />
-
           {/* Zone 1: Single-line Brand Wordmark with GSAP Entrance Animation */}
           <a
             ref={brandLinkRef}

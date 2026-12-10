@@ -29,6 +29,7 @@ import {
   StaggerItem,
   TextReveal,
 } from '../ui/Primitives';
+import { AnimatedKpiValue, HairlineDivider } from '../ui/ScrollReveal';
 
 const SHORT_PHOTO_LABELS: Record<string, string> = {
   'enterprise-digital-form-ui': 'Enterprise Portal V3',
@@ -217,8 +218,9 @@ export function RegionalRolloutSection() {
     <section
       id="regional-rollout"
       aria-labelledby="regional-rollout-heading"
-      className="py-10 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
         {/* 1. COMPACT EXECUTIVE HEADER & 4 KPI STRIP */}
         <Reveal>
@@ -259,7 +261,7 @@ export function RegionalRolloutSection() {
             </div>
 
             <StaggerGroup
-              staggerDelay={0.04}
+              staggerDelay={0.06}
               className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border)] bg-[var(--panel)]"
             >
               {REGIONAL_ROLLOUT.kpis.map((kpi) => (
@@ -267,8 +269,8 @@ export function RegionalRolloutSection() {
                   key={kpi.id}
                   className="px-4 py-3.5 hover:bg-[var(--raised)]/40 transition-colors duration-200"
                 >
-                  <div className="font-mono-data tabular-nums text-sm sm:text-base font-semibold text-[var(--text)]">
-                    {kpi.value}
+                  <div className="text-sm sm:text-base font-semibold text-[var(--text)]">
+                    <AnimatedKpiValue value={kpi.value} />
                   </div>
                   <div className="mt-0.5 text-xs text-[var(--muted)] truncate">
                     {kpi.detail}

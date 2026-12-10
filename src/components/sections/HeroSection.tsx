@@ -1,5 +1,4 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
   Check,
@@ -17,11 +16,7 @@ import { isPlaceholderUrl, type ThemeMode } from '../../utils/portfolioLogic';
 import { HeroReportCanvas } from '../charts/HeroReportCanvas';
 import { HeroFloatingPolyhedrons } from '../three/HeroFloatingPolyhedrons';
 import { SlBrandLogo, TECH_ICONS } from '../ui/BrandIcons';
-import {
-  Button,
-  EASE_PRODUCT,
-  TextReveal,
-} from '../ui/Primitives';
+import { Button } from '../ui/Primitives';
 
 interface HeroSectionProps {
   theme: ThemeMode;
@@ -36,7 +31,6 @@ export function HeroSection({
   onViewProjects,
   onNotify,
 }: HeroSectionProps) {
-  const reduced = prefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const pointerNdcRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const [portraitError, setPortraitError] = useState(false);
@@ -79,15 +73,6 @@ export function HeroSection({
     }
   }, [onNotify]);
 
-  const enter = (delay: number) =>
-    reduced
-      ? { initial: { opacity: 1 }, animate: { opacity: 1 } }
-      : {
-          initial: { opacity: 0, y: 12 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.42, delay, ease: EASE_PRODUCT },
-        };
-
   return (
     <section
       ref={sectionRef}
@@ -95,7 +80,7 @@ export function HeroSection({
       aria-label="Overview"
       onPointerMove={handleHeroPointerMove}
       onPointerLeave={handleHeroPointerLeave}
-      className="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-18 lg:pt-14 lg:pb-20 border-b border-[var(--border)]"
+      className="relative overflow-x-clip pt-6 pb-10 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-18"
     >
       {/* Clean Subtle Ambient Glow, Architectural Grid & Perimeter 3D Polyhedrons */}
       <div
@@ -135,9 +120,8 @@ export function HeroSection({
           {/* Left: Cohesive Executive Header & Primary Actions */}
           <div className="lg:col-span-5 flex flex-col justify-between">
             <div>
-              {/* Unified Executive Portrait + Name + Role Header (No Duplicate Name/Role) */}
-              <motion.div
-                {...enter(0)}
+              {/* Unified Executive Portrait + Name + Role Header (Immediate First Paint) */}
+              <div
                 data-testid="hero-executive-portrait-card"
                 className="flex items-center gap-4 sm:gap-5"
               >
@@ -166,30 +150,21 @@ export function HeroSection({
                     Finance · BI · SAP B1
                   </p>
                   <h1 className="mt-1 text-[clamp(1.9rem,3.6vw,2.75rem)] font-semibold leading-[1.08] tracking-[-0.03em] text-[var(--text)]">
-                    <TextReveal text={IDENTITY.name} mode="words" delay={0.04} staggerStep={0.05} immediate />
+                    {IDENTITY.name}
                   </h1>
                   <p className="mt-1.5 text-sm font-medium text-[var(--muted)] leading-snug">
                     Finance Data Analyst, Comin Asia · Lecturer, IFA
                   </p>
                 </div>
-              </motion.div>
+              </div>
 
-              {/* High-Impact Single-Line Positioning (16px+ mobile body text, 1.65 line-height) */}
+              {/* High-Impact Single-Line Positioning (Immediate First Paint, 16px+ body, 1.65 line-height) */}
               <p className="mt-4 text-base leading-[1.65] text-[var(--muted)] max-w-[44ch]">
-                <TextReveal
-                  text="Turning complex financial data into automated enterprise systems."
-                  mode="words"
-                  delay={0.1}
-                  staggerStep={0.014}
-                  immediate
-                />
+                Turning complex financial data into automated enterprise systems.
               </p>
 
               {/* Single-Line Credentials & Location Metadata */}
-              <motion.div
-                {...enter(0.16)}
-                className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-xs text-[var(--muted)]"
-              >
+              <div className="mt-4 pt-3.5 border-t border-[var(--border)] flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono-data text-xs text-[var(--muted)]">
                 <span className="inline-flex items-center gap-1.5 text-[var(--text)]">
                   <MapPin className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.location}</span>
@@ -201,13 +176,10 @@ export function HeroSection({
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>BSc SME Management</span>
-              </motion.div>
+              </div>
 
               {/* Primary CTAs */}
-              <motion.div
-                {...enter(0.2)}
-                className="mt-5 flex flex-wrap items-center gap-3"
-              >
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <Button variant="primary" size="lg" onClick={onDownloadCv}>
                   <Download className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   <span>{IDENTITY.primaryCtaLabel}</span>
@@ -217,11 +189,10 @@ export function HeroSection({
                   <span>View Projects</span>
                   <ArrowUpRight className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                 </Button>
-              </motion.div>
+              </div>
 
               {/* Compact Quick-Links Row with 44x44px Touch Targets & Descriptive aria-labels */}
-              <motion.div
-                {...enter(0.24)}
+              <div
                 data-testid="hero-quick-links"
                 className="mt-4 flex flex-wrap items-center gap-2"
               >
@@ -243,7 +214,7 @@ export function HeroSection({
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label={`Copy email address ${IDENTITY.email} to clipboard`}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
                 >
                   {copiedEmail ? (
                     <>
@@ -267,11 +238,11 @@ export function HeroSection({
                   <Phone className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.phoneDisplay}</span>
                 </a>
-              </motion.div>
+              </div>
             </div>
 
             {/* Single Clean Core Stack Row */}
-            <motion.div {...enter(0.28)} className="mt-6 pt-4 border-t border-[var(--border)]">
+            <div className="mt-6 pt-4 border-t border-[var(--border)]">
               <div className="font-mono-data text-[11px] uppercase tracking-wider text-[var(--muted)] mb-2">
                 Core Stack
               </div>
@@ -298,13 +269,13 @@ export function HeroSection({
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </div>
           </div>
 
           {/* Right: Interactive Power BI Executive Console */}
-          <motion.div {...enter(0.12)} className="lg:col-span-7">
+          <div className="lg:col-span-7">
             <HeroReportCanvas theme={theme} />
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

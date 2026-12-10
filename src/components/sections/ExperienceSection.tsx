@@ -23,6 +23,7 @@ import {
 } from '../../data/content';
 import { computeGanttPercentRange } from '../../utils/portfolioLogic';
 import { EASE_PRODUCT, Reveal, SectionHeading } from '../ui/Primitives';
+import { HairlineDivider, ScrollReveal } from '../ui/ScrollReveal';
 
 const GANTT_YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
 
@@ -65,8 +66,9 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="py-10 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -300,7 +302,7 @@ export function ExperienceSection() {
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
                     className="grid grid-cols-1 lg:grid-cols-3 gap-4"
                   >
-                    {EXPERIENCE.professional.map((entry) => {
+                    {EXPERIENCE.professional.map((entry, idx) => {
                       const compactBullets =
                         COMPACT_ROLE_BULLETS[entry.id] ?? entry.highlights?.slice(0, 3) ?? [];
                       const isExpanded = Boolean(expandedRoles[entry.id]);
@@ -309,9 +311,9 @@ export function ExperienceSection() {
                       );
 
                       return (
+                        <ScrollReveal key={entry.id} delayMs={idx * 60} className="h-full">
                         <article
-                          key={entry.id}
-                          className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] transition-colors duration-200"
+                          className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                         >
                           <div>
                             <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
@@ -401,6 +403,7 @@ export function ExperienceSection() {
                             )}
                           </div>
                         </article>
+                        </ScrollReveal>
                       );
                     })}
                   </motion.div>
@@ -416,10 +419,10 @@ export function ExperienceSection() {
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
                     className="grid grid-cols-1 md:grid-cols-2 gap-3.5"
                   >
-                    {EXPERIENCE.education.map((entry) => (
+                    {EXPERIENCE.education.map((entry, idx) => (
+                      <ScrollReveal key={entry.id} delayMs={idx * 60} className="h-full">
                       <article
-                        key={entry.id}
-                        className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 hover:border-[var(--border-strong)] transition-colors"
+                        className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-[10.5px]">
                           <span className="text-[var(--accent-text)] font-semibold">
@@ -442,6 +445,7 @@ export function ExperienceSection() {
                           </p>
                         )}
                       </article>
+                      </ScrollReveal>
                     ))}
                   </motion.div>
                 )}
@@ -457,10 +461,10 @@ export function ExperienceSection() {
                     className="space-y-4"
                   >
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                      {CERTIFICATIONS.map((cert) => (
+                      {CERTIFICATIONS.map((cert, idx) => (
+                        <ScrollReveal key={cert.id} delayMs={idx * 60} className="h-full">
                         <article
-                          key={cert.id}
-                          className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 flex flex-col justify-between gap-2 hover:border-[var(--border-strong)] transition-colors"
+                          className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 flex flex-col justify-between gap-2 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                         >
                           <div>
                             <div className="flex items-center justify-between gap-2 font-mono-data text-[10.5px]">
@@ -480,6 +484,7 @@ export function ExperienceSection() {
                             {cert.detail}
                           </p>
                         </article>
+                        </ScrollReveal>
                       ))}
                     </div>
 
@@ -512,10 +517,10 @@ export function ExperienceSection() {
                     transition={{ duration: 0.2, ease: EASE_PRODUCT }}
                     className="grid grid-cols-1 lg:grid-cols-3 gap-4"
                   >
-                    {CIVIC_LEADERSHIP.map((item) => (
+                    {CIVIC_LEADERSHIP.map((item, idx) => (
+                      <ScrollReveal key={item.id} delayMs={idx * 60} className="h-full">
                       <article
-                        key={item.id}
-                        className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] transition-colors"
+                        className="h-full rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/55 p-4 flex flex-col justify-between gap-3 hover:border-[var(--border-strong)] hover:shadow-[var(--shadow-card)] transition-all duration-200"
                       >
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-1.5 font-mono-data text-[10.5px]">
@@ -539,6 +544,7 @@ export function ExperienceSection() {
                           {item.initiatives.join(' · ')}
                         </div>
                       </article>
+                      </ScrollReveal>
                     ))}
                   </motion.div>
                 )}

@@ -3,6 +3,7 @@ import { Check, Copy, ExternalLink, Linkedin, Mail, Send } from 'lucide-react';
 import { IDENTITY, LINKEDIN_URL } from '../../data/content';
 import { buildMailtoHref, type MailtoComposerInput } from '../../utils/portfolioLogic';
 import { Button, Reveal, SectionHeading } from '../ui/Primitives';
+import { HairlineDivider } from '../ui/ScrollReveal';
 
 interface ContactSectionProps {
   onNotify: (message: string) => void;
@@ -47,8 +48,9 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-12 sm:py-14 border-t border-[var(--border)] scroll-mt-24"
+      className="relative py-10 sm:py-16 scroll-mt-24"
     >
+      <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
@@ -84,7 +86,11 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label={`Copy email address ${IDENTITY.email} to clipboard`}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap ${
+                    copiedEmail
+                      ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                      : 'border-[var(--border-strong)] bg-[var(--raised)] hover:bg-[var(--panel)] text-[var(--text)]'
+                  }`}
                 >
                   {copiedEmail ? (
                     <>
