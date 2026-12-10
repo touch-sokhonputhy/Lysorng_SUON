@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Layers,
   Maximize2,
   PanelRightOpen,
   ShieldCheck,
@@ -37,6 +38,7 @@ import {
   isPlaceholderUrl,
   type ThemeMode,
 } from '../../utils/portfolioLogic';
+import { PowerPlatformPipeline3D } from '../rollout/PowerPlatformPipeline3D';
 import { ScenarioChartPanel } from '../three/ScenarioChartPanel';
 import { TECH_ICONS, TechBadge } from '../ui/BrandIcons';
 import {
@@ -101,12 +103,95 @@ function ProjectTileVisual({
   project,
   theme,
   onZoomScreenshot,
+  onOpen3DPipeline,
 }: {
   project: ProjectItem;
   theme: ThemeMode;
   onZoomScreenshot: (src: string, title: string) => void;
+  onOpen3DPipeline?: () => void;
 }) {
+  const [epcTab, setEpcTab] = useState<'form' | 'divisions'>('form');
   const screenshot = PROJECT_SCREENSHOTS[project.id];
+
+  if (project.id === 'epc-sap-automation') {
+    return (
+      <div className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] overflow-hidden">
+        <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-[var(--border)] bg-[var(--panel)]">
+          <div
+            role="tablist"
+            aria-label="Comin Asia SAP Business One visual view"
+            className="inline-flex items-center gap-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={epcTab === 'form'}
+              onClick={() => setEpcTab('form')}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center px-2.5 rounded-[6px] font-mono-data text-[11px] transition-colors duration-200 cursor-pointer ${
+                epcTab === 'form'
+                  ? 'bg-[var(--raised)] text-[var(--text)] font-semibold border border-[var(--border-strong)]'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              Digital Form V3
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={epcTab === 'divisions'}
+              onClick={() => setEpcTab('divisions')}
+              className={`inline-flex min-h-[44px] min-w-[44px] items-center px-2.5 rounded-[6px] font-mono-data text-[11px] transition-colors duration-200 cursor-pointer ${
+                epcTab === 'divisions'
+                  ? 'bg-[var(--raised)] text-[var(--text)] font-semibold border border-[var(--border-strong)]'
+                  : 'text-[var(--muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              8 Divisions
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpen3DPipeline}
+            aria-label="Open interactive 3D Power Platform and SAP Business One pipeline"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 px-2.5 rounded-[6px] font-mono-data text-[11px] font-semibold text-[var(--accent-text)] bg-[var(--accent-soft)] border border-[var(--accent-border)] hover:bg-[var(--accent)] hover:text-[var(--accent-contrast)] transition-colors duration-200 cursor-pointer shrink-0"
+          >
+            <Layers className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
+            <span>3D Pipeline</span>
+          </button>
+        </div>
+
+        {epcTab === 'form' && screenshot ? (
+          <button
+            type="button"
+            onClick={() => onZoomScreenshot(screenshot, project.title)}
+            aria-label={`Open full-size dashboard preview for ${project.title}`}
+            className="block w-full aspect-[16/9] overflow-hidden cursor-pointer bg-[#F6F8FB] dark:bg-[#0D1626]"
+          >
+            <img
+              src={screenshot}
+              alt={`Dashboard preview for ${project.title}`}
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          </button>
+        ) : (
+          <div className="p-3 space-y-2">
+            <div className="grid grid-cols-2 gap-1.5">
+              {COMIN_ASIA_DIVISIONS.map((div) => (
+                <div
+                  key={div}
+                  className="px-2.5 py-1.5 rounded-[5px] border border-[var(--border)] bg-[var(--panel)] text-xs font-medium text-[var(--text)] leading-snug"
+                >
+                  {div}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   if (screenshot) {
     return (
@@ -138,33 +223,6 @@ function ProjectTileVisual({
             className="w-full h-full object-contain"
           />
         </button>
-      </div>
-    );
-  }
-
-  if (project.id === 'epc-sap-automation') {
-    return (
-      <div className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] overflow-hidden">
-        <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--border)] bg-[var(--panel)]">
-          <span className="font-mono-data text-xs text-[var(--muted)]">
-            comin_asia_epc_architecture
-          </span>
-          <span className="font-mono-data tabular-nums text-xs text-[var(--accent-text)]">
-            36 Forms · 8 Divisions
-          </span>
-        </div>
-        <div className="p-3 space-y-2">
-          <div className="grid grid-cols-2 gap-1.5">
-            {COMIN_ASIA_DIVISIONS.map((div) => (
-              <div
-                key={div}
-                className="px-2.5 py-1.5 rounded-[5px] border border-[var(--border)] bg-[var(--panel)] text-xs font-medium text-[var(--text)] leading-snug"
-              >
-                {div}
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     );
   }
@@ -298,6 +356,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
   const [activeCheckId, setActiveCheckId] =
     useState<(typeof IDENTITY_CHECKS)[number]['id']>('balance-sheet');
   const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string } | null>(null);
+  const [showPipelineModal, setShowPipelineModal] = useState(false);
 
   const visibleProjects = useMemo(
     () => filterProjectsByCategory(PROJECTS, activeCategory),
@@ -327,7 +386,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="py-14 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="py-10 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -476,10 +535,10 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                             variant="ghost"
                             size="sm"
                             onClick={() => setSelectedProject(project)}
-                            aria-label={`Open full details for ${project.title}`}
+                            aria-label={`View case study details for ${project.title}`}
                           >
                             <PanelRightOpen className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-                            <span>Details</span>
+                            <span>View case study</span>
                           </Button>
                         </div>
                       </div>
@@ -667,6 +726,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                           project={project}
                           theme={theme}
                           onZoomScreenshot={(src, title) => setZoomedImage({ src, title })}
+                          onOpen3DPipeline={() => setShowPipelineModal(true)}
                         />
 
                         {/* 3 Compact KPI Blocks */}
@@ -703,10 +763,10 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                           variant="secondary"
                           size="sm"
                           onClick={() => setSelectedProject(project)}
-                          aria-label={`Open full details for ${project.title}`}
+                          aria-label={`View case study details for ${project.title}`}
                         >
                           <PanelRightOpen className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-                          <span>Details</span>
+                          <span>View case study</span>
                         </Button>
                       </div>
                     </BentoTiltCard>
@@ -740,13 +800,37 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                   key={kpi.label}
                   className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)] p-3"
                 >
-                  <div className="font-mono-data text-sm font-semibold text-[var(--text)]">
+                  <div className="font-mono-data tabular-nums text-sm font-semibold text-[var(--text)]">
                     {kpi.value}
                   </div>
                   <div className="mt-1 text-[11px] text-[var(--muted)]">{kpi.label}</div>
                 </div>
               ))}
             </div>
+
+            {selectedProject.id === 'epc-sap-automation' && (
+              <div className="rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] p-3.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[var(--text)]">
+                    Interactive 6-Stage 3D Pipeline
+                  </div>
+                  <div className="mt-0.5 text-xs text-[var(--muted)]">
+                    Explore Paperless Shift → Power Apps → Power Automate → SharePoint → SAP B1 → Power BI
+                  </div>
+                </div>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setSelectedProject(null);
+                    setShowPipelineModal(true);
+                  }}
+                >
+                  <Layers className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  <span>Open 3D Pipeline</span>
+                </Button>
+              </div>
+            )}
 
             <div>
               <h4 className="font-mono-data text-[11px] text-[var(--muted)] mb-3">
@@ -808,6 +892,17 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
         )}
       </SideDrawer>
 
+      {/* Interactive 3D Power Platform & SAP Business One Pipeline Modal */}
+      <Modal
+        open={showPipelineModal}
+        onClose={() => setShowPipelineModal(false)}
+        title="Comin Asia SAP Business One & Power Platform 3D Pipeline"
+        subtitle="6-stage end-to-end digital finance workflow across Cambodia (KH) and Laos (LA)"
+        maxWidthClass="max-w-6xl"
+      >
+        <PowerPlatformPipeline3D theme={theme} />
+      </Modal>
+
       {/* Flagship Research Report Document Viewer Modal */}
       <Modal
         open={Boolean(reportModalProject)}
@@ -833,7 +928,7 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                     href={reportModalProject.report?.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] text-xs font-medium text-[var(--text)] hover:bg-[var(--raised)]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] text-xs font-medium text-[var(--text)] hover:bg-[var(--raised)]"
                   >
                     <span>Open PDF in new tab</span>
                     <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />

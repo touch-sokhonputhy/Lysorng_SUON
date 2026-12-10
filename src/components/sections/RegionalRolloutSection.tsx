@@ -3,9 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Globe2,
+  Layers,
   Maximize2,
   Monitor,
   Pause,
@@ -17,7 +20,7 @@ import {
 import { REGIONAL_ROLLOUT } from '../../data/content';
 import { prefersReducedMotion } from '../../utils/device';
 import { cycleLightboxIndex } from '../../utils/portfolioLogic';
-import { PowerPlatformMotionStage } from '../rollout/PowerPlatformMotionStage';
+import { PowerPlatformPipeline3D } from '../rollout/PowerPlatformPipeline3D';
 import { TECH_ICONS } from '../ui/BrandIcons';
 import {
   EASE_PRODUCT,
@@ -98,6 +101,8 @@ const slideVariants = {
 };
 
 export function RegionalRolloutSection() {
+  const [caseStudyTab, setCaseStudyTab] = useState<'all' | 'pipeline' | 'screenshots'>('all');
+  const [showBlueprintMobile, setShowBlueprintMobile] = useState(false);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
   const [activeSlideIdx, setActiveSlideIdx] = useState(0);
   const [slideDirection, setSlideDirection] = useState(1);
@@ -212,7 +217,7 @@ export function RegionalRolloutSection() {
     <section
       id="regional-rollout"
       aria-labelledby="regional-rollout-heading"
-      className="py-12 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="py-10 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
         {/* 1. COMPACT EXECUTIVE HEADER & 4 KPI STRIP */}
@@ -271,11 +276,50 @@ export function RegionalRolloutSection() {
                 </StaggerItem>
               ))}
             </StaggerGroup>
+
+            {/* Clean Case-Study View Toggle: Finance Digital Form Screenshots + 3D SAP B1 Pipeline */}
+            <div className="px-4 sm:px-6 py-2.5 border-t border-[var(--border)] bg-[var(--raised)]/60 flex flex-wrap items-center justify-between gap-2.5">
+              <span className="font-mono-data text-xs text-[var(--muted)]">
+                Interactive Case Study View
+              </span>
+              <div
+                role="tablist"
+                aria-label="Comin Asia SAP Business One and Laos Finance Transformation case study view"
+                className="inline-flex flex-wrap items-center gap-1 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] p-1"
+              >
+                {[
+                  { id: 'all' as const, label: 'Split View (All)', icon: Globe2 },
+                  { id: 'pipeline' as const, label: '3D SAP B1 Pipeline', icon: Layers },
+                  { id: 'screenshots' as const, label: 'Finance Digital Forms (04)', icon: Monitor },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = caseStudyTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-label={`Switch case study view to ${tab.label}`}
+                      onClick={() => setCaseStudyTab(tab.id)}
+                      className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-1.5 rounded-[6px] text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] font-semibold shadow-xs'
+                          : 'text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--raised)]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </Reveal>
 
         {/* 2. ALL 4 CAPTURES CONSOLIDATED INTO ONE EXECUTIVE CINEMA SHOWCASE FRAME */}
-        {currentPhoto && (
+        {currentPhoto && caseStudyTab !== 'pipeline' && (
           <Reveal delay={0.04}>
             <div
               ref={stageRef}
@@ -595,10 +639,30 @@ export function RegionalRolloutSection() {
           </Reveal>
         )}
 
-        {/* 3. STREAMLINED 3-STEP BLUEPRINT + 4-TOOL STACK */}
+        {/* 3. STREAMLINED 3-STEP BLUEPRINT + 4-TOOL STACK (Collapsible on mobile via View case study toggle) */}
         <Reveal delay={0.05}>
           <div className="exec-card p-4 sm:p-5 space-y-3.5">
-            <div className="flex flex-col lg:flex-row items-stretch gap-2.5 lg:gap-0">
+            <div className="flex items-center justify-between gap-2 md:hidden">
+              <span className="text-xs font-semibold text-[var(--text)]">
+                3-Step Regional Rollout Blueprint &amp; Stack
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowBlueprintMobile((prev) => !prev)}
+                aria-expanded={showBlueprintMobile}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-1.5 rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] text-xs font-medium text-[var(--text)] cursor-pointer transition-colors duration-200"
+              >
+                <span>{showBlueprintMobile ? 'Hide case study' : 'View case study'}</span>
+                {showBlueprintMobile ? (
+                  <ChevronUp className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.7} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            <div className={`${showBlueprintMobile ? 'block' : 'hidden'} md:block space-y-3.5`}>
+              <div className="flex flex-col lg:flex-row items-stretch gap-2.5 lg:gap-0">
               {REGIONAL_ROLLOUT.blueprintSteps.map((item, idx) => {
                 const concise = SHORT_BLUEPRINT_LINES[item.step];
                 return (
@@ -657,14 +721,17 @@ export function RegionalRolloutSection() {
                   )}
                 </div>
               ))}
+              </div>
             </div>
           </div>
         </Reveal>
 
-        {/* 4. INTERACTIVE 6-STAGE 3D POWER PLATFORM PIPELINE MOTION STAGE */}
-        <Reveal delay={0.06}>
-          <PowerPlatformMotionStage />
-        </Reveal>
+        {/* 4. INTERACTIVE 6-STAGE 3D POWER PLATFORM & SAP BUSINESS ONE PIPELINE */}
+        {caseStudyTab !== 'screenshots' && (
+          <Reveal delay={0.06}>
+            <PowerPlatformPipeline3D />
+          </Reveal>
+        )}
 
         {/* 5. MINIMALIST CLOSING QUOTE */}
         <Reveal delay={0.07}>

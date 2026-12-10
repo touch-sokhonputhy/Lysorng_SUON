@@ -276,7 +276,7 @@ export default function App() {
         onDownloadCv={handleDownloadCv}
       />
 
-      <main id="main-content">
+      <main id="main-content" className="pt-3 sm:pt-4">
         <HeroSection
           theme={theme}
           onDownloadCv={handleDownloadCv}

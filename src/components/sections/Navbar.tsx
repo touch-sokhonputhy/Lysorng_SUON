@@ -128,7 +128,7 @@ export function Navbar({
   return (
     <>
       <header className="sticky top-3 z-40 px-3 sm:px-4 pt-1">
-        <div className="relative mx-auto flex h-15 max-w-6xl items-center justify-between gap-6 rounded-[12px] border border-[var(--border)] bg-[var(--nav-bg)] px-4 sm:px-6 shadow-[var(--shadow-card)] backdrop-blur-md">
+        <div className="relative mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 sm:gap-6 rounded-[12px] border border-[var(--border)] bg-[var(--nav-bg)] px-3.5 sm:px-6 shadow-[var(--shadow-card)] backdrop-blur-md">
           {/* Subtle Scroll Progress Line */}
           <div
             aria-hidden="true"
@@ -141,7 +141,7 @@ export function Navbar({
             ref={brandLinkRef}
             href="#top"
             onClick={(e) => handleLinkClick(e, 'top')}
-            className="flex min-h-[44px] items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group rounded-[8px] px-1 transition-colors duration-200"
+            className="flex min-w-0 min-h-[44px] items-center gap-2.5 cursor-pointer group rounded-[8px] px-1 transition-colors duration-200"
             aria-label="Suon Lysorng — Return to top of portfolio"
           >
             <SlBrandLogo
@@ -149,11 +149,11 @@ export function Navbar({
               dataTestId="header-brand-logo-svg"
               className="h-8 w-8 shrink-0 transition-opacity duration-200 group-hover:opacity-90"
             />
-            <div ref={wordmarkRef} className="flex flex-col leading-none">
-              <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)]">
+            <div ref={wordmarkRef} className="min-w-0 flex flex-col leading-none">
+              <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)] truncate">
                 {IDENTITY.name}
               </span>
-              <span className="font-mono-data text-[10px] text-[var(--accent-text)] mt-0.5">
+              <span className="font-mono-data text-[10px] text-[var(--accent-text)] mt-0.5 truncate">
                 FINANCE · BI · SAP B1
               </span>
             </div>

@@ -65,7 +65,7 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="py-14 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
+      className="py-10 sm:py-16 border-t border-[var(--border)] scroll-mt-24"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -380,9 +380,9 @@ export function ExperienceSection() {
                                 type="button"
                                 onClick={() => toggleRoleDetails(entry.id)}
                                 aria-expanded={isExpanded}
-                                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 px-2 rounded-[6px] text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--panel)] cursor-pointer transition-colors duration-200"
+                                className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1 px-2.5 rounded-[6px] text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] hover:bg-[var(--panel)] cursor-pointer transition-colors duration-200"
                               >
-                                <span>{isExpanded ? 'Show less' : 'Show more'}</span>
+                                <span>{isExpanded ? 'Hide case study' : 'View case study'}</span>
                                 {isExpanded ? (
                                   <ChevronUp className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                                 ) : (
