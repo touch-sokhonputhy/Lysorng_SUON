@@ -82,34 +82,12 @@ export function HeroSection({
       onPointerLeave={handleHeroPointerLeave}
       className="relative overflow-x-clip pt-6 pb-10 sm:pt-10 sm:pb-16 lg:pt-12 lg:pb-18"
     >
-      {/* Clean Subtle Ambient Glow, Architectural Grid & Perimeter 3D Polyhedrons */}
+      {/* Subtle Cursor Spotlight & Perimeter 3D Polyhedrons over the Global Architectural Grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden select-none"
       >
         <div data-testid="hero-cursor-spotlight" className="hero-cursor-spotlight" />
-
-        <div
-          className="absolute -top-36 left-1/4 h-[520px] w-[780px] rounded-full opacity-25 blur-3xl"
-          style={{
-            background:
-              theme === 'dark'
-                ? 'radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(15, 41, 66, 0.12) 48%, transparent 75%)'
-                : 'radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(15, 41, 66, 0.06) 48%, transparent 75%)',
-          }}
-        />
-        <div
-          className="absolute -bottom-40 right-10 h-[460px] w-[660px] rounded-full opacity-20 blur-3xl"
-          style={{
-            background:
-              theme === 'dark'
-                ? 'radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(16, 185, 129, 0.08) 50%, transparent 75%)'
-                : 'radial-gradient(circle, rgba(15, 41, 66, 0.08) 0%, rgba(16, 185, 129, 0.06) 50%, transparent 75%)',
-          }}
-        />
-
-        {/* Subtle Architectural Grid */}
-        <div className="absolute inset-0 bi-grid-bg opacity-35 dark:opacity-45" />
 
         {/* Lightweight Interactive 3D Floating Polyhedrons Along Outer Perimeter */}
         <HeroFloatingPolyhedrons theme={theme} pointerNdcRef={pointerNdcRef} />
@@ -203,7 +181,7 @@ export function HeroSection({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Open ${IDENTITY.name}'s ${link.label} profile in a new tab`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] backdrop-blur-md hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                   >
                     <span>{link.label}</span>
                     <ExternalLink className="w-3.5 h-3.5 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
@@ -214,7 +192,7 @@ export function HeroSection({
                   type="button"
                   onClick={handleCopyEmail}
                   aria-label={`Copy email address ${IDENTITY.email} to clipboard`}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] backdrop-blur-md hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
                 >
                   {copiedEmail ? (
                     <>
@@ -233,7 +211,7 @@ export function HeroSection({
                 <a
                   href={IDENTITY.phoneHref}
                   aria-label={`Call ${IDENTITY.name} at ${IDENTITY.phoneDisplay}`}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] backdrop-blur-md hover:border-[var(--accent-border)] hover:bg-[var(--raised)] font-mono-data text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                 >
                   <Phone className="w-3.5 h-3.5 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
                   <span>{IDENTITY.phoneDisplay}</span>
@@ -254,7 +232,7 @@ export function HeroSection({
                   <li key={tool.id}>
                     <div
                       title={`${tool.name} — ${tool.category}`}
-                      className="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-border)] hover:bg-[var(--raised)]/60 transition-colors duration-200"
+                      className="group inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--panel)] backdrop-blur-md hover:border-[var(--accent-border)] hover:bg-[var(--raised)]/60 transition-colors duration-200"
                     >
                       <span
                         className="text-[var(--muted)] transition-colors duration-200 group-hover:text-[var(--brand)] shrink-0 flex items-center"

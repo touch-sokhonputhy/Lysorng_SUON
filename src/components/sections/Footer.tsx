@@ -20,7 +20,7 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
   return (
     <footer
       aria-label="Site footer"
-      className="border-t border-[var(--border)] bg-[var(--panel)]/80"
+      className="border-t border-[var(--border)] bg-[var(--panel)] backdrop-blur-md"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 overflow-x-clip">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">

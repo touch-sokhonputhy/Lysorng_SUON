@@ -9,13 +9,35 @@
 :root {
   /* Light Theme (Default) — Executive Finance & Academic Clarity (WCAG AA/AAA >= 4.5:1) */
   --bg: #F8FAFC;
-  --panel: rgba(255, 255, 255, 0.9);
-  --raised: #F1F5F9;
-  --nav-bg: rgba(255, 255, 255, 0.88);
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
+  --panel: rgba(255, 255, 255, 0.85);
+  --raised: rgba(241, 245, 249, 0.88);
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --border: rgba(226, 232, 240, 0.9);
+  --border-strong: rgba(203, 213, 225, 0.95);
   --text: #0F172A;
   --muted: #475569;
+
+  /* Architectural Grid Background — Executive Light Mode */
+  --arch-canvas: #F8FAFC;
+  --arch-grid-line: rgba(15, 23, 42, 0.045);
+  --arch-glow-tr: radial-gradient(
+    ellipse 70% 65% at 88% 12%,
+    rgba(13, 148, 136, 0.075) 0%,
+    rgba(14, 116, 144, 0.05) 38%,
+    rgba(248, 250, 252, 0) 74%
+  );
+  --arch-glow-bl: radial-gradient(
+    ellipse 72% 68% at 12% 90%,
+    rgba(14, 116, 144, 0.055) 0%,
+    rgba(13, 148, 136, 0.07) 36%,
+    rgba(248, 250, 252, 0) 74%
+  );
+  --arch-diagonal-core: linear-gradient(
+    135deg,
+    rgba(248, 250, 252, 0.16) 0%,
+    rgba(248, 250, 252, 0.34) 50%,
+    rgba(248, 250, 252, 0.16) 100%
+  );
 
   /* Brand & Action Tokens */
   --navy: #0F2942;
@@ -50,15 +72,37 @@
 }
 
 .dark {
-  /* Dark Theme — Deep #0B0D12 Executive Analytics Workspace */
-  --bg: #0B0D12;
-  --panel: #121620;
-  --raised: #181E2C;
-  --nav-bg: rgba(18, 22, 32, 0.88);
-  --border: #222A3A;
-  --border-strong: #334155;
+  /* Dark Theme — Deep Obsidian & Emerald-Teal Executive Analytics Workspace */
+  --bg: #070B0D;
+  --panel: rgba(14, 20, 27, 0.8);
+  --raised: rgba(20, 28, 38, 0.85);
+  --nav-bg: rgba(14, 20, 27, 0.82);
+  --border: rgba(30, 41, 59, 0.8);
+  --border-strong: rgba(51, 65, 85, 0.9);
   --text: #F8FAFC;
   --muted: #94A3B8;
+
+  /* Architectural Grid Background — Obsidian & Emerald-Teal Dark Mode */
+  --arch-canvas: #070B0D;
+  --arch-grid-line: rgba(148, 163, 184, 0.08);
+  --arch-glow-tr: radial-gradient(
+    ellipse 68% 64% at 88% 12%,
+    rgba(13, 148, 136, 0.24) 0%,
+    rgba(20, 83, 83, 0.35) 34%,
+    rgba(11, 13, 18, 0) 74%
+  );
+  --arch-glow-bl: radial-gradient(
+    ellipse 70% 66% at 12% 90%,
+    rgba(20, 83, 83, 0.36) 0%,
+    rgba(13, 148, 136, 0.22) 34%,
+    rgba(7, 11, 13, 0) 74%
+  );
+  --arch-diagonal-core: linear-gradient(
+    135deg,
+    rgba(7, 11, 13, 0.24) 0%,
+    rgba(11, 13, 18, 0.48) 50%,
+    rgba(7, 11, 13, 0.24) 100%
+  );
 
   /* Brand & Action Tokens */
   --navy: #0F2942;
@@ -146,11 +190,71 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Single-elevation card surfaces (bg-white/90 glass in light mode, #121620 in dark mode) */
+/* Fixed Full-Viewport Architectural Grid Background (Pure CSS, Zero Scroll Lag) */
+.arch-bg-root {
+  background-color: var(--arch-canvas);
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arch-bg-glow-tr,
+.arch-bg-glow-bl,
+.arch-bg-diagonal-core {
+  position: absolute;
+  inset: 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arch-bg-glow-tr {
+  background: var(--arch-glow-tr);
+}
+
+.arch-bg-glow-bl {
+  background: var(--arch-glow-bl);
+}
+
+.arch-bg-diagonal-core {
+  background: var(--arch-diagonal-core);
+}
+
+.arch-bg-grid-vignette {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(
+    ellipse 88% 86% at 50% 48%,
+    rgba(0, 0, 0, 0.96) 22%,
+    rgba(0, 0, 0, 0.68) 64%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 88% 86% at 50% 48%,
+    rgba(0, 0, 0, 0.96) 22%,
+    rgba(0, 0, 0, 0.68) 64%,
+    transparent 100%
+  );
+}
+
+.arch-bg-grid {
+  background-image:
+    linear-gradient(to right, var(--arch-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--arch-grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .arch-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(45, 212, 191, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 212, 191, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Single-elevation frosted card surfaces (bg-white/85 in light mode, #0E141B/80 in dark mode) */
 .exec-card,
 .bi-panel {
   background-color: var(--panel);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   border-radius: 12px;
@@ -170,7 +274,8 @@
 
 .exec-sidebar-card {
   background-color: var(--panel);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sidebar);
   border-radius: 14px;
@@ -182,6 +287,8 @@
 .exec-surface,
 .bi-panel-raised {
   background-color: var(--raised);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 10px;
   transition:
@@ -227,6 +334,8 @@
 .spotlight-bento-card {
   position: relative;
   background-color: var(--panel);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   border-radius: 12px;
@@ -458,6 +567,32 @@
   animation: heroSubtleSlideUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
 }
 
+/* Ask Lysorng AI subtle typing indicator dots */
+@keyframes assistantTypingPulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.assistant-typing-dot {
+  animation: assistantTypingPulse 900ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.assistant-typing-dot--2 {
+  animation-delay: 140ms;
+}
+
+.assistant-typing-dot--3 {
+  animation-delay: 280ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -482,6 +617,20 @@
   }
 
   .spotlight-bento-card {
+    transform: none !important;
+  }
+
+  .arch-bg-root,
+  .arch-bg-glow-tr,
+  .arch-bg-glow-bl,
+  .arch-bg-diagonal-core {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .assistant-typing-dot {
+    animation: none !important;
+    opacity: 1 !important;
     transform: none !important;
   }
 }

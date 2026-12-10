@@ -374,38 +374,40 @@ export function PowerPlatformPipeline3D({ theme = 'auto' }: PowerPlatformPipelin
   const pulseX = Math.min(1620, 140 + (activeStage + effectiveProgress / 100) * 296);
   const activeChapter = CHAPTERS[activeStage];
 
-  // Theme-aware tokens matching Executive Light & Dark (#0B0D12)
+  // Theme-aware frosted tokens matching Executive Light & Obsidian Dark
   const t = isDark
     ? {
-        shell: 'bg-[#0B0D12] text-slate-100 border-slate-800 shadow-2xl shadow-black/50',
-        bar: 'bg-[#10141E] border-slate-800',
-        stageBg: 'bg-[#07090E]',
-        title: 'text-white',
-        muted: 'text-slate-400',
-        btnSecondary: 'bg-[#131926] hover:bg-slate-800 text-slate-200 border-slate-700/80',
-        btnGhost: 'bg-[#0B0D12] hover:bg-slate-800 text-slate-300 border-slate-800',
+        shell:
+          'bg-[#0E141B]/80 backdrop-blur-md text-slate-100 border-slate-800/80 shadow-2xl shadow-black/50',
+        bar: 'bg-[#0E141B]/90 border-slate-800/80',
+        stageBg: 'bg-[#070B0D]/85',
+        title: 'text-[#F8FAFC]',
+        muted: 'text-[#94A3B8]',
+        btnSecondary: 'bg-[#131B24] hover:bg-slate-800 text-slate-200 border-slate-700/80',
+        btnGhost: 'bg-[#0B0F15] hover:bg-slate-800 text-slate-300 border-slate-800/80',
         cardInactive:
-          'bg-[#10141E]/90 border-slate-800 opacity-85 hover:opacity-100 hover:border-slate-600',
-        innerBox: 'bg-[#07090E] border-slate-800',
-        innerRow: 'bg-[#10141E] border-slate-800',
-        rowDivider: 'border-slate-800',
+          'bg-[#0E141B]/90 border-slate-800/80 opacity-85 hover:opacity-100 hover:border-slate-600',
+        innerBox: 'bg-[#070B0D] border-slate-800/80',
+        innerRow: 'bg-[#0E141B] border-slate-800/80',
+        rowDivider: 'border-slate-800/80',
         trackBase: '#1e293b',
         barLow: '#334155',
         barEmpty: 'bg-slate-800',
       }
     : {
-        shell: 'bg-white/95 text-[#0F172A] border-slate-200 shadow-xl shadow-slate-200/70',
-        bar: 'bg-slate-50 border-slate-200',
-        stageBg: 'bg-slate-100/80',
+        shell:
+          'bg-white/85 backdrop-blur-md text-[#0F172A] border-slate-200/90 shadow-xl shadow-slate-200/70',
+        bar: 'bg-slate-50/90 border-slate-200/90',
+        stageBg: 'bg-slate-100/75',
         title: 'text-[#0F172A]',
         muted: 'text-[#475569]',
         btnSecondary: 'bg-white hover:bg-slate-100 text-[#0F172A] border-slate-200 shadow-xs',
         btnGhost: 'bg-white hover:bg-slate-100 text-[#475569] border-slate-200',
         cardInactive:
-          'bg-white/95 border-slate-200 opacity-90 hover:opacity-100 hover:border-slate-300 shadow-sm',
-        innerBox: 'bg-slate-50 border-slate-200',
-        innerRow: 'bg-white border-slate-200',
-        rowDivider: 'border-slate-200',
+          'bg-white/95 border-slate-200/90 opacity-90 hover:opacity-100 hover:border-slate-300 shadow-sm',
+        innerBox: 'bg-slate-50 border-slate-200/90',
+        innerRow: 'bg-white border-slate-200/90',
+        rowDivider: 'border-slate-200/90',
         trackBase: '#cbd5e1',
         barLow: '#94a3b8',
         barEmpty: 'bg-slate-200',

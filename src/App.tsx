@@ -19,6 +19,8 @@ import { Navbar } from './components/sections/Navbar';
 import { ProjectsSection } from './components/sections/ProjectsSection';
 import { RegionalRolloutSection } from './components/sections/RegionalRolloutSection';
 import { ResearchSection } from './components/sections/ResearchSection';
+import { ArchitecturalGridBackground } from './components/ui/ArchitecturalGridBackground';
+import { LysorngAssistantWidget } from './components/ui/LysorngAssistantWidget';
 import { Toast } from './components/ui/Primitives';
 
 const SECTION_IDS = [
@@ -262,7 +264,8 @@ export default function App() {
   }, [notify]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
+    <div className="relative isolate min-h-screen text-[var(--text)]">
+      <ArchitecturalGridBackground />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -326,6 +329,8 @@ export default function App() {
           }
         />
       )}
+
+      <LysorngAssistantWidget onNavigate={navigateToSection} />
 
       <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
     </div>
