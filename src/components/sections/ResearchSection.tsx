@@ -115,8 +115,11 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
           />
         </ScrollSlideIn>
 
-        {/* Exact 4 Clean Cards (Zero Duplicates): 2 Papers + Beyond ACAR Seminar + Official IFA Lecturer Profile */}
-        <div className="mt-7 grid grid-cols-1 lg:grid-cols-2 gap-5 overflow-x-clip">
+        {/* Exact 4 Clean Cards (2x2 on Mobile & Desktop): 2 Papers + Beyond ACAR Seminar + Official IFA Lecturer Profile */}
+        <div
+          data-testid="research-grid"
+          className="mt-7 grid grid-cols-2 gap-3 sm:gap-5 overflow-x-clip"
+        >
           {/* Cards 1 & 2: Peer-Reviewed Book Chapters */}
           {RESEARCH.papers.map((paper, idx) => {
             const isOpen = Boolean(expandedBibtex[paper.id]);
@@ -129,30 +132,32 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 delayMs={getCappedStaggerMs(idx)}
                 className="h-full"
               >
-                <article className="exec-card p-5 h-full flex flex-col justify-between gap-4">
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
+                <article className="exec-card p-2.5 sm:p-5 h-full flex flex-col justify-between gap-2.5 sm:gap-4">
+                  <div className="space-y-2 sm:space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 font-mono-data text-[10px] sm:text-xs">
+                      <span className="inline-flex items-center gap-1 sm:gap-1.5 font-semibold text-[var(--accent-text)] truncate">
                         {paper.award ? (
                           <>
-                            <Award className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                            <span>{paper.award.badge} · Editura Universitară</span>
+                            <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                            <span className="truncate">{paper.award.badge}</span>
+                            <span className="hidden sm:inline">· Editura Universitară</span>
                           </>
                         ) : (
                           <>
-                            <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                            <span>Peer-Reviewed Chapter · Editura Universitară</span>
+                            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                            <span className="sm:hidden truncate">Book Chapter</span>
+                            <span className="hidden sm:inline">Peer-Reviewed Chapter · Editura Universitară</span>
                           </>
                         )}
                       </span>
-                      <span className="text-[var(--muted)] tabular-nums">{paper.year}</span>
+                      <span className="text-[var(--muted)] tabular-nums shrink-0">{paper.year}</span>
                     </div>
 
-                    <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
+                    <h3 className="text-xs sm:text-base font-semibold leading-snug text-[var(--text)] line-clamp-2 sm:line-clamp-none">
                       {paper.title}
                     </h3>
 
-                    <p className="text-sm text-[var(--muted)] leading-relaxed">
+                    <p className="hidden sm:block text-sm text-[var(--muted)] leading-relaxed">
                       {paper.award
                         ? `Second Prize · Universitatea Dimitrie Cantemir (${paper.award.date}) · ${paper.award.representation} · ISBN ${paper.isbn}.`
                         : `Published in "${paper.bookTitle}" · Editura Universitară, Romania · ISBN ${paper.isbn}.`}
@@ -173,7 +178,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           })
                         }
                         aria-label="Zoom Second Prize award ceremony photo from Romania International Conference"
-                        className="group relative block w-full aspect-[16/9] overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="group relative block w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <SafeImage
                           src={paper.award.imageSrc}
@@ -183,9 +188,9 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                         />
                         <span
                           aria-hidden="true"
-                          className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
                         >
-                          <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                          <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.7} />
                         </span>
                       </button>
                     )}
@@ -207,7 +212,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           })
                         }
                         aria-label={`Zoom official Editura Universitară publication image for ${paper.title}`}
-                        className="group relative block w-full aspect-[16/9] overflow-hidden rounded-[8px] border border-[var(--border)] bg-white p-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                        className="group relative block w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden rounded-[8px] border border-[var(--border)] bg-white p-1 sm:p-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       >
                         <SafeImage
                           src={paper.coverImageSrc}
@@ -217,22 +222,22 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                         />
                         <span
                           aria-hidden="true"
-                          className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-slate-300 bg-slate-900/80 text-white transition-colors group-hover:bg-slate-900"
+                          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-slate-300 bg-slate-900/80 text-white transition-colors group-hover:bg-slate-900"
                         >
-                          <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                          <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.7} />
                         </span>
                       </button>
                     )}
                   </div>
 
-                  <div className="space-y-3">
-                    <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
+                  <div className="space-y-2.5 sm:space-y-3">
+                    <div className="pt-2.5 sm:pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           onClick={() => copyText(paper, 'apa')}
                           aria-label={`Copy APA citation for ${paper.title}`}
-                          className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border text-xs font-medium transition-all duration-200 cursor-pointer ${
+                          className={`inline-flex min-h-[34px] sm:min-h-[44px] min-w-[36px] sm:min-w-[44px] items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] border text-[11px] sm:text-xs font-medium transition-all duration-200 cursor-pointer ${
                             copiedApa
                               ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
                               : 'border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-[var(--text)]'
@@ -240,13 +245,14 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                         >
                           {copiedApa ? (
                             <>
-                              <Check className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={2} aria-hidden="true" />
+                              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-text)]" strokeWidth={2} aria-hidden="true" />
                               <span>Copied</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
-                              <span>Copy Citation</span>
+                              <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
+                              <span className="sm:hidden">Cite</span>
+                              <span className="hidden sm:inline">Copy Citation</span>
                             </>
                           )}
                         </button>
@@ -257,7 +263,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           aria-expanded={isOpen}
                           aria-controls={`bibtex-${paper.id}`}
                           aria-label={`Toggle BibTeX citation for ${paper.title}`}
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
+                          className="hidden sm:inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                         >
                           <Code2 className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                           <span>BibTeX</span>
@@ -276,11 +282,12 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Open LSi Business School Official Award Post on LinkedIn"
-                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                            className="inline-flex min-h-[34px] sm:min-h-[44px] min-w-[36px] sm:min-w-[44px] items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[11px] sm:text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
                           >
-                            <FaLinkedin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>Official Award Post</span>
-                            <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                            <FaLinkedin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                            <span className="sm:hidden">Award</span>
+                            <span className="hidden sm:inline">Official Award Post</span>
+                            <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                           </a>
                         )}
 
@@ -289,10 +296,12 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           target="_blank"
                           rel="noopener noreferrer"
                           aria-label={`Open DOI link for ${paper.title} in a new tab`}
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                          className={`${
+                            paper.award?.postUrl ? 'hidden sm:inline-flex' : 'inline-flex'
+                          } min-h-[34px] sm:min-h-[44px] min-w-[36px] sm:min-w-[44px] items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] text-[11px] sm:text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer`}
                         >
-                          <span>View DOI</span>
-                          <ExternalLink className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
+                          <span>DOI</span>
+                          <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4" strokeWidth={1.6} aria-hidden="true" />
                         </a>
                       </div>
                     </div>
@@ -305,7 +314,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           animate={{ opacity: 1, height: 'auto' }}
                           exit={{ opacity: 0, height: 0 }}
                           transition={{ duration: 0.2, ease: EASE_PRODUCT }}
-                          className="overflow-hidden"
+                          className="overflow-hidden hidden sm:block"
                         >
                           <div className="rounded-[8px] border border-[var(--border-strong)] bg-[var(--raised)] overflow-hidden">
                             <div className="flex items-center justify-between px-3 py-1 border-b border-[var(--border)] bg-[var(--panel)]">
@@ -348,18 +357,18 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
           <ScrollSlideIn delayMs={getCappedStaggerMs(2)} className="h-full">
             <article
               id="speaking-leadership"
-              className="exec-card p-5 h-full flex flex-col justify-between gap-4 scroll-mt-24"
+              className="exec-card p-2.5 sm:p-5 h-full flex flex-col justify-between gap-2.5 sm:gap-4 scroll-mt-24"
             >
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
-                    <Mic className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                    <span>IFA Seminar · {seminar.date}</span>
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 font-mono-data text-[10px] sm:text-xs">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 font-semibold text-[var(--accent-text)] truncate">
+                    <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <span className="truncate">IFA · {seminar.date}</span>
                   </span>
-                  <span className="text-[var(--muted)]">02:00–05:00 PM</span>
+                  <span className="hidden sm:inline text-[var(--muted)]">02:00–05:00 PM</span>
                 </div>
 
-                <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
+                <h3 className="text-xs sm:text-base font-semibold leading-snug text-[var(--text)] line-clamp-2 sm:line-clamp-none">
                   {seminar.title}
                 </h3>
 
@@ -386,13 +395,13 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                    className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
                   >
-                    <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                    <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.7} />
                   </span>
                 </button>
 
-                <div className="space-y-1 text-sm text-[var(--muted)] leading-relaxed">
+                <div className="hidden sm:block space-y-1 text-sm text-[var(--muted)] leading-relaxed">
                   <div className="inline-flex items-center gap-1.5 font-mono-data text-xs font-medium text-[var(--text)]">
                     <CalendarClock className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
                     <span>{seminar.schedule}</span>
@@ -404,8 +413,8 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-data text-xs text-[var(--muted)]">
+              <div className="pt-2.5 sm:pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <span className="hidden sm:inline font-mono-data text-xs text-[var(--muted)]">
                   Click poster to inspect
                 </span>
                 <a
@@ -413,11 +422,12 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Open LinkedIn announcement for ${seminar.title}`}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[34px] sm:min-h-[44px] min-w-[44px] items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-[11px] sm:text-xs font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer"
                 >
-                  <FaLinkedin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{seminar.externalLabel}</span>
-                  <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                  <FaLinkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                  <span className="sm:hidden">Seminar Post</span>
+                  <span className="hidden sm:inline">{seminar.externalLabel}</span>
+                  <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                 </a>
               </div>
             </article>
@@ -425,17 +435,18 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
 
           {/* Card 4: Official IFA Lecturer Profile (Single Home — Not Duplicated Elsewhere) */}
           <ScrollSlideIn delayMs={getCappedStaggerMs(3)} className="h-full">
-            <article className="exec-card p-5 h-full flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
-                    <GraduationCap className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                    <span>Official IFA Lecturer Profile</span>
+            <article className="exec-card p-2.5 sm:p-5 h-full flex flex-col justify-between gap-2.5 sm:gap-4">
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2 font-mono-data text-[10px] sm:text-xs">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 font-semibold text-[var(--accent-text)] truncate">
+                    <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <span className="sm:hidden truncate">IFA Lecturer</span>
+                    <span className="hidden sm:inline">Official IFA Lecturer Profile</span>
                   </span>
-                  <span className="text-[var(--muted)] tabular-nums">7+ Years Experience</span>
+                  <span className="text-[var(--muted)] tabular-nums shrink-0">7+ Yrs</span>
                 </div>
 
-                <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
+                <h3 className="text-xs sm:text-base font-semibold leading-snug text-[var(--text)] line-clamp-2 sm:line-clamp-none">
                   Power BI, Advanced Excel &amp; Data Analytics — IFA &amp; Corporate Masterclasses
                 </h3>
 
@@ -463,13 +474,13 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                    className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
                   >
-                    <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                    <Maximize2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.7} />
                   </span>
                 </button>
 
-                <p className="text-sm text-[var(--muted)] leading-relaxed">
+                <p className="hidden sm:block text-sm text-[var(--muted)] leading-relaxed">
                   Lead Lecturer at the Institute of Finance and Accounting (IFA) and corporate BI
                   trainer for <strong className="font-semibold text-[var(--text)]">EuroCham Cambodia</strong>,{' '}
                   <strong className="font-semibold text-[var(--text)]">THMDehus</strong>, and{' '}
@@ -478,8 +489,8 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-data text-xs text-[var(--muted)]">
+              <div className="pt-2.5 sm:pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <span className="hidden sm:inline font-mono-data text-xs text-[var(--muted)]">
                   EuroCham · THMDehus · IFA
                 </span>
                 <a
@@ -487,11 +498,12 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Verify Official IFA Lecturer Profile post on LinkedIn"
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                  className="inline-flex min-h-[34px] sm:min-h-[44px] min-w-[44px] items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[11px] sm:text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
                 >
-                  <FaLinkedin className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Official IFA Post</span>
-                  <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                  <FaLinkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
+                  <span className="sm:hidden">IFA Post</span>
+                  <span className="hidden sm:inline">Official IFA Post</span>
+                  <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
                 </a>
               </div>
             </article>

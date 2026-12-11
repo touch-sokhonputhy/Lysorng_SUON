@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
   Briefcase,
+  ChevronDown,
+  ChevronUp,
   ExternalLink,
   GraduationCap,
   Maximize2,
@@ -143,6 +145,7 @@ const ACADEMIC_FOUNDATIONS = [
 export function ExperienceSection() {
   const [trackFilter, setTrackFilter] = useState<ExperienceTrackFilter>('all');
   const [previewModal, setPreviewModal] = useState<CredentialPreview | null>(null);
+  const [showMobileCerts, setShowMobileCerts] = useState(false);
 
   const mofcomCert = CERTIFICATIONS.find((c) => c.id === 'mofcom-data-security-2024');
   const additionalCerts = CERTIFICATIONS.filter((c) => c.id !== 'mofcom-data-security-2024');
@@ -235,117 +238,145 @@ export function ExperienceSection() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-                {WORK_ROLES.map((role, idx) => (
-                  <ScrollSlideIn key={role.id} delayMs={getCappedStaggerMs(idx)} className="h-full">
-                    <article className="exec-card h-full flex flex-col justify-between overflow-hidden hover:border-[var(--border-strong)] transition-colors duration-200">
-                      <div>
-                        {/* Clickable Visual Frame */}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPreviewModal({
-                              src: role.imageSrc,
-                              fallbackSrc: role.fallbackSrc,
-                              alt: role.imageAlt,
-                              title: `${role.title} — ${role.organization}`,
-                              caption: `${role.period} · ${role.location} · ${role.impactLabel}`,
-                              postUrl: role.postUrl,
-                              postLabel: role.postLabel,
-                            })
+              <div
+                data-testid="work-roles-grid"
+                className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-stretch"
+              >
+                {WORK_ROLES.map((role, idx) => {
+                  const isThirdMobileHorizontal = idx === 2;
+                  return (
+                    <ScrollSlideIn
+                      key={role.id}
+                      delayMs={getCappedStaggerMs(idx)}
+                      className={`h-full ${isThirdMobileHorizontal ? 'col-span-2 lg:col-span-1' : ''}`}
+                    >
+                      <article
+                        className={`exec-card h-full flex flex-col justify-between overflow-hidden hover:border-[var(--border-strong)] transition-colors duration-200`}
+                      >
+                        <div
+                          className={
+                            isThirdMobileHorizontal
+                              ? 'grid grid-cols-2 sm:block items-stretch'
+                              : ''
                           }
-                          aria-label={`Inspect photo for ${role.title}`}
-                          className={`group relative block w-full aspect-[16/10] overflow-hidden border-b border-[var(--border)] ${role.imageBackdropClass} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`}
                         >
-                          <SafeImage
-                            src={role.imageSrc}
-                            fallbackSrc={role.fallbackSrc}
-                            alt={role.imageAlt}
-                            className={`w-full h-full ${role.imageFitClass} transition-transform duration-300 group-hover:scale-[1.03]`}
-                            fallbackLabel={role.organization}
-                          />
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-[7px] border border-white/25 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                          {/* Clickable Visual Frame */}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewModal({
+                                src: role.imageSrc,
+                                fallbackSrc: role.fallbackSrc,
+                                alt: role.imageAlt,
+                                title: `${role.title} — ${role.organization}`,
+                                caption: `${role.period} · ${role.location} · ${role.impactLabel}`,
+                                postUrl: role.postUrl,
+                                postLabel: role.postLabel,
+                              })
+                            }
+                            aria-label={`Inspect photo for ${role.title}`}
+                            className={`group relative block w-full ${
+                              isThirdMobileHorizontal
+                                ? 'h-full min-h-[126px] sm:min-h-0 sm:aspect-[16/10] border-r sm:border-r-0 sm:border-b'
+                                : 'aspect-[16/10] border-b'
+                            } overflow-hidden border-[var(--border)] ${role.imageBackdropClass} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`}
                           >
-                            <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.7} />
-                          </span>
-                        </button>
-
-                        {/* Clean Unboxed Metadata & Role Body */}
-                        <div className="p-5 space-y-3">
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono-data text-xs text-[var(--muted)] tabular-nums">
-                            <span className="font-semibold text-[var(--accent-text)]">
-                              {role.period}
+                            <SafeImage
+                              src={role.imageSrc}
+                              fallbackSrc={role.fallbackSrc}
+                              alt={role.imageAlt}
+                              className={`w-full h-full ${role.imageFitClass} transition-transform duration-300 group-hover:scale-[1.03]`}
+                              fallbackLabel={role.organization}
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-white/25 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                            >
+                              <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.7} />
                             </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{role.location}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{role.impactLabel}</span>
-                          </div>
+                          </button>
 
-                          <div>
-                            <h4 className="text-base font-semibold text-[var(--text)] leading-snug text-balance">
-                              {role.title}
-                            </h4>
-                            <p className="mt-1 text-xs font-medium text-[var(--muted)]">
-                              {role.organization}
-                            </p>
-                          </div>
+                          {/* Clean Unboxed Metadata & Role Body */}
+                          <div className="p-2.5 sm:p-5 space-y-1.5 sm:space-y-3 flex flex-col justify-center sm:block">
+                            <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 font-mono-data text-[10px] sm:text-xs text-[var(--muted)] tabular-nums">
+                              <span className="font-semibold text-[var(--accent-text)]">
+                                {role.period}
+                              </span>
+                              <span className="hidden sm:inline" aria-hidden="true">·</span>
+                              <span className="hidden sm:inline">{role.location}</span>
+                              <span className="hidden sm:inline" aria-hidden="true">·</span>
+                              <span className="hidden sm:inline">{role.impactLabel}</span>
+                            </div>
 
-                          <ul className="pt-3 border-t border-[var(--border)] space-y-2">
-                            {role.bullets.map((bullet) => (
-                              <li
-                                key={bullet}
-                                className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[var(--muted)] leading-relaxed"
-                              >
-                                <span
-                                  aria-hidden="true"
-                                  className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]"
-                                />
-                                <span>{bullet}</span>
-                              </li>
-                            ))}
-                          </ul>
+                            <div>
+                              <h4 className="text-xs sm:text-base font-semibold text-[var(--text)] leading-snug line-clamp-2 sm:line-clamp-none">
+                                {role.title}
+                              </h4>
+                              <p className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs font-medium text-[var(--muted)] truncate sm:whitespace-normal">
+                                {role.organization}
+                              </p>
+                              <div className="mt-1 sm:hidden font-mono-data text-[10px] font-semibold text-[var(--accent-text)]">
+                                {role.impactLabel}
+                              </div>
+                            </div>
+
+                            <ul className="hidden sm:block pt-3 border-t border-[var(--border)] space-y-2">
+                              {role.bullets.map((bullet) => (
+                                <li
+                                  key={bullet}
+                                  className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[var(--muted)] leading-relaxed"
+                                >
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--accent)]"
+                                  />
+                                  <span>{bullet}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         </div>
-                      </div>
 
-                      {/* Aligned Action Footer with Direct Post Link */}
-                      <div className="px-5 py-3.5 border-t border-[var(--border)] flex items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPreviewModal({
-                              src: role.imageSrc,
-                              fallbackSrc: role.fallbackSrc,
-                              alt: role.imageAlt,
-                              title: `${role.title} — ${role.organization}`,
-                              caption: `${role.period} · ${role.location} · ${role.impactLabel}`,
-                              postUrl: role.postUrl,
-                              postLabel: role.postLabel,
-                            })
-                          }
-                          className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                        >
-                          <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
-                          <span>Zoom Photo</span>
-                        </button>
+                        {/* Aligned Action Footer with Direct Post Link */}
+                        <div className="px-2.5 py-2 sm:px-5 sm:py-3.5 border-t border-[var(--border)] flex items-center justify-between gap-2 sm:gap-3">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewModal({
+                                src: role.imageSrc,
+                                fallbackSrc: role.fallbackSrc,
+                                alt: role.imageAlt,
+                                title: `${role.title} — ${role.organization}`,
+                                caption: `${role.period} · ${role.location} · ${role.impactLabel}`,
+                                postUrl: role.postUrl,
+                                postLabel: role.postLabel,
+                              })
+                            }
+                            className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                          >
+                            <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
+                            <span>Zoom Photo</span>
+                          </button>
 
-                        <a
-                          href={role.postUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Open LinkedIn post for ${role.title} at ${role.organization}`}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono-data text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          <FaLinkedin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{role.postLabel}</span>
-                          <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                        </a>
-                      </div>
-                    </article>
-                  </ScrollSlideIn>
-                ))}
+                          <a
+                            href={role.postUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open LinkedIn post for ${role.title} at ${role.organization}`}
+                            className="inline-flex min-h-[34px] sm:min-h-[44px] items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono-data text-[11px] sm:text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <FaLinkedin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+                            <span className="sm:hidden">
+                              {role.postLabel === 'Official IFA Post' ? 'IFA Post' : role.postLabel}
+                            </span>
+                            <span className="hidden sm:inline">{role.postLabel}</span>
+                            <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                          </a>
+                        </div>
+                      </article>
+                    </ScrollSlideIn>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -435,18 +466,18 @@ export function ExperienceSection() {
                         </button>
                       </div>
 
-                      <div className="p-5 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2 font-mono-data text-xs text-[var(--muted)] tabular-nums">
+                      <div className="p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 font-mono-data text-[11px] sm:text-xs text-[var(--muted)] tabular-nums">
                           <span className="font-semibold text-[var(--accent-text)]">
                             Mar – Jun 2025
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>Târgu-Mureș, Romania</span>
                         </div>
-                        <h4 className="text-base font-semibold text-[var(--text)] leading-snug">
+                        <h4 className="text-sm sm:text-base font-semibold text-[var(--text)] leading-snug">
                           Erasmus+ Mobility Graduation (EU-Funded)
                         </h4>
-                        <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed line-clamp-2 sm:line-clamp-none">
                           Completed EU-funded Higher Education Mobility at Universitatea Dimitrie
                           Cantemir, graduating with an official Certificate of Participation.
                         </p>
@@ -536,18 +567,18 @@ export function ExperienceSection() {
                         </button>
                       </div>
 
-                      <div className="p-5 space-y-2">
-                        <div className="flex flex-wrap items-center gap-2 font-mono-data text-xs text-[var(--muted)] tabular-nums">
+                      <div className="p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 font-mono-data text-[11px] sm:text-xs text-[var(--muted)] tabular-nums">
                           <span className="font-semibold text-[var(--accent-text)]">
                             May – Jul 2024 · 59 Days
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>Suzuka, Japan</span>
                         </div>
-                        <h4 className="text-base font-semibold text-[var(--text)] leading-snug">
+                        <h4 className="text-sm sm:text-base font-semibold text-[var(--text)] leading-snug">
                           IATSS Forum Japan — 65th Batch Leadership Program
                         </h4>
-                        <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed line-clamp-2 sm:line-clamp-none">
                           Selected ASEAN delegate presenting &ldquo;Project Activities and Outputs&rdquo; on
                           stage; recognized by the IATSS Forum President, Royal Embassy of Cambodia,
                           and RMA Cambodia.
@@ -608,18 +639,18 @@ export function ExperienceSection() {
                           </button>
                         </div>
 
-                        <div className="p-5 space-y-2">
-                          <div className="flex flex-wrap items-center gap-2 font-mono-data text-xs text-[var(--muted)] tabular-nums">
+                        <div className="p-3.5 sm:p-5 space-y-1.5 sm:space-y-2">
+                          <div className="flex flex-wrap items-center gap-2 font-mono-data text-[11px] sm:text-xs text-[var(--muted)] tabular-nums">
                             <span className="font-semibold text-[var(--accent-text)]">
                               Oct 14–18, 2024
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>Cert No. {mofcomCert.certificateNumber}</span>
                           </div>
-                          <h4 className="text-base font-semibold text-[var(--text)] leading-snug">
+                          <h4 className="text-sm sm:text-base font-semibold text-[var(--text)] leading-snug">
                             China MOFCOM — Data Security for Developing Countries
                           </h4>
-                          <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                          <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed line-clamp-2 sm:line-clamp-none">
                             Sponsored by the Ministry of Commerce, People&apos;s Republic of China
                             (China Aid) and organized by the Cyberspace Administration of China.
                           </p>
@@ -727,7 +758,7 @@ export function ExperienceSection() {
           {/* TIER 3: VERIFIED CERTIFICATIONS DIRECTORY — Clean Hairline Rows */}
           {showCredentials && (
             <ScrollSlideIn delayMs={getCappedStaggerMs(2)}>
-              <div className="exec-card p-5 sm:p-6">
+              <div className="exec-card p-4 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
                   <div className="inline-flex items-center gap-2">
                     <Award
@@ -739,16 +770,36 @@ export function ExperienceSection() {
                       Additional Verified Certifications
                     </h3>
                   </div>
-                  <span className="font-mono-data text-xs text-[var(--muted)] tabular-nums">
-                    {additionalCerts.length} Verified Programs
-                  </span>
+
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-data text-xs text-[var(--muted)] tabular-nums">
+                      {additionalCerts.length} Verified Programs
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileCerts((v) => !v)}
+                      aria-expanded={showMobileCerts}
+                      className="sm:hidden inline-flex min-h-[36px] items-center gap-1 rounded-[7px] border border-[var(--border-strong)] bg-[var(--raised)] px-2.5 py-1 font-mono-data text-[11px] font-medium text-[var(--text)] cursor-pointer"
+                    >
+                      <span>{showMobileCerts ? 'Hide' : 'View'}</span>
+                      {showMobileCerts ? (
+                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
-                <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-8 divide-y divide-[var(--border)] md:divide-y-0">
+                <div
+                  className={`${
+                    showMobileCerts ? 'grid' : 'hidden'
+                  } sm:grid mt-2 grid-cols-1 md:grid-cols-2 gap-x-8 divide-y divide-[var(--border)] md:divide-y-0`}
+                >
                   {additionalCerts.map((cert) => (
                     <div
                       key={cert.id}
-                      className="py-3 md:border-b md:border-[var(--border)] flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1"
+                      className="py-2.5 sm:py-3 md:border-b md:border-[var(--border)] flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1"
                     >
                       <div className="min-w-0">
                         <div className="text-xs sm:text-sm font-semibold text-[var(--text)] leading-snug">

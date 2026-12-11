@@ -196,11 +196,14 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                       </div>
                     </div>
 
-                    <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start overflow-x-clip">
-                      <div className="lg:col-span-5 flex flex-col justify-between gap-5">
-                        <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--muted)]">
-                          {bullets.map((line) => (
-                            <li key={line} className="flex items-start gap-2.5">
+                    <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start overflow-x-clip">
+                      <div className="lg:col-span-5 flex flex-col justify-between gap-4 sm:gap-5">
+                        <ul className="space-y-2 sm:space-y-2.5 text-[13.5px] sm:text-sm leading-relaxed text-[var(--muted)]">
+                          {bullets.map((line, bIdx) => (
+                            <li
+                              key={line}
+                              className={`${bIdx > 0 ? 'hidden sm:flex' : 'flex'} items-start gap-2.5`}
+                            >
                               <span
                                 aria-hidden="true"
                                 className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0"
@@ -304,10 +307,13 @@ export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
                               </div>
                             )}
 
-                            {/* Concise 3-Bullet Outcome List */}
-                            <ul className="space-y-2 text-[13.5px] leading-relaxed text-[var(--muted)]">
-                              {bullets.map((line) => (
-                                <li key={line} className="flex items-start gap-2">
+                            {/* Concise Outcome List (Headline Bullet on Mobile, Full 3 Bullets on Desktop) */}
+                            <ul className="space-y-2 text-[13px] sm:text-[13.5px] leading-relaxed text-[var(--muted)]">
+                              {bullets.map((line, bIdx) => (
+                                <li
+                                  key={line}
+                                  className={`${bIdx > 0 ? 'hidden sm:flex' : 'flex'} items-start gap-2`}
+                                >
                                   <span
                                     aria-hidden="true"
                                     className="mt-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0"

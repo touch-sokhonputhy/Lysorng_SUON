@@ -92,11 +92,11 @@ export function AboutSection() {
         </ScrollSlideIn>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch overflow-x-clip">
-          {/* Left: Concise 2-Paragraph Bio + Signature Quote */}
+          {/* Left: Concise Bio + Signature Quote */}
           <div className="lg:col-span-6 h-full">
             <ScrollSlideIn direction="left" className="h-full">
-              <div className="exec-card h-full p-6 flex flex-col justify-between gap-6">
-                <div className="space-y-4 text-[15px] leading-[1.7] text-[var(--muted)]">
+              <div className="exec-card h-full p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-6">
+                <div className="space-y-3 sm:space-y-4 text-sm sm:text-[15px] leading-[1.65] sm:leading-[1.7] text-[var(--muted)]">
                   <p>
                     With{' '}
                     <strong className="font-semibold text-[var(--text)] font-mono-data tabular-nums">
@@ -113,7 +113,7 @@ export function AboutSection() {
                     </strong>
                     .
                   </p>
-                  <p>
+                  <p className="hidden sm:block">
                     Across Cambodia and Laos, my work replaces costly third-party ERP add-ons with
                     in-house{' '}
                     <strong className="font-semibold text-[var(--text)]">
@@ -128,18 +128,18 @@ export function AboutSection() {
                   </p>
                 </div>
 
-                <figure className="pt-5 border-t border-[var(--border)]">
-                  <div className="flex items-start gap-3">
+                <figure className="pt-4 sm:pt-5 border-t border-[var(--border)]">
+                  <div className="flex items-start gap-2.5 sm:gap-3">
                     <Quote
                       className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-1"
                       strokeWidth={1.7}
                       aria-hidden="true"
                     />
-                    <blockquote className="text-sm sm:text-[15px] leading-[1.6] font-medium text-[var(--text)]">
+                    <blockquote className="text-xs sm:text-[15px] leading-[1.6] font-medium text-[var(--text)]">
                       “{IDENTITY.quote}”
                     </blockquote>
                   </div>
-                  <figcaption className="mt-2 pl-7 font-mono-data text-xs text-[var(--muted)]">
+                  <figcaption className="mt-1.5 sm:mt-2 pl-6 sm:pl-7 font-mono-data text-[11px] sm:text-xs text-[var(--muted)]">
                     — {IDENTITY.quoteAttribution}
                   </figcaption>
                 </figure>
@@ -147,36 +147,36 @@ export function AboutSection() {
             </ScrollSlideIn>
           </div>
 
-          {/* Right: Scannable 2-Group Skills & Tools List with Real Brand Icons */}
+          {/* Right: Scannable 2-Group Skills & Tools List with Real Brand Icons (2-Col Tiles on Mobile) */}
           <div id="skills" className="lg:col-span-6 h-full scroll-mt-24">
             <ScrollSlideIn direction="right" delayMs={70} className="h-full">
-              <div className="exec-card h-full p-6 flex flex-col justify-between gap-5">
+              <div className="exec-card h-full p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5">
                 {SKILL_GROUPS.map((group, groupIdx) => (
                   <div
                     key={group.id}
-                    className={groupIdx > 0 ? 'pt-5 border-t border-[var(--border)]' : ''}
+                    className={groupIdx > 0 ? 'pt-4 sm:pt-5 border-t border-[var(--border)]' : ''}
                   >
-                    <h3 className="font-mono-data text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-3">
+                    <h3 className="font-mono-data text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-2.5 sm:mb-3">
                       {group.title}
                     </h3>
-                    <ul className="divide-y divide-[var(--border)]">
+                    <ul className="grid grid-cols-2 sm:block gap-2 sm:gap-0 sm:divide-y sm:divide-[var(--border)]">
                       {group.items.map((item) => (
                         <li
                           key={item.name}
-                          className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3"
+                          className="rounded-[8px] border border-[var(--border)] bg-[var(--raised)]/60 p-2 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:py-2.5 sm:first:pt-0 sm:last:pb-0 flex items-center sm:items-start gap-2 sm:gap-3"
                         >
                           <span
-                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[var(--border)] bg-[var(--raised)]"
+                            className="sm:mt-0.5 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-[7px] border border-[var(--border)] bg-[var(--panel)] sm:bg-[var(--raised)]"
                             style={{ color: item.brandColor }}
                             aria-hidden="true"
                           >
-                            {TECH_ICONS[item.iconKey].render('w-4 h-4')}
+                            {TECH_ICONS[item.iconKey].render('w-3.5 h-3.5 sm:w-4 sm:h-4')}
                           </span>
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-[var(--text)] leading-snug">
+                            <div className="text-xs sm:text-sm font-semibold text-[var(--text)] leading-snug truncate sm:whitespace-normal">
                               {item.name}
                             </div>
-                            <p className="text-xs text-[var(--muted)] leading-relaxed mt-0.5">
+                            <p className="hidden sm:block text-xs text-[var(--muted)] leading-relaxed mt-0.5">
                               {item.scope}
                             </p>
                           </div>
