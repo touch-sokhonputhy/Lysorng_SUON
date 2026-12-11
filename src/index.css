@@ -7,30 +7,30 @@
    ============================================================================ */
 
 :root {
-  /* Executive Light Theme (Default) — Pure White #FFFFFF Cards on Crisp #F8FAFC Canvas (WCAG AA >= 4.5:1) */
-  --bg: #F8FAFC;
-  --panel: #FFFFFF;
-  --raised: #F8FAFC;
-  --nav-bg: rgba(255, 255, 255, 0.92);
-  --border: #E2E8F0;
-  --border-strong: #CBD5E1;
+  /* Executive Light Theme (Default) — Calm Soft Green Canvas (#DFEEE6) & Tinted Sage Surfaces (WCAG AA >= 4.5:1) */
+  --bg: #DFEEE6;
+  --panel: #F2F9F5;
+  --raised: #E5F2EB;
+  --nav-bg: rgba(232, 245, 238, 0.92);
+  --border: #BDD8C9;
+  --border-strong: #95BFA9;
   --text: #0F172A;
-  --muted: #475569;
+  --muted: #334155;
 
-  /* Living Architectural Grid Background — Executive Light Mode (~4.5–5.5% grid opacity) */
-  --arch-canvas: #F8FAFC;
-  --arch-grid-line: rgba(15, 23, 42, 0.05);
-  --arch-signal-primary: rgba(15, 118, 110, 0.34);
-  --arch-signal-secondary: rgba(15, 41, 66, 0.24);
+  /* Living Architectural Grid Background — Soft Green Calm Contrast (~10.5% slate-emerald grid) */
+  --arch-canvas: #DFEEE6;
+  --arch-grid-line: rgba(15, 78, 60, 0.105);
+  --arch-signal-primary: rgba(15, 118, 110, 0.42);
+  --arch-signal-secondary: rgba(15, 41, 66, 0.28);
   --arch-glow-tr: radial-gradient(
     ellipse 64% 58% at 88% 8%,
-    rgba(15, 118, 110, 0.05) 0%,
-    rgba(248, 250, 252, 0) 70%
+    rgba(16, 185, 129, 0.14) 0%,
+    rgba(223, 238, 230, 0) 72%
   );
   --arch-glow-bl: radial-gradient(
     ellipse 64% 58% at 10% 92%,
-    rgba(15, 41, 66, 0.04) 0%,
-    rgba(248, 250, 252, 0) 70%
+    rgba(15, 118, 110, 0.11) 0%,
+    rgba(223, 238, 230, 0) 72%
   );
 
   /* Brand & Action Tokens */
@@ -40,23 +40,23 @@
   --cta-hover: #173B5E;
   --cta-text: #FFFFFF;
 
-  /* Restrained Executive Emerald Accent (>= 4.5:1 on white) */
+  /* Restrained Executive Emerald Accent (>= 4.5:1 on soft green surfaces) */
   --accent: #0F766E;
-  --accent-text: #0F766E;
+  --accent-text: #0B5E57;
   --accent-contrast: #FFFFFF;
-  --accent-soft: rgba(15, 118, 110, 0.08);
-  --accent-border: rgba(15, 118, 110, 0.28);
+  --accent-soft: rgba(15, 118, 110, 0.11);
+  --accent-border: rgba(15, 118, 110, 0.34);
 
   /* Chart Data Palette */
   --data-navy: #0F2942;
   --data-emerald: #0F766E;
   --data-green: #047857;
   --data-blue: #1D4ED8;
-  --data-slate: #475569;
+  --data-slate: #334155;
   --data-coral: #BE123C;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.08);
-  --shadow-sidebar: 0 2px 6px rgba(15, 23, 42, 0.05), 0 14px 32px -16px rgba(15, 23, 42, 0.11);
+  --shadow-card: 0 1px 2px rgba(15, 46, 36, 0.05), 0 6px 20px -12px rgba(15, 46, 36, 0.11);
+  --shadow-sidebar: 0 2px 6px rgba(15, 46, 36, 0.06), 0 14px 32px -16px rgba(15, 46, 36, 0.14);
 
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -542,9 +542,9 @@
 .theme-bloom-wave--light {
   background: radial-gradient(
     circle,
-    rgba(248, 250, 252, 0.48) 0%,
-    rgba(56, 189, 248, 0.2) 45%,
-    rgba(15, 118, 110, 0.24) 68%,
+    rgba(223, 238, 230, 0.56) 0%,
+    rgba(16, 185, 129, 0.22) 45%,
+    rgba(15, 118, 110, 0.26) 68%,
     transparent 76%
   );
 }
