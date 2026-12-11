@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import Lenis from 'lenis';
-import { CV_URL } from './data/content';
+import { CV_URL, type ProjectCategory } from './data/content';
 import { prefersReducedMotion } from './utils/device';
 import {
   isPlaceholderUrl,
@@ -49,6 +49,7 @@ export default function App() {
   });
 
   const [activeSection, setActiveSection] = useState<string>('top');
+  const [projectCategory, setProjectCategory] = useState<ProjectCategory>('All');
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [themeBloom, setThemeBloom] = useState<{
@@ -301,8 +302,18 @@ export default function App() {
           onViewProjects={() => navigateToSection('projects')}
           onNotify={notify}
         />
-        <AboutSection />
-        <ProjectsSection theme={theme} onNotify={notify} />
+        <AboutSection
+          onSelectProjectCategory={(category) => {
+            setProjectCategory(category);
+            navigateToSection('projects');
+          }}
+        />
+        <ProjectsSection
+          theme={theme}
+          onNotify={notify}
+          activeCategory={projectCategory}
+          onCategoryChange={setProjectCategory}
+        />
         <RegionalRolloutSection theme={theme} />
         <ResearchSection onNotify={notify} />
         <ExperienceSection />

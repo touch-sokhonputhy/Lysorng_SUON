@@ -39,6 +39,8 @@ import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 interface ProjectsSectionProps {
   theme: ThemeMode;
   onNotify: (message: string) => void;
+  activeCategory?: ProjectCategory;
+  onCategoryChange?: (category: ProjectCategory) => void;
 }
 
 const CARD_BULLETS: Record<string, string[]> = {
@@ -64,8 +66,18 @@ const CARD_BULLETS: Record<string, string[]> = {
   ],
 };
 
-export function ProjectsSection({ theme, onNotify }: ProjectsSectionProps) {
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
+export function ProjectsSection({
+  theme,
+  onNotify,
+  activeCategory: controlledCategory,
+  onCategoryChange,
+}: ProjectsSectionProps) {
+  const [internalCategory, setInternalCategory] = useState<ProjectCategory>('All');
+  const activeCategory = controlledCategory ?? internalCategory;
+  const setActiveCategory = (category: ProjectCategory) => {
+    setInternalCategory(category);
+    onCategoryChange?.(category);
+  };
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [reportModalProject, setReportModalProject] = useState<ProjectItem | null>(null);
   const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string } | null>(null);

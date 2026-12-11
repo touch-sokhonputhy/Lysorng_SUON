@@ -1,19 +1,27 @@
 import React from 'react';
 import { SiPython, SiSap } from 'react-icons/si';
 import { PiMicrosoftExcelLogoFill } from 'react-icons/pi';
-import { FaMicrosoft } from 'react-icons/fa6';
+import { FaMicrosoft, FaScaleBalanced } from 'react-icons/fa6';
 import { TbSql } from 'react-icons/tb';
 import {
   BarChart3,
   Calculator,
+  CalendarClock,
+  Coins,
   Database,
   FileSpreadsheet,
   FolderKanban,
+  GraduationCap,
+  Landmark,
   Layers,
+  Network,
+  Presentation,
+  ShieldAlert,
   ShieldCheck,
   TrendingUp,
   Workflow,
 } from 'lucide-react';
+import type { SkillMarqueeIconId } from '../../data/skillMarquee';
 
 export type TechIconKey =
   | 'power-bi'
@@ -337,4 +345,114 @@ export function SlBrandLogo({
     </svg>
   );
 }
+
+/**
+ * Full-color 18x18 official brand and financial domain SVG icons for the dual-row skill marquee.
+ */
+export function SkillMarqueeIcon({
+  id,
+  className = 'w-[18px] h-[18px] shrink-0',
+}: {
+  id: SkillMarqueeIconId;
+  className?: string;
+}) {
+  switch (id) {
+    case 'power-bi':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <rect x="3" y="11" width="4.5" height="10" rx="1.2" fill="#C88A04" />
+          <rect x="9.75" y="7" width="4.5" height="14" rx="1.2" fill="#E6AD10" />
+          <rect x="16.5" y="3" width="4.5" height="18" rx="1.2" fill="#F2C811" />
+        </svg>
+      );
+    case 'advanced-excel':
+      return <PiMicrosoftExcelLogoFill className={className} aria-hidden="true" />;
+    case 'dax-power-query':
+      return <Calculator className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'star-schema':
+      return <Network className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'python-etl':
+      return <SiPython className={className} aria-hidden="true" />;
+    case 'power-apps':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M12 2.5L21 12L12 21.5L3 12L12 2.5Z"
+            fill="currentColor"
+            fillOpacity="0.18"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M12 7L17 12L12 17L7 12L12 7Z"
+            fill="currentColor"
+          />
+        </svg>
+      );
+    case 'power-automate':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <path
+            d="M3.5 6.5H13.2L19.5 12L13.2 17.5H3.5L9.8 12L3.5 6.5Z"
+            fill="currentColor"
+          />
+          <path
+            d="M11 6.5H15.5L21.5 12L15.5 17.5H11L17 12L11 6.5Z"
+            fill="currentColor"
+            fillOpacity="0.45"
+          />
+        </svg>
+      );
+    case 'sharepoint':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+          <circle cx="11.5" cy="9.5" r="5.5" fill="currentColor" />
+          <circle cx="16.5" cy="14" r="4.2" fill="currentColor" fillOpacity="0.72" />
+          <circle cx="9.5" cy="16.5" r="3.6" fill="currentColor" fillOpacity="0.52" />
+          <rect
+            x="2.5"
+            y="7.5"
+            width="9"
+            height="9"
+            rx="2"
+            fill="#FFFFFF"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M5.6 13.7C5.6 14.3 6.2 14.7 7 14.7C7.9 14.7 8.4 14.2 8.4 13.5C8.4 12.1 5.7 12.4 5.7 10.9C5.7 10.2 6.3 9.7 7.1 9.7C7.8 9.7 8.3 10 8.5 10.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'sap-b1':
+      return <SiSap className="w-[22px] h-[18px] shrink-0" aria-hidden="true" />;
+    case 'sap-sql':
+      return <Database className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'financial-modeling':
+      return <FileSpreadsheet className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case '14-ratios':
+      return <FaScaleBalanced className={className} aria-hidden="true" />;
+    case 'credit-risk':
+      return <ShieldAlert className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'scenario-analysis':
+      return <TrendingUp className={className} strokeWidth={1.9} aria-hidden="true" />;
+    case 'pl-bs':
+      return <Landmark className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'ar-ap-aging':
+      return <CalendarClock className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'cfo-cba':
+      return <Coins className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'kpi-storytelling':
+      return <Presentation className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'data-security':
+      return <ShieldCheck className={className} strokeWidth={1.85} aria-hidden="true" />;
+    case 'acca-fia':
+      return <GraduationCap className={className} strokeWidth={1.85} aria-hidden="true" />;
+  }
+}
+
 

@@ -678,6 +678,80 @@
   animation-delay: 280ms;
 }
 
+/* ============================================================================
+   Dual-Row Infinite Skill & Stack Marquee (GPU-Accelerated, 0-Jump Seam)
+   ============================================================================ */
+@keyframes skillMarqueeScrollLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes skillMarqueeScrollRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.skill-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 10%,
+    black 90%,
+    transparent 100%
+  );
+}
+
+.skill-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.skill-marquee-segment {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+  flex-shrink: 0;
+}
+
+.skill-marquee-row--rtl .skill-marquee-track {
+  animation: skillMarqueeScrollLeft 32s linear infinite;
+}
+
+.skill-marquee-row--ltr .skill-marquee-track {
+  animation: skillMarqueeScrollRight 38s linear infinite;
+}
+
+.skill-marquee-row:hover .skill-marquee-track,
+.skill-marquee-row:focus-within .skill-marquee-track {
+  animation-play-state: paused;
+}
+
+.skill-pill-icon {
+  color: var(--skill-icon-light);
+}
+
+.dark .skill-pill-icon {
+  color: var(--skill-icon-dark);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -725,6 +799,32 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .skill-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow: visible;
+  }
+
+  .skill-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .skill-marquee-segment {
+    width: 100%;
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .skill-marquee-duplicate {
+    display: none !important;
   }
 }
 

@@ -22,6 +22,12 @@ import {
   verifyContentIntegrity,
 } from './portfolioLogic';
 import {
+  ALL_SKILL_MARQUEE_ITEMS,
+  findSkillMarqueeItemById,
+  SKILL_MARQUEE_ROW_1,
+  SKILL_MARQUEE_ROW_2,
+} from '../data/skillMarquee';
+import {
   CERTIFICATIONS,
   CERTIFICATIONS_HONORS,
   CV_URL,
@@ -294,6 +300,29 @@ test('Hero 3D floating polyhedron specs and frame state react to pointer depth a
     'positive pointer X should tilt polyhedron Y rotation'
   );
 });
+
+test('dual-row skill marquee contains 20 unique verified BI, Power Platform, SAP B1, and Finance skills', () => {
+  assert.equal(SKILL_MARQUEE_ROW_1.length, 10);
+  assert.equal(SKILL_MARQUEE_ROW_2.length, 10);
+  assert.equal(ALL_SKILL_MARQUEE_ITEMS.length, 20);
+
+  const uniqueIds = new Set(ALL_SKILL_MARQUEE_ITEMS.map((item) => item.id));
+  assert.equal(uniqueIds.size, 20);
+
+  const forbidden = /\b(react|figma|photoshop|illustrator|tailwind|vue|angular|next\.js)\b/i;
+  for (const item of ALL_SKILL_MARQUEE_ITEMS) {
+    assert.equal(forbidden.test(item.label), false, `Unexpected non-domain tool: ${item.label}`);
+    assert.match(item.lightColor, /^#[0-9A-Fa-f]{6}$/);
+    assert.match(item.darkColor, /^#[0-9A-Fa-f]{6}$/);
+    assert.ok(item.impactSummary.length >= 20);
+  }
+
+  assert.equal(findSkillMarqueeItemById('sap-b1')?.projectCategory, 'Power Platform & SAP');
+  assert.equal(findSkillMarqueeItemById('14-ratios')?.projectCategory, 'Financial Modeling & Research');
+  assert.equal(findSkillMarqueeItemById('nonexistent'), null);
+  assert.equal(findSkillMarqueeItemById(null), null);
+});
+
 
 
 

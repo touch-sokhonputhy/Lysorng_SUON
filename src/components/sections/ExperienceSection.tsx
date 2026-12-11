@@ -109,7 +109,7 @@ const WORK_ROLES: WorkRoleCard[] = [
     fallbackSrc: 'https://lysorngsuon.github.io/assets/img/training_eurocham.jpg',
     imageAlt:
       'Suon Lysorng leading hands-on Microsoft Power BI coaching and multi-entity analytics training',
-    imageFitClass: 'object-cover object-center',
+    imageFitClass: 'object-cover object-[center_35%]',
     imageBackdropClass: 'bg-[var(--raised)]',
     postUrl: TRAINING_POST_URL,
     postLabel: 'Training Post',
@@ -240,7 +240,7 @@ export function ExperienceSection() {
 
               <div
                 data-testid="work-roles-grid"
-                className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 items-stretch"
+                className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-6 items-stretch"
               >
                 {WORK_ROLES.map((role, idx) => {
                   const isThirdMobileHorizontal = idx === 2;
@@ -250,14 +250,12 @@ export function ExperienceSection() {
                       delayMs={getCappedStaggerMs(idx)}
                       className={`h-full ${isThirdMobileHorizontal ? 'col-span-2 lg:col-span-1' : ''}`}
                     >
-                      <article
-                        className={`exec-card h-full flex flex-col justify-between overflow-hidden hover:border-[var(--border-strong)] transition-colors duration-200`}
-                      >
+                      <article className="exec-card h-full flex flex-col justify-between overflow-hidden hover:border-[var(--border-strong)] transition-colors duration-200">
                         <div
                           className={
                             isThirdMobileHorizontal
-                              ? 'grid grid-cols-2 sm:block items-stretch'
-                              : ''
+                              ? 'flex-1 grid grid-cols-2 lg:block items-stretch'
+                              : 'flex-1 flex flex-col'
                           }
                         >
                           {/* Clickable Visual Frame */}
@@ -275,9 +273,9 @@ export function ExperienceSection() {
                               })
                             }
                             aria-label={`Inspect photo for ${role.title}`}
-                            className={`group relative block w-full ${
+                            className={`group relative block w-full shrink-0 ${
                               isThirdMobileHorizontal
-                                ? 'h-full min-h-[126px] sm:min-h-0 sm:aspect-[16/10] border-r sm:border-r-0 sm:border-b'
+                                ? 'h-full min-h-[136px] sm:min-h-[210px] lg:h-auto lg:min-h-0 lg:aspect-[16/10] border-r lg:border-r-0 lg:border-b'
                                 : 'aspect-[16/10] border-b'
                             } overflow-hidden border-[var(--border)] ${role.imageBackdropClass} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]`}
                           >
@@ -285,19 +283,23 @@ export function ExperienceSection() {
                               src={role.imageSrc}
                               fallbackSrc={role.fallbackSrc}
                               alt={role.imageAlt}
-                              className={`w-full h-full ${role.imageFitClass} transition-transform duration-300 group-hover:scale-[1.03]`}
+                              className={`absolute inset-0 w-full h-full ${role.imageFitClass} transition-transform duration-300 group-hover:scale-[1.03]`}
                               fallbackLabel={role.organization}
                             />
                             <span
                               aria-hidden="true"
-                              className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-white/25 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                              className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5 z-10 flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-[6px] sm:rounded-[7px] border border-white/25 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
                             >
                               <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.7} />
                             </span>
                           </button>
 
                           {/* Clean Unboxed Metadata & Role Body */}
-                          <div className="p-2.5 sm:p-5 space-y-1.5 sm:space-y-3 flex flex-col justify-center sm:block">
+                          <div
+                            className={`p-2.5 sm:p-5 space-y-1.5 sm:space-y-3 flex flex-col ${
+                              isThirdMobileHorizontal ? 'justify-center lg:justify-start' : 'flex-1'
+                            }`}
+                          >
                             <div className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 font-mono-data text-[10px] sm:text-xs text-[var(--muted)] tabular-nums">
                               <span className="font-semibold text-[var(--accent-text)]">
                                 {role.period}
@@ -338,7 +340,13 @@ export function ExperienceSection() {
                         </div>
 
                         {/* Aligned Action Footer with Direct Post Link */}
-                        <div className="px-2.5 py-2 sm:px-5 sm:py-3.5 border-t border-[var(--border)] flex items-center justify-between gap-2 sm:gap-3">
+                        <div
+                          className={`px-2.5 py-2 sm:px-5 sm:py-3.5 border-t border-[var(--border)] flex items-center gap-2 sm:gap-3 ${
+                            isThirdMobileHorizontal
+                              ? 'justify-between'
+                              : 'justify-center sm:justify-between'
+                          }`}
+                        >
                           <button
                             type="button"
                             onClick={() =>
@@ -352,7 +360,9 @@ export function ExperienceSection() {
                                 postLabel: role.postLabel,
                               })
                             }
-                            className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                            className={`${
+                              isThirdMobileHorizontal ? 'inline-flex' : 'hidden sm:inline-flex'
+                            } min-h-[34px] sm:min-h-[44px] items-center gap-1.5 text-[11px] sm:text-xs font-medium text-[var(--muted)] hover:text-[var(--text)] transition-colors cursor-pointer whitespace-nowrap shrink-0`}
                           >
                             <Maximize2 className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
                             <span>Zoom Photo</span>
@@ -363,7 +373,9 @@ export function ExperienceSection() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open LinkedIn post for ${role.title} at ${role.organization}`}
-                            className="inline-flex min-h-[34px] sm:min-h-[44px] items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono-data text-[11px] sm:text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+                            className={`inline-flex min-h-[34px] sm:min-h-[44px] items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-[7px] sm:rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono-data text-[11px] sm:text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer ${
+                              isThirdMobileHorizontal ? '' : 'w-full sm:w-auto'
+                            }`}
                           >
                             <FaLinkedin className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
                             <span className="sm:hidden">

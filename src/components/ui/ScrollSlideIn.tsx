@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { prefersReducedMotion } from '../../utils/device';
 import {
   clampDurationMs,
@@ -42,36 +42,66 @@ export interface ScrollSlideInProps {
   as?: 'div' | 'article' | 'li' | 'section' | 'footer';
 }
 
+function createMediaQueryStore(query: string, getServerSnapshot: () => boolean) {
+  let mq: MediaQueryList | null = null;
+  const listeners = new Set<() => void>();
+  const onChange = () => {
+    listeners.forEach((cb) => cb());
+  };
+
+  const subscribe = (cb: () => void) => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return () => {};
+    }
+    if (!mq) {
+      mq = window.matchMedia(query);
+    }
+    if (listeners.size === 0) {
+      mq.addEventListener('change', onChange);
+    }
+    listeners.add(cb);
+    return () => {
+      listeners.delete(cb);
+      if (listeners.size === 0 && mq) {
+        mq.removeEventListener('change', onChange);
+      }
+    };
+  };
+
+  const getSnapshot = () => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return getServerSnapshot();
+    }
+    if (!mq) {
+      mq = window.matchMedia(query);
+    }
+    return mq.matches;
+  };
+
+  return { subscribe, getSnapshot, getServerSnapshot };
+}
+
+const reducedMotionStore = createMediaQueryStore(
+  '(prefers-reduced-motion: reduce)',
+  () => prefersReducedMotion()
+);
+
+const mobileViewportStore = createMediaQueryStore('(max-width: 767px)', () => false);
+
 export function useReducedMotionPreference(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() => prefersReducedMotion());
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    setReduced(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return reduced;
+  return useSyncExternalStore(
+    reducedMotionStore.subscribe,
+    reducedMotionStore.getSnapshot,
+    reducedMotionStore.getServerSnapshot
+  );
 }
 
 export function useIsMobileViewport(): boolean {
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  return useSyncExternalStore(
+    mobileViewportStore.subscribe,
+    mobileViewportStore.getSnapshot,
+    mobileViewportStore.getServerSnapshot
   );
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(max-width: 767px)');
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    setIsMobile(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return isMobile;
 }
 
 /**
