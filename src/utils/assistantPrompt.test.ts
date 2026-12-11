@@ -74,7 +74,20 @@ test('parseStructuredAssistantJson rejects unsafe external URLs and invalid sect
 
 test('system instruction includes key verified portfolio facts and flexible out-of-bio guidance', () => {
   assert.match(MINI_AI_SYSTEM_INSTRUCTION, /Suon Lysorng/);
+  assert.match(MINI_AI_SYSTEM_INSTRUCTION, /7\+ years/);
+  assert.match(MINI_AI_SYSTEM_INSTRUCTION, /24B4048023/);
+  assert.match(MINI_AI_SYSTEM_INSTRUCTION, /19 September 2026/);
   assert.match(MINI_AI_SYSTEM_INSTRUCTION, /10\.5682\/9786062822002/);
   assert.match(MINI_AI_SYSTEM_INSTRUCTION, /Comin Asia/);
   assert.match(MINI_AI_SYSTEM_INSTRUCTION, /OUT-OF-BIO BUT RELATED DOMAIN/i);
+
+  const lnkdParsed = parseStructuredAssistantJson(
+    JSON.stringify({
+      badge: 'Second Prize',
+      reply: 'Lysorng won Second Prize in Romania.',
+      externalUrl: 'https://lnkd.in/p/gwvSTyv4',
+      externalLabel: 'Official Award Post',
+    })
+  );
+  assert.equal(lnkdParsed.externalUrl, 'https://lnkd.in/p/gwvSTyv4');
 });

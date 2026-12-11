@@ -514,7 +514,7 @@ export function getIllustrativeScenarioData(scenario: ScenarioKey): ScenarioDime
 }
 
 /**
- * Resolves initial theme: explicit stored preference wins; otherwise defaults to 'dark'.
+ * Resolves initial theme: explicit stored preference wins; otherwise defaults to 'light' (Executive White).
  */
 export function resolveInitialTheme(
   stored: string | null | undefined,
@@ -523,7 +523,7 @@ export function resolveInitialTheme(
   if (stored === 'light' || stored === 'dark') {
     return stored;
   }
-  return 'dark';
+  return 'light';
 }
 
 /**

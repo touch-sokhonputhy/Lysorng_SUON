@@ -141,12 +141,9 @@ export function Navbar({
               dataTestId="header-brand-logo-svg"
               className="h-8 w-8 shrink-0 transition-opacity duration-200 group-hover:opacity-90"
             />
-            <div ref={wordmarkRef} className="min-w-0 flex flex-col leading-none">
-              <span className="font-display text-sm font-semibold tracking-[-0.02em] text-[var(--text)] truncate">
+            <div ref={wordmarkRef} className="min-w-0 flex items-center">
+              <span className="font-display text-sm sm:text-[15px] font-semibold tracking-[-0.02em] text-[var(--text)] truncate">
                 {IDENTITY.name}
-              </span>
-              <span className="font-mono-data text-[10px] text-[var(--accent-text)] mt-0.5 truncate">
-                FINANCE · BI · SAP B1
               </span>
             </div>
           </a>

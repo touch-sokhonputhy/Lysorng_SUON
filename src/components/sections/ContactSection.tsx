@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Copy, ExternalLink, Linkedin, Mail, MapPin, Phone, Send } from 'lucide-react';
-import { IDENTITY, LINKEDIN_URL } from '../../data/content';
+import { Check, Copy, Download, ExternalLink, Linkedin, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CV_URL, IDENTITY, LINKEDIN_URL } from '../../data/content';
 import { buildMailtoHref, type MailtoComposerInput } from '../../utils/portfolioLogic';
 import { Button, Reveal, SectionHeading } from '../ui/Primitives';
 import { HairlineDivider } from '../ui/ScrollReveal';
@@ -12,7 +12,7 @@ interface ContactSectionProps {
   onScrollTop?: () => void;
 }
 
-export function ContactSection({ onNotify }: ContactSectionProps) {
+export function ContactSection({ onNotify, onDownloadCv }: ContactSectionProps) {
   const [form, setForm] = useState<MailtoComposerInput>({
     name: '',
     organization: '',
@@ -56,7 +56,7 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
         <Reveal>
           <SectionHeading
             id="contact-heading"
-            eyebrow="08 · Direct Inquiry"
+            eyebrow="07 · Direct Inquiry"
             title="Direct Inquiry"
             subtitle="Advisory, executive BI workshops, and research collaboration."
           />
@@ -109,6 +109,23 @@ export function ContactSection({ onNotify }: ContactSectionProps) {
                 </div>
 
                 <div className="pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-2">
+                  <a
+                    href={CV_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      if (onDownloadCv) {
+                        e.preventDefault();
+                        onDownloadCv();
+                      }
+                    }}
+                    aria-label="Download Suon Lysorng Full CV PDF"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                  >
+                    <Download className="w-3.5 h-3.5" strokeWidth={1.8} aria-hidden="true" />
+                    <span>{IDENTITY.primaryCtaLabel}</span>
+                  </a>
+
                   <button
                     type="button"
                     onClick={handleCopyEmail}

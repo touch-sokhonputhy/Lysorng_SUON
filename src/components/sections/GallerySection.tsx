@@ -1,13 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ExternalLink, ImagePlus, Maximize2, X } from 'lucide-react';
-import { GALLERY, GALLERY_SECTION } from '../../data/content';
+import { ChevronLeft, ChevronRight, ExternalLink, Maximize2, X } from 'lucide-react';
+import { FaFacebook, FaLinkedin } from 'react-icons/fa6';
+import {
+  GALLERY,
+  GALLERY_SECTION,
+  OFFICIAL_SOCIAL_VERIFICATION,
+} from '../../data/content';
 import {
   BentoTiltCard,
   EASE_PRODUCT,
   Reveal,
   SectionHeading,
 } from '../ui/Primitives';
+import { SafeImage } from '../ui/SafeImage';
 import { HairlineDivider } from '../ui/ScrollReveal';
 import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
@@ -16,7 +22,10 @@ export function GallerySection() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  const activeItem = lightboxIndex !== null ? GALLERY[lightboxIndex] : null;
+  const activeItem =
+    lightboxIndex !== null && lightboxIndex >= 0 && lightboxIndex < GALLERY.length
+      ? GALLERY[lightboxIndex]
+      : null;
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -28,18 +37,17 @@ export function GallerySection() {
       dialogRef.current?.querySelector<HTMLElement>('button')?.focus();
     }, 30);
 
+    const len = GALLERY.length;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         setLightboxIndex(null);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % GALLERY.length));
+        setLightboxIndex((prev) => (prev === null || len === 0 ? null : (prev + 1) % len));
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        setLightboxIndex((prev) =>
-          prev === null ? null : (prev - 1 + GALLERY.length) % GALLERY.length
-        );
+        setLightboxIndex((prev) => (prev === null || len === 0 ? null : (prev - 1 + len) % len));
       } else if (e.key === 'Tab' && dialogRef.current) {
         const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
           'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
@@ -77,14 +85,17 @@ export function GallerySection() {
         <Reveal>
           <SectionHeading
             id="gallery-heading"
-            eyebrow="07 · Milestones"
+            eyebrow="06 · Field & BI Gallery"
             title={GALLERY_SECTION.title}
-            subtitle="Keynotes, enterprise launches, and international milestones."
+            subtitle={GALLERY_SECTION.intro}
           />
         </Reveal>
 
-        {/* Balanced 3-Column Photo Grid with Bento Tilt + 70ms Stagger (Capped at 280ms) */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5 overflow-x-clip">
+        {/* Clean 2x2 Grid — Strictly the 4 Live Field & BI Photos (Zero Duplicates) */}
+        <div
+          data-testid="gallery-grid"
+          className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-5 overflow-x-clip"
+        >
           {GALLERY.map((item, idx) => (
             <ScrollSlideIn
               key={item.id}
@@ -93,53 +104,39 @@ export function GallerySection() {
             >
               <BentoTiltCard
                 as="article"
-                maxTiltDeg={2.5}
+                maxTiltDeg={1.8}
                 className="overflow-hidden group h-full flex flex-col"
               >
-                {/* Image Slot with focal-point cropping or full-poster contain framing */}
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  aria-label={`Open ${item.title} in lightbox`}
-                  className={`relative aspect-[4/3] w-full ${
+                  aria-label={`Open ${item.title} in full-screen lightbox`}
+                  className={`relative aspect-[16/10] w-full ${
                     item.backdropClass ?? 'bg-[var(--raised)]'
-                  } border-b border-[var(--border)] overflow-hidden text-left cursor-pointer block`}
+                  } border-b border-[var(--border)] overflow-hidden text-left cursor-pointer block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent)]`}
                 >
-                  {item.src ? (
-                    <img
-                      src={item.src}
-                      alt={item.alt}
-                      loading="lazy"
-                      className={`w-full h-full ${
-                        item.fit === 'contain'
-                          ? 'object-contain'
-                          : `object-cover ${item.objectPosition ?? 'object-top'}`
-                      } transition-opacity duration-200 group-hover:opacity-95`}
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center">
-                      <div className="w-11 h-11 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] flex items-center justify-center text-[var(--muted)]">
-                        <ImagePlus className="w-5 h-5" strokeWidth={1.5} aria-hidden="true" />
-                      </div>
-                      <span className="mt-3 text-xs font-medium text-[var(--text)]">
-                        Add photo
-                      </span>
-                      <span className="mt-1 font-mono-data text-[11px] text-[var(--muted)]">
-                        {item.expectedFilename}
-                      </span>
-                    </div>
-                  )}
+                  <SafeImage
+                    src={item.src}
+                    fallbackSrc={item.fallbackSrc}
+                    alt={item.alt}
+                    loading="lazy"
+                    fallbackLabel={item.title}
+                    className={`w-full h-full ${
+                      item.fit === 'contain'
+                        ? 'object-contain p-2'
+                        : `object-cover ${item.objectPosition ?? 'object-top'}`
+                    } transition-transform duration-300 group-hover:scale-[1.02]`}
+                  />
 
                   <span
                     aria-hidden="true"
-                    className="absolute top-3 right-3 w-11 h-11 rounded-[8px] border border-[var(--border)] bg-[var(--panel)]/90 text-[var(--muted)] group-hover:text-[var(--text)] group-hover:border-[var(--border-strong)] flex items-center justify-center transition-colors duration-200"
+                    className="absolute top-2.5 right-2.5 w-9 h-9 rounded-[7px] border border-white/20 bg-slate-950/75 text-white flex items-center justify-center transition-opacity duration-200 group-hover:bg-slate-950"
                   >
                     <Maximize2 className="w-4 h-4" strokeWidth={1.6} />
                   </span>
                 </button>
 
-                {/* Minimal Caption Bar Below (Full caption shown in Lightbox) */}
-                <div className="px-4 py-3 flex items-center justify-between gap-2 flex-1">
+                <div className="px-4 py-3.5 flex items-center justify-between gap-3 flex-1">
                   <button
                     type="button"
                     onClick={() => setLightboxIndex(idx)}
@@ -153,16 +150,18 @@ export function GallerySection() {
                       {item.title}
                     </h3>
                   </button>
+
                   {item.postUrl && (
                     <a
                       href={item.postUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`View LinkedIn post for ${item.title}`}
-                      className="shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2 font-mono-data text-xs text-[var(--muted)] hover:text-[var(--accent-text)] hover:border-[var(--accent)]/40 transition-colors duration-200 cursor-pointer"
+                      aria-label={`Verify official post for ${item.title}`}
+                      className="shrink-0 min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--raised)] px-3 py-2 font-mono-data text-xs font-medium text-[var(--text)] hover:text-[var(--accent-text)] hover:border-[var(--accent-border)] transition-colors duration-200 cursor-pointer"
                     >
-                      Post
-                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <FaLinkedin className="w-3.5 h-3.5 text-[#0A66C2] dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
+                      <span>Post</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -170,12 +169,49 @@ export function GallerySection() {
             </ScrollSlideIn>
           ))}
         </div>
+
+        {/* Minimal Single-Line "Additional Official Posts" Bar */}
+        <ScrollSlideIn delayMs={120}>
+          <div
+            data-testid="additional-official-posts"
+            className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--panel)] px-4 sm:px-5 py-2.5"
+          >
+            <span className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+              Additional Official Posts
+            </span>
+
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              {OFFICIAL_SOCIAL_VERIFICATION.map((item) => {
+                const isLinkedin = item.platform === 'linkedin';
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${item.label} (opens in new tab)`}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[7px] border border-[var(--border)] bg-[var(--raised)] px-3 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--accent-border)] hover:text-[var(--accent-text)] transition-colors duration-200 cursor-pointer"
+                  >
+                    {isLinkedin ? (
+                      <FaLinkedin className="w-3.5 h-3.5 text-[#0A66C2] dark:text-[#38BDF8] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <FaFacebook className="w-3.5 h-3.5 text-[#1877F2] dark:text-[#60A5FA] shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{item.label}</span>
+                    <ExternalLink className="w-3 h-3 text-[var(--muted)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </ScrollSlideIn>
       </div>
 
-      {/* Keyboard-Accessible Lightbox */}
+      {/* Shared Keyboard-Accessible Lightbox (Esc, ArrowLeft, ArrowRight) */}
       <AnimatePresence>
         {activeItem && lightboxIndex !== null && (
           <div
+            data-testid="gallery-lightbox"
             className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
             role="dialog"
             aria-modal="true"
@@ -186,7 +222,7 @@ export function GallerySection() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
-              className="fixed inset-0 bg-black/80"
+              className="fixed inset-0 bg-black/85"
               onClick={() => setLightboxIndex(null)}
               aria-hidden="true"
             />
@@ -199,7 +235,6 @@ export function GallerySection() {
               transition={{ duration: 0.2, ease: EASE_PRODUCT }}
               className="relative z-10 w-full max-w-4xl rounded-[10px] border border-[var(--border-strong)] bg-[var(--panel)] overflow-hidden shadow-2xl"
             >
-              {/* Lightbox Header */}
               <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[var(--border)]">
                 <div className="min-w-0">
                   <div className="font-mono-data text-[11px] tabular-nums text-[var(--muted)]">
@@ -239,46 +274,34 @@ export function GallerySection() {
                 </div>
               </div>
 
-              {/* Lightbox Body */}
-              <div className="aspect-[16/10] w-full bg-[var(--raised)] flex items-center justify-center">
-                {activeItem.src ? (
-                  <img
-                    src={activeItem.src}
-                    alt={activeItem.alt}
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center p-8 text-center">
-                    <div className="w-12 h-12 rounded-[8px] border border-[var(--border-strong)] bg-[var(--panel)] flex items-center justify-center text-[var(--muted)]">
-                      <ImagePlus className="w-6 h-6" strokeWidth={1.5} aria-hidden="true" />
-                    </div>
-                    <p className="mt-3 text-sm font-medium text-[var(--text)]">
-                      Add photo to display full-resolution preview
-                    </p>
-                    <p className="mt-1 font-mono-data text-xs text-[var(--muted)]">
-                      Save image at {activeItem.expectedFilename} and set GALLERY[{lightboxIndex}].src in src/data/content.ts
-                    </p>
-                  </div>
-                )}
+              <div className="aspect-[16/10] max-h-[68vh] w-full bg-slate-950/95 flex items-center justify-center p-2">
+                <SafeImage
+                  src={activeItem.src}
+                  fallbackSrc={activeItem.fallbackSrc}
+                  alt={activeItem.alt}
+                  loading="eager"
+                  fallbackLabel={activeItem.title}
+                  className="w-full h-full object-contain"
+                />
               </div>
 
-              {/* Lightbox Footer */}
-              <div className="px-5 py-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
-                <span>{activeItem.caption}</span>
-                <div className="flex items-center gap-3">
+              <div className="px-5 py-3.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[var(--muted)]">
+                <p className="leading-relaxed text-[var(--text)]/90">{activeItem.caption}</p>
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
                   {activeItem.postUrl && (
                     <a
                       href={activeItem.postUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono-data text-[11px] font-medium text-[var(--accent)] hover:underline"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] font-mono-data text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap"
                     >
-                      LinkedIn Post
-                      <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <FaLinkedin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{activeItem.postLabel ?? 'Verify Official Post'}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                     </a>
                   )}
-                  <span className="font-mono-data text-[10px]">
-                    Keyboard: ← / → navigate · Esc close
+                  <span className="font-mono-data text-[10.5px] text-[var(--muted)] whitespace-nowrap">
+                    ← / → navigate · Esc close
                   </span>
                 </div>
               </div>

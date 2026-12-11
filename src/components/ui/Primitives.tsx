@@ -37,8 +37,38 @@ export function TextReveal({
 }: TextRevealProps) {
   const reduced = prefersReducedMotion();
   const containerRef = useRef<HTMLElement>(null);
-  const inView = useInView(containerRef, { once: true, amount: 'some' });
-  const shouldReveal = reduced || immediate || inView;
+  const inView = useInView(containerRef, { once: true, amount: 'some', margin: '120px 0px 80px 0px' });
+  const [reached, setReached] = useState<boolean>(reduced || immediate);
+
+  useEffect(() => {
+    if (reduced || immediate || inView || reached) return;
+    const el = containerRef.current;
+    if (!el) return;
+    const check = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= (window.innerHeight || 900) + 140) {
+        setReached(true);
+        return true;
+      }
+      return false;
+    };
+    if (check()) return;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (check()) window.removeEventListener('scroll', onScroll);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [reduced, immediate, inView, reached]);
+
+  const shouldReveal = reduced || immediate || inView || reached;
 
   if (reduced) {
     return <Tag className={className}>{text}</Tag>;
@@ -52,9 +82,9 @@ export function TextReveal({
       >
         <motion.span
           className="inline-block will-change-transform"
-          initial={{ opacity: 0, y: '100%' }}
-          animate={shouldReveal ? { opacity: 1, y: '0%' } : { opacity: 0, y: '100%' }}
-          transition={{ duration: 0.48, delay, ease: EASE_PRODUCT }}
+          initial={{ opacity: 0, y: '80%' }}
+          animate={shouldReveal ? { opacity: 1, y: '0%' } : { opacity: 0, y: '80%' }}
+          transition={{ duration: 0.36, delay, ease: EASE_PRODUCT }}
         >
           {text}
         </motion.span>
@@ -67,15 +97,15 @@ export function TextReveal({
   return (
     <Tag ref={containerRef as React.RefObject<never>} className={className}>
       {tokens.map((word, idx) => {
-        const wordDelay = computeStaggerDelay(idx, delay, staggerStep, delay + 0.55);
+        const wordDelay = computeStaggerDelay(idx, delay, Math.min(staggerStep, 0.022), delay + 0.24);
         return (
           <React.Fragment key={`${word}-${idx}`}>
             <span className="inline-block overflow-hidden align-bottom pb-[0.06em]">
               <motion.span
                 className="inline-block will-change-transform"
-                initial={{ opacity: 0, y: '92%' }}
-                animate={shouldReveal ? { opacity: 1, y: '0%' } : { opacity: 0, y: '92%' }}
-                transition={{ duration: 0.44, delay: wordDelay, ease: EASE_PRODUCT }}
+                initial={{ opacity: 0, y: '75%' }}
+                animate={shouldReveal ? { opacity: 1, y: '0%' } : { opacity: 0, y: '75%' }}
+                transition={{ duration: 0.34, delay: wordDelay, ease: EASE_PRODUCT }}
               >
                 {word}
               </motion.span>
@@ -104,22 +134,55 @@ interface StaggerGroupProps {
 export function StaggerGroup({
   children,
   className = '',
-  staggerDelay = 0.07,
-  delayChildren = 0.02,
+  staggerDelay = 0.045,
+  delayChildren = 0.01,
   as = 'div',
   ariaLabel,
   role,
 }: StaggerGroupProps) {
   const reduced = prefersReducedMotion();
+  const groupRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(groupRef, { once: true, amount: 0.02, margin: '120px 0px 80px 0px' });
+  const [reached, setReached] = useState<boolean>(reduced);
+
+  useEffect(() => {
+    if (reduced || inView || reached) return;
+    const el = groupRef.current;
+    if (!el) return;
+    const check = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= (window.innerHeight || 900) + 140) {
+        setReached(true);
+        return true;
+      }
+      return false;
+    };
+    if (check()) return;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (check()) window.removeEventListener('scroll', onScroll);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [reduced, inView, reached]);
+
   const MotionTag = as === 'ul' ? motion.ul : as === 'ol' ? motion.ol : motion.div;
+  const isRevealed = reduced || inView || reached;
 
   return (
     <MotionTag
+      ref={groupRef as React.RefObject<never>}
       aria-label={ariaLabel}
       role={role}
       initial={reduced ? 'visible' : 'hidden'}
-      whileInView="visible"
-      viewport={{ once: false, amount: 0.12 }}
+      animate={isRevealed ? 'visible' : 'hidden'}
       variants={{
         hidden: {},
         visible: {
@@ -150,11 +213,11 @@ export function StaggerItem({ children, className = '', as = 'div' }: StaggerIte
   return (
     <MotionTag
       variants={{
-        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: isMobile ? 12 : 16 },
+        hidden: reduced ? { opacity: 1, y: 0 } : { opacity: 0, y: isMobile ? 10 : 12 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.5, ease: EASE_PRODUCT },
+          transition: { duration: 0.36, ease: EASE_PRODUCT },
         },
       }}
       className={className}
@@ -409,7 +472,7 @@ interface MetricCountProps {
 
 export function MetricCount({ value, suffix = '', className = '' }: MetricCountProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: false, amount: 0.12 });
+  const inView = useInView(ref, { once: true, amount: 0.05 });
   const [display, setDisplay] = useState<number>(value);
 
   useEffect(() => {
@@ -419,15 +482,18 @@ export function MetricCount({ value, suffix = '', className = '' }: MetricCountP
     }
 
     const duration = 700;
-    const start = performance.now();
+    let start: number | null = null;
     let rafId = 0;
 
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / duration);
+      if (start === null) start = now;
+      const progress = Math.max(0, Math.min(1, (now - start) / duration));
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplay(Math.round(value * eased));
       if (progress < 1) {
         rafId = window.requestAnimationFrame(tick);
+      } else {
+        setDisplay(value);
       }
     };
 

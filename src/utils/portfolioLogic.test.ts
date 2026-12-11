@@ -22,37 +22,56 @@ import {
   verifyContentIntegrity,
 } from './portfolioLogic';
 import {
+  CERTIFICATIONS,
   CERTIFICATIONS_HONORS,
   CV_URL,
   GALLERY,
+  GALLERY_CATEGORIES,
   IDENTITY,
   METRICS,
+  OFFICIAL_SOCIAL_VERIFICATION,
   PROFILE_IMG,
+  PROFILE_IMG_FALLBACK,
   PROJECT_SCREENSHOT_ITEMS,
   PROJECTS,
+  REGIONAL_ROLLOUT,
   REPORT_URL,
   RESEARCH,
   SOCIAL_LINKS,
 } from '../data/content';
 
-test('placeholder URL detection handles empty/marker strings and wired assets are GitHub Pages-safe relative paths', () => {
+test('placeholder URL detection handles empty/marker strings and wired assets include live hosted URLs + 6 new verified PNGs', () => {
   assert.equal(isPlaceholderUrl('#replace-with-cv-pdf-url'), true);
   assert.equal(isPlaceholderUrl(''), true);
   assert.equal(isPlaceholderUrl(CV_URL), false);
   assert.equal(isPlaceholderUrl(REPORT_URL), false);
   assert.equal(isPlaceholderUrl(PROFILE_IMG), false);
-  assert.ok(!CV_URL.startsWith('/') && CV_URL.startsWith('docs/'));
-  assert.ok(!REPORT_URL.startsWith('/') && REPORT_URL.startsWith('docs/'));
-  assert.equal(PROFILE_IMG, 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png');
-  assert.equal(GALLERY.length, 6);
+  assert.equal(CV_URL, 'https://lysorngsuon.github.io/assets/docs/SUON_LYSORNG_CV.pdf');
+  assert.equal(
+    REPORT_URL,
+    'https://lysorngsuon.github.io/assets/docs/Cambodia_SME_Financial_Research_Portfolio.pdf'
+  );
+  assert.equal(PROFILE_IMG, 'https://lysorngsuon.github.io/assets/img/profile.jpg');
+  assert.equal(PROFILE_IMG_FALLBACK, 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png');
+
+  assert.equal(GALLERY.length, 4);
+  assert.equal(GALLERY_CATEGORIES.length, 5);
   for (const item of GALLERY) {
     assert.equal(isPlaceholderUrl(item.src), false);
     assert.ok(
-      !item.src.startsWith('/') &&
-        (item.src.startsWith('images/') || item.src.startsWith('assets/aistudio/'))
+      item.src.startsWith('https://lysorngsuon.github.io/assets/img/'),
+      `Expected live hosted gallery photo, got: ${item.src}`
     );
-    assert.equal(item.objectPosition, 'object-top');
+    assert.ok(GALLERY_CATEGORIES.includes(item.category));
   }
+
+  // Verify China Aid MOFCOM cert 24B4048023 and zero emoji flags in REGIONAL_ROLLOUT
+  const mofcom = CERTIFICATIONS.find((c) => c.id === 'mofcom-data-security-2024');
+  assert.ok(mofcom);
+  assert.equal(mofcom.certificateNumber, '24B4048023');
+  assert.ok(!/[\u{1F1E6}-\u{1F1FF}]/u.test(REGIONAL_ROLLOUT.headline));
+  assert.equal(OFFICIAL_SOCIAL_VERIFICATION.length, 2);
+
   assert.equal(SOCIAL_LINKS.length, 3);
   assert.equal(
     SOCIAL_LINKS.find((s) => s.id === 'linkedin')?.href,
@@ -66,7 +85,7 @@ test('placeholder URL detection handles empty/marker strings and wired assets ar
     SOCIAL_LINKS.find((s) => s.id === 'doi')?.href,
     'https://doi.org/10.5682/9786062822002'
   );
-  assert.equal(CERTIFICATIONS_HONORS.length, 5);
+  assert.equal(CERTIFICATIONS_HONORS.length, 6);
 });
 
 test('project filtering returns exact category matches with flagship first', () => {
@@ -129,10 +148,10 @@ test('scenario data orders Bull > Base > Bear and matches Table 6 real report me
   assert.equal(macroBear.netIncome2Yr, '$12.4M');
 });
 
-test('theme resolution respects saved choice and defaults to dark', () => {
+test('theme resolution respects saved choice and defaults to light (Executive White)', () => {
   assert.equal(resolveInitialTheme('light', false), 'light');
   assert.equal(resolveInitialTheme('dark', true), 'dark');
-  assert.equal(resolveInitialTheme(null, true), 'dark');
+  assert.equal(resolveInitialTheme(null, true), 'light');
 });
 
 test('mailto composer validates inputs and builds RFC-safe URI', () => {

@@ -22,7 +22,7 @@ export type ScrollRevealProps = ScrollSlideInProps;
 
 /**
  * ScrollReveal — Alias of ScrollSlideIn so all existing section imports
- * automatically inherit the upgraded IntersectionObserver slide-in engine.
+ * automatically inherit the responsive IntersectionObserver slide-in engine.
  */
 export function ScrollReveal(props: ScrollRevealProps) {
   return <ScrollSlideIn {...props} />;
@@ -30,8 +30,7 @@ export function ScrollReveal(props: ScrollRevealProps) {
 
 /**
  * HairlineDivider — Horizontal rule animating scaleX(0) -> scaleX(1)
- * from transform-origin: left as it enters view from either scroll direction.
- * Pass `accent` for section heading accent divider rules.
+ * from transform-origin: left as it enters view, staying visible permanently once shown.
  */
 export function HairlineDivider({
   className = '',
@@ -56,7 +55,25 @@ export function HairlineDivider({
       return;
     }
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
+    if (!el) {
+      setInView(true);
+      return;
+    }
+
+    const revealIfNear = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if (rect.top <= vh + 140) {
+        setIsAnimating(rect.bottom >= 0);
+        setInView(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfNear()) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
       setInView(true);
       return;
     }
@@ -66,24 +83,42 @@ export function HairlineDivider({
         const entry = entries[0];
         if (!entry) return;
         if (entry.isIntersecting) {
-          if (entry.intersectionRatio >= 0.12 || entry.intersectionRect.height >= 1) {
-            setIsAnimating(true);
-            setInView(true);
-          }
-        } else {
-          setInView(false);
+          setIsAnimating(true);
+          setInView(true);
+          observer.disconnect();
         }
       },
-      { threshold: [0, 0.12], rootMargin: '0px 0px -40px 0px' }
+      { threshold: [0, 0.01], rootMargin: '140px 0px 80px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (revealIfNear()) {
+          observer.disconnect();
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onScroll);
+        }
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [reduced]);
 
   useEffect(() => {
     if (!isAnimating) return;
-    const timer = window.setTimeout(() => setIsAnimating(false), 550 + cappedDelayMs + 60);
+    const timer = window.setTimeout(() => setIsAnimating(false), 460 + cappedDelayMs);
     return () => window.clearTimeout(timer);
   }, [isAnimating, cappedDelayMs]);
 
@@ -103,7 +138,7 @@ export function HairlineDivider({
               transform: inView ? 'scaleX(1)' : 'scaleX(0)',
               opacity: inView ? 1 : 0.2,
               transitionProperty: 'transform, opacity',
-              transitionDuration: '520ms',
+              transitionDuration: '420ms',
               transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
               transitionDelay: inView ? `${cappedDelayMs}ms` : '0ms',
               willChange: isAnimating ? 'transform, opacity' : 'auto',
@@ -142,12 +177,12 @@ function parseKpiText(raw: string): ParsedKpi | null {
 }
 
 /**
- * AnimatedKpiValue — Counts up numeric KPI figures over 700ms ease-out
- * using JetBrains Mono + tabular-nums when scrolled into view (bi-directional).
+ * AnimatedKpiValue — Counts up numeric KPI figures over 550ms ease-out
+ * once scrolled into view, and stays at its final value on scroll-up.
  */
 export function AnimatedKpiValue({
   value,
-  durationMs = 700,
+  durationMs = 550,
   className = '',
 }: {
   value: string;
@@ -171,23 +206,50 @@ export function AnimatedKpiValue({
       return;
     }
 
+    const revealIfNear = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if (rect.top <= vh + 140) {
+        setInView(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfNear()) return;
+
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
         if (entry.isIntersecting) {
-          if (entry.intersectionRatio >= 0.12 || entry.intersectionRect.height >= 12) {
-            setInView(true);
-          }
-        } else {
-          setInView(false);
+          setInView(true);
+          observer.disconnect();
         }
       },
-      { threshold: [0, 0.12], rootMargin: '0px 0px -40px 0px' }
+      { threshold: [0, 0.01], rootMargin: '140px 0px 80px 0px' }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (revealIfNear()) {
+          observer.disconnect();
+          window.removeEventListener('scroll', onScroll);
+        }
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [reduced, parsed, value]);
 
   useEffect(() => {
@@ -199,7 +261,7 @@ export function AnimatedKpiValue({
       return;
     }
 
-    const start = performance.now();
+    let start: number | null = null;
     let rafId = 0;
 
     const formatNumber = (n: number) => {
@@ -216,7 +278,8 @@ export function AnimatedKpiValue({
     };
 
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - start) / durationMs);
+      if (start === null) start = now;
+      const progress = Math.max(0, Math.min(1, (now - start) / durationMs));
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = parsed.target * eased;
       setDisplayText(`${parsed.prefix}${formatNumber(current)}${parsed.suffix}`);

@@ -608,10 +608,11 @@ function HolographicScenarioRig({
   autoOrbit,
   selectedCellKey,
   onSelectCell,
+  isVisible,
   isSoftwareGl,
   reducedMotion,
   burstTrigger = 0,
-}: Omit<ScenarioSurface3DProps, 'isVisible'>) {
+}: ScenarioSurface3DProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const mainBoardGroupRef = useRef<THREE.Group | null>(null);
   const barMeshRefs = useRef<(THREE.Mesh | null)[]>([]);
@@ -803,10 +804,13 @@ function HolographicScenarioRig({
   }, [cameraPreset, invalidate]);
 
   useEffect(() => {
-    invalidate();
-  }, [scenario, showRibbons, selectedCellKey, autoOrbit, invalidate]);
+    if (isVisible) {
+      invalidate();
+    }
+  }, [scenario, showRibbons, selectedCellKey, autoOrbit, isVisible, invalidate]);
 
   useFrame((_, rawDelta) => {
+    if (!isVisible) return;
     const dt = Math.min(rawDelta, 0.1);
     let moving = false;
 
@@ -1225,13 +1229,13 @@ function HolographicScenarioRig({
 
       <OrbitControls
         ref={controlsRef}
-        enableZoom
+        enableZoom={false}
         minDistance={4.8}
         maxDistance={15}
         enablePan={false}
         enableDamping={!isSoftwareGl}
         dampingFactor={0.06}
-        autoRotate={autoOrbit && !isSoftwareGl && !reducedMotion}
+        autoRotate={autoOrbit && isVisible && !isSoftwareGl && !reducedMotion}
         autoRotateSpeed={0.5}
         minPolarAngle={Math.PI * 0.14}
         maxPolarAngle={Math.PI * 0.49}

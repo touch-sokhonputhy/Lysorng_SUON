@@ -1,11 +1,11 @@
 export type ScrollDirection = 'up' | 'down' | 'left' | 'right';
 export type HiddenEdge = 'below' | 'above';
 
-export const MAX_STAGGER_DELAY_MS = 280;
-export const STAGGER_STEP_MS = 70;
-export const MIN_DURATION_MS = 450;
-export const MAX_DURATION_MS = 550;
-export const TALL_ELEMENT_VISIBLE_PX = 64;
+export const MAX_STAGGER_DELAY_MS = 160;
+export const STAGGER_STEP_MS = 45;
+export const MIN_DURATION_MS = 320;
+export const MAX_DURATION_MS = 450;
+export const TALL_ELEMENT_VISIBLE_PX = 16;
 
 export interface IntersectionSnapshot {
   isIntersecting: boolean;
@@ -32,31 +32,36 @@ export function clampDurationMs(durationMs: number): number {
 
 /**
  * Computes the next visibility and edge state from an IntersectionObserver entry.
- * Designed for use with `threshold: [0, threshold]` so that:
- * - Entering above the threshold (or showing >= 64px for tall sections/cards) reveals the element.
- * - Fully exiting the root bounds (`!isIntersecting`) deterministically resets `isVisible` to false
- *   and records whether the element exited out the top (`above`) or bottom (`below`), enabling smooth
- *   bi-directional slide-in animations when scrolling either down or back up.
- * - Staying partially intersecting between 0 and `threshold` preserves the current state to prevent
- *   boundary jitter.
+ * Once an element becomes visible, it stays visible (`isVisible: true`) so scrolling
+ * back up never hides content or causes blank/laggy cards.
+ * For unseen elements approaching from either edge (e.g., jumping down the page and
+ * then scrolling back up), any visible overlap (>= threshold or >= 16px) reveals immediately.
  */
 export function resolveScrollSlideState(
   snapshot: IntersectionSnapshot,
   current: ScrollSlideState,
-  threshold = 0.12
+  threshold = 0.02
 ): ScrollSlideState {
+  if (current.isVisible) {
+    return current;
+  }
+
   if (snapshot.isIntersecting) {
     const meetsThreshold =
       snapshot.intersectionRatio >= threshold ||
       snapshot.intersectionHeight >= TALL_ELEMENT_VISIBLE_PX;
 
     if (meetsThreshold) {
-      return { isVisible: true, hiddenEdge: current.hiddenEdge };
+      const enteredFromAbove =
+        snapshot.boundingTop < snapshot.rootTop && snapshot.boundingBottom <= snapshot.rootBottom;
+      return {
+        isVisible: true,
+        hiddenEdge: enteredFromAbove ? 'above' : current.hiddenEdge,
+      };
     }
     return current;
   }
 
-  // Element has fully exited the observed root bounds (intersectionRatio === 0).
   const rootMidpoint = (snapshot.rootTop + snapshot.rootBottom) / 2;
   const elementMidpoint = (snapshot.boundingTop + snapshot.boundingBottom) / 2;
 
@@ -80,8 +85,8 @@ export function computeHiddenTransform(
   const effectiveDirection: ScrollDirection =
     isMobile && (direction === 'left' || direction === 'right') ? 'up' : direction;
 
-  const yOffset = isMobile ? 12 : 16;
-  const xOffset = 20;
+  const yOffset = isMobile ? 12 : 14;
+  const xOffset = 18;
 
   if (effectiveDirection === 'left') {
     return {
@@ -107,7 +112,6 @@ export function computeHiddenTransform(
     };
   }
 
-  // Default 'up': slides upward from below when scrolling down, and gently downward from above when scrolling back up
   return {
     effectiveDirection: 'up',
     transform:

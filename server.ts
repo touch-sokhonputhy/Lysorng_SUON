@@ -133,6 +133,15 @@ async function startServer() {
       return status === 503 || status === 500 || /UNAVAILABLE|high demand|overloaded/i.test(msg);
     };
 
+    const isQuotaExceeded = (err: unknown): boolean => {
+      const status =
+        typeof err === 'object' && err !== null && 'status' in err
+          ? Number((err as { status?: unknown }).status)
+          : 0;
+      const msg = err instanceof Error ? err.message : String(err);
+      return status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg);
+    };
+
     try {
       let response;
       const now = Date.now();
@@ -142,10 +151,10 @@ async function startServer() {
         try {
           response = await callModel(PRIMARY_MODEL);
         } catch (primaryErr: unknown) {
-          if (!isTransientUnavailable(primaryErr)) {
+          if (!isTransientUnavailable(primaryErr) && !isQuotaExceeded(primaryErr)) {
             throw primaryErr;
           }
-          // Pause primary retries for 60s during high-demand spikes and fail over cleanly
+          // Pause primary retries for 60s during high-demand or primary quota limits and fail over cleanly
           primaryCooldownUntil = Date.now() + 60_000;
           response = await callModel(FALLBACK_MODEL);
         }

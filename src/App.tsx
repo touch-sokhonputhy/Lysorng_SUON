@@ -11,7 +11,6 @@ import {
 import { AboutSection } from './components/sections/AboutSection';
 import { ContactSection } from './components/sections/ContactSection';
 import { ExperienceSection } from './components/sections/ExperienceSection';
-import { ExpertiseSection } from './components/sections/ExpertiseSection';
 import { Footer } from './components/sections/Footer';
 import { GallerySection } from './components/sections/GallerySection';
 import { HeroSection } from './components/sections/HeroSection';
@@ -26,10 +25,9 @@ import { Toast } from './components/ui/Primitives';
 const SECTION_IDS = [
   'top',
   'about',
-  'skills',
-  'research',
-  'regional-rollout',
   'projects',
+  'regional-rollout',
+  'research',
   'experience',
   'gallery',
   'contact',
@@ -178,7 +176,7 @@ export default function App() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const lenis = new Lenis({
-      duration: 0.9,
+      duration: 0.48,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -257,7 +255,12 @@ export default function App() {
     }
     const link = document.createElement('a');
     link.href = CV_URL;
-    link.download = 'SUON_LYSORNG_CV.pdf';
+    if (CV_URL.startsWith('http://') || CV_URL.startsWith('https://')) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    } else {
+      link.download = 'SUON_LYSORNG_CV.pdf';
+    }
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -291,17 +294,17 @@ export default function App() {
         onDownloadCv={handleDownloadCv}
       />
 
-      <main id="main-content" className="pt-3 sm:pt-4">
+      <main id="main-content" className="pt-3 sm:pt-4 pb-8">
         <HeroSection
           theme={theme}
           onDownloadCv={handleDownloadCv}
           onViewProjects={() => navigateToSection('projects')}
+          onNotify={notify}
         />
         <AboutSection />
-        <ExpertiseSection />
-        <ResearchSection onNotify={notify} />
-        <RegionalRolloutSection />
         <ProjectsSection theme={theme} onNotify={notify} />
+        <RegionalRolloutSection theme={theme} />
+        <ResearchSection onNotify={notify} />
         <ExperienceSection />
         <GallerySection />
         <ContactSection

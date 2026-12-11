@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { REGIONAL_ROLLOUT } from '../../data/content';
 import { prefersReducedMotion } from '../../utils/device';
-import { cycleLightboxIndex } from '../../utils/portfolioLogic';
+import { cycleLightboxIndex, type ThemeMode } from '../../utils/portfolioLogic';
 import { PowerPlatformPipeline3D } from '../rollout/PowerPlatformPipeline3D';
 import { TECH_ICONS } from '../ui/BrandIcons';
 import {
@@ -100,7 +100,7 @@ const slideVariants = {
   }),
 };
 
-export function RegionalRolloutSection() {
+export function RegionalRolloutSection({ theme = 'light' }: { theme?: ThemeMode }) {
   const [caseStudyTab, setCaseStudyTab] = useState<'all' | 'pipeline' | 'screenshots'>('all');
   const [showBlueprintMobile, setShowBlueprintMobile] = useState(false);
   const [failedPhotos, setFailedPhotos] = useState<Record<string, boolean>>({});
@@ -227,7 +227,7 @@ export function RegionalRolloutSection() {
             <div className="px-5 py-4 sm:px-6 border-b border-[var(--border)] bg-[var(--raised)]/65 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="max-w-[68ch]">
                 <div className="inline-flex items-center gap-2 font-mono-data text-xs font-semibold tracking-wider text-[var(--accent-text)]">
-                  <span>04 ·</span>
+                  <span>03 ·</span>
                   <Globe2 className="w-4 h-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                   <span>CAMBODIA (KH)</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
@@ -732,8 +732,8 @@ export function RegionalRolloutSection() {
 
         {/* 4. INTERACTIVE 6-STAGE 3D POWER PLATFORM & SAP BUSINESS ONE PIPELINE */}
         {caseStudyTab !== 'screenshots' && (
-          <Reveal delay={0.06}>
-            <PowerPlatformPipeline3D />
+          <Reveal delay={0.04}>
+            <PowerPlatformPipeline3D theme={theme} />
           </Reveal>
         )}
 

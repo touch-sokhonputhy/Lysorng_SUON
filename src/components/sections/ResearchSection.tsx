@@ -1,23 +1,29 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Award,
   BookOpen,
+  CalendarClock,
   Check,
   ChevronDown,
   ChevronUp,
   Code2,
   Copy,
   ExternalLink,
-  FileText,
+  GraduationCap,
+  Maximize2,
   Mic,
+  X,
 } from 'lucide-react';
-import { RESEARCH, SPEAKING_AND_LEADERSHIP, type PublicationItem } from '../../data/content';
+import { FaLinkedin } from 'react-icons/fa6';
 import {
-  BentoTiltCard,
-  EASE_PRODUCT,
-  SectionHeading,
-} from '../ui/Primitives';
+  IFA_LECTURER_PROFILE_URL,
+  RESEARCH,
+  SPEAKING_AND_LEADERSHIP,
+  type PublicationItem,
+} from '../../data/content';
+import { EASE_PRODUCT, SectionHeading } from '../ui/Primitives';
+import { SafeImage } from '../ui/SafeImage';
 import { HairlineDivider } from '../ui/ScrollReveal';
 import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
 
@@ -25,9 +31,36 @@ interface ResearchSectionProps {
   onNotify: (message: string) => void;
 }
 
+interface ZoomPreview {
+  src: string;
+  alt: string;
+  title: string;
+  caption: string;
+  postUrl?: string;
+  postLabel?: string;
+}
+
 export function ResearchSection({ onNotify }: ResearchSectionProps) {
   const [expandedBibtex, setExpandedBibtex] = useState<Record<string, boolean>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [zoomPreview, setZoomPreview] = useState<ZoomPreview | null>(null);
+
+  useEffect(() => {
+    if (!zoomPreview) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setZoomPreview(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [zoomPreview]);
 
   const toggleBibtex = (id: string) => {
     setExpandedBibtex((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -51,27 +84,21 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
   };
 
   const seminar = SPEAKING_AND_LEADERSHIP.featuredSeminar;
-  const articleHighlight = SPEAKING_AND_LEADERSHIP.highlights.find(
-    (h) => h.kind === 'LinkedIn Article'
-  );
-  const trainingHighlight = SPEAKING_AND_LEADERSHIP.highlights.find(
-    (h) => h.kind === 'Corporate Training'
-  );
 
   return (
     <section
       id="research"
       aria-labelledby="research-heading"
-      className="relative py-10 sm:py-16 scroll-mt-24"
+      className="relative py-12 sm:py-16 scroll-mt-24"
     >
       <HairlineDivider className="absolute top-0 left-0 right-0" />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <ScrollSlideIn direction="up">
           <SectionHeading
             id="research-heading"
-            eyebrow="03 · Publications & Speaking"
+            eyebrow="04 · Publications & Speaking"
             title="Research & Speaking"
-            subtitle="Peer-reviewed chapters, keynote seminars, and corporate BI enablement."
+            subtitle="Peer-reviewed chapters (Editura Universitară), conference awards, IFA keynote seminars, and executive lecturing."
             rightSlot={
               <a
                 href={RESEARCH.book.doiUrl}
@@ -88,8 +115,8 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
           />
         </ScrollSlideIn>
 
-        {/* Balanced 2x2 Bento Grid: 2 Academic Chapters + Featured IFA Seminar + Thought Leadership & Training */}
-        <div className="mt-7 grid grid-cols-1 lg:grid-cols-2 gap-4 overflow-x-clip">
+        {/* Exact 4 Clean Cards (Zero Duplicates): 2 Papers + Beyond ACAR Seminar + Official IFA Lecturer Profile */}
+        <div className="mt-7 grid grid-cols-1 lg:grid-cols-2 gap-5 overflow-x-clip">
           {/* Cards 1 & 2: Peer-Reviewed Book Chapters */}
           {RESEARCH.papers.map((paper, idx) => {
             const isOpen = Boolean(expandedBibtex[paper.id]);
@@ -102,23 +129,19 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                 delayMs={getCappedStaggerMs(idx)}
                 className="h-full"
               >
-                <BentoTiltCard
-                  as="article"
-                  maxTiltDeg={1.5}
-                  className="p-5 h-full flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2.5">
+                <article className="exec-card p-5 h-full flex flex-col justify-between gap-4">
+                  <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                       <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
                         {paper.award ? (
                           <>
                             <Award className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                            <span>{paper.award.badge} · {paper.publisher.split(',')[0]}</span>
+                            <span>{paper.award.badge} · Editura Universitară</span>
                           </>
                         ) : (
                           <>
                             <BookOpen className="w-4 h-4 shrink-0" strokeWidth={1.6} aria-hidden="true" />
-                            <span>Peer-Reviewed Chapter · {paper.year}</span>
+                            <span>Peer-Reviewed Chapter · Editura Universitară</span>
                           </>
                         )}
                       </span>
@@ -131,9 +154,75 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
 
                     <p className="text-sm text-[var(--muted)] leading-relaxed">
                       {paper.award
-                        ? `2nd Prize · Universitatea Dimitrie Cantemir (${paper.award.date}) · LSI Business School.`
-                        : `Published in Editura Universitară, Romania · ISBN ${paper.isbn}.`}
+                        ? `Second Prize · Universitatea Dimitrie Cantemir (${paper.award.date}) · ${paper.award.representation} · ISBN ${paper.isbn}.`
+                        : `Published in "${paper.bookTitle}" · Editura Universitară, Romania · ISBN ${paper.isbn}.`}
                     </p>
+
+                    {/* Clickable Romania 2nd Prize Photo Thumbnail (Card 1) */}
+                    {paper.award?.imageSrc && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setZoomPreview({
+                            src: paper.award!.imageSrc!,
+                            alt: paper.award!.imageAlt ?? paper.title,
+                            title: `Second Prize Award — ${paper.award!.institution}`,
+                            caption: `${paper.award!.representation} · ${paper.award!.date} · ${paper.award!.coordinator}`,
+                            postUrl: paper.award!.postUrl,
+                            postLabel: paper.award!.postLabel,
+                          })
+                        }
+                        aria-label="Zoom Second Prize award ceremony photo from Romania International Conference"
+                        className="group relative block w-full aspect-[16/9] overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <SafeImage
+                          src={paper.award.imageSrc}
+                          alt={paper.award.imageAlt ?? paper.title}
+                          className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                          fallbackLabel="Romania 2nd Prize Award Photo"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                        >
+                          <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                        </span>
+                      </button>
+                    )}
+
+                    {/* Clickable Official Volume Book Cover & Publisher Listing (Card 2) */}
+                    {!paper.award?.imageSrc && paper.coverImageSrc && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setZoomPreview({
+                            src: paper.coverImageSrc!,
+                            alt: paper.coverImageAlt ?? paper.title,
+                            title: paper.bookTitle,
+                            caption:
+                              paper.coverImageCaption ??
+                              `${paper.publisher} · ISBN ${paper.isbn} · DOI ${paper.doiDisplay}`,
+                            postUrl: paper.doiUrl,
+                            postLabel: 'Open Publisher DOI',
+                          })
+                        }
+                        aria-label={`Zoom official Editura Universitară publication image for ${paper.title}`}
+                        className="group relative block w-full aspect-[16/9] overflow-hidden rounded-[8px] border border-[var(--border)] bg-white p-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                      >
+                        <SafeImage
+                          src={paper.coverImageSrc}
+                          alt={paper.coverImageAlt ?? paper.title}
+                          className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                          fallbackLabel="Editura Universitară Volume"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-slate-300 bg-slate-900/80 text-white transition-colors group-hover:bg-slate-900"
+                        >
+                          <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                        </span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="space-y-3">
@@ -143,10 +232,10 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           type="button"
                           onClick={() => copyText(paper, 'apa')}
                           aria-label={`Copy APA citation for ${paper.title}`}
-                          className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border text-xs font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                          className={`inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border text-xs font-medium transition-all duration-200 cursor-pointer ${
                             copiedApa
                               ? 'border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                              : 'border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] hover:bg-[var(--panel)] text-[var(--text)]'
+                              : 'border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-[var(--text)]'
                           }`}
                         >
                           {copiedApa ? (
@@ -168,7 +257,7 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                           aria-expanded={isOpen}
                           aria-controls={`bibtex-${paper.id}`}
                           aria-label={`Toggle BibTeX citation for ${paper.title}`}
-                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--raised)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer"
                         >
                           <Code2 className="w-4 h-4 text-[var(--muted)]" strokeWidth={1.6} aria-hidden="true" />
                           <span>BibTeX</span>
@@ -180,16 +269,32 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                         </button>
                       </div>
 
-                      <a
-                        href={paper.doiUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Open DOI link for ${paper.title} in a new tab`}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
-                      >
-                        <span>View DOI</span>
-                        <ExternalLink className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-                      </a>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {paper.award?.postUrl && (
+                          <a
+                            href={paper.award.postUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="Open LSi Business School Official Award Post on LinkedIn"
+                            className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                          >
+                            <FaLinkedin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            <span>Official Award Post</span>
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                          </a>
+                        )}
+
+                        <a
+                          href={paper.doiUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open DOI link for ${paper.title} in a new tab`}
+                          className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                        >
+                          <span>View DOI</span>
+                          <ExternalLink className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
+                        </a>
+                      </div>
                     </div>
 
                     <AnimatePresence initial={false}>
@@ -234,103 +339,237 @@ export function ResearchSection({ onNotify }: ResearchSectionProps) {
                       )}
                     </AnimatePresence>
                   </div>
-                </BentoTiltCard>
+                </article>
               </ScrollSlideIn>
             );
           })}
 
-          {/* Card 3: Featured IFA Seminar */}
+          {/* Card 3: Beyond ACAR Reporting IFA Seminar */}
           <ScrollSlideIn delayMs={getCappedStaggerMs(2)} className="h-full">
-            <BentoTiltCard
-              as="article"
-              maxTiltDeg={1.5}
-              className="p-5 h-full flex flex-col justify-between gap-4"
+            <article
+              id="speaking-leadership"
+              className="exec-card p-5 h-full flex flex-col justify-between gap-4 scroll-mt-24"
             >
-              <div id="speaking-leadership" className="space-y-2.5 scroll-mt-24">
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
                     <Mic className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                    <span>Featured Seminar · {seminar.date}</span>
+                    <span>IFA Seminar · {seminar.date}</span>
                   </span>
-                  <span className="text-[var(--muted)]">IFA</span>
+                  <span className="text-[var(--muted)]">02:00–05:00 PM</span>
                 </div>
 
                 <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
                   {seminar.title}
                 </h3>
 
-                <p className="text-sm text-[var(--muted)] leading-relaxed">
-                  Featured Speaker with IFA President — AI, Excel &amp; Power BI storytelling.
-                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setZoomPreview({
+                      src: seminar.posterSrc,
+                      alt: seminar.posterAlt,
+                      title: seminar.title,
+                      caption: `${seminar.schedule} · ${seminar.role} — ${seminar.demoTitle}`,
+                      postUrl: seminar.externalUrl,
+                      postLabel: seminar.externalLabel,
+                    })
+                  }
+                  aria-label="Zoom official IFA Beyond ACAR Reporting seminar poster"
+                  className="group relative block w-full aspect-[16/10] overflow-hidden rounded-[8px] border border-[var(--border)] bg-[#021242] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <SafeImage
+                    src={seminar.posterSrc}
+                    alt={seminar.posterAlt}
+                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                    fallbackLabel="IFA Seminar Poster"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                  >
+                    <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                  </span>
+                </button>
+
+                <div className="space-y-1 text-sm text-[var(--muted)] leading-relaxed">
+                  <div className="inline-flex items-center gap-1.5 font-mono-data text-xs font-medium text-[var(--text)]">
+                    <CalendarClock className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <span>{seminar.schedule}</span>
+                  </div>
+                  <p>
+                    <strong className="font-semibold text-[var(--text)]">{seminar.demoTitle}.</strong>{' '}
+                    {seminar.coSpeakers}.
+                  </p>
+                </div>
               </div>
 
               <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono-data text-xs text-[var(--muted)]">
-                  Beyond ACAR · AI &amp; BI
+                  Click poster to inspect
                 </span>
                 <a
                   href={seminar.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`View LinkedIn announcement for ${seminar.title}`}
+                  aria-label={`Open LinkedIn announcement for ${seminar.title}`}
                   className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[var(--cta-bg)] text-[var(--cta-text)] hover:bg-[var(--cta-hover)] text-xs font-semibold transition-colors duration-200 whitespace-nowrap cursor-pointer"
                 >
-                  <span>View Post</span>
-                  <ExternalLink className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
+                  <FaLinkedin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{seminar.externalLabel}</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
                 </a>
               </div>
-            </BentoTiltCard>
+            </article>
           </ScrollSlideIn>
 
-          {/* Card 4: Thought Leadership & Corporate BI Enablement */}
+          {/* Card 4: Official IFA Lecturer Profile (Single Home — Not Duplicated Elsewhere) */}
           <ScrollSlideIn delayMs={getCappedStaggerMs(3)} className="h-full">
-            <BentoTiltCard
-              as="article"
-              maxTiltDeg={1.5}
-              className="p-5 h-full flex flex-col justify-between gap-4"
-            >
-              <div className="space-y-2.5">
+            <article className="exec-card p-5 h-full flex flex-col justify-between gap-4">
+              <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-data text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--accent-text)]">
-                    <FileText className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                    <span>Thought Leadership &amp; Training</span>
+                    <GraduationCap className="w-4 h-4 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    <span>Official IFA Lecturer Profile</span>
                   </span>
-                  <span className="text-[var(--muted)] tabular-nums">1,772+ Followers</span>
+                  <span className="text-[var(--muted)] tabular-nums">7+ Years Experience</span>
                 </div>
 
                 <h3 className="text-base font-semibold leading-snug text-[var(--text)]">
-                  {articleHighlight?.title ??
-                    'The Power of Networking & Regional BI Corporate Enablement'}
+                  Power BI, Advanced Excel &amp; Data Analytics — IFA &amp; Corporate Masterclasses
                 </h3>
 
+                <button
+                  type="button"
+                  onClick={() =>
+                    setZoomPreview({
+                      src: 'images/ifa-lecturer-profile.png',
+                      alt: 'Official Institute of Finance and Accounting (IFA) Lecturer Profile poster for Mr. Lysorng Suon highlighting 7+ years experience in Power BI, Excel & Analytics',
+                      title: 'Official IFA Lecturer Profile — Mr. Lysorng Suon',
+                      caption:
+                        '7+ Years Experience · Power BI, Advanced Excel & Data Analytics · EuroCham & THMDehus Corporate Masterclasses',
+                      postUrl: IFA_LECTURER_PROFILE_URL,
+                      postLabel: 'Official IFA Post',
+                    })
+                  }
+                  aria-label="Zoom Official IFA Lecturer Profile poster"
+                  className="group relative block w-full aspect-[16/10] overflow-hidden rounded-[8px] border border-[var(--border)] bg-[#031B3E] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                >
+                  <SafeImage
+                    src="images/ifa-lecturer-profile.png"
+                    alt="Official Institute of Finance and Accounting (IFA) Lecturer Profile poster featuring Mr. Lysorng Suon — 7+ years experience in Power BI, Excel & Analytics"
+                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                    fallbackLabel="Official IFA Lecturer Profile"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-[7px] border border-white/20 bg-slate-950/75 text-white transition-colors group-hover:bg-slate-900"
+                  >
+                    <Maximize2 className="w-4 h-4" strokeWidth={1.7} />
+                  </span>
+                </button>
+
                 <p className="text-sm text-[var(--muted)] leading-relaxed">
-                  {trainingHighlight
-                    ? 'Strategic career essays alongside Power BI corporate training for RMA Laos & IFA.'
-                    : 'Strategic career commentary connecting relationship-building with technical mastery.'}
+                  Lead Lecturer at the Institute of Finance and Accounting (IFA) and corporate BI
+                  trainer for <strong className="font-semibold text-[var(--text)]">EuroCham Cambodia</strong>,{' '}
+                  <strong className="font-semibold text-[var(--text)]">THMDehus</strong>, and{' '}
+                  <strong className="font-semibold text-[var(--text)]">RMA Laos</strong>—delivering
+                  hands-on financial dashboarding, DAX, and data governance workshops.
                 </p>
               </div>
 
               <div className="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono-data text-xs tabular-nums text-[var(--muted)]">
-                  RMA Laos Trainer · 124 LinkedIn Posts
+                <span className="font-mono-data text-xs text-[var(--muted)]">
+                  EuroCham · THMDehus · IFA
                 </span>
-                {articleHighlight?.href && (
-                  <a
-                    href={articleHighlight.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Read "${articleHighlight.title}" on LinkedIn`}
-                    className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-2.5 py-2 rounded-[8px] text-xs font-medium text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
-                  >
-                    <span>Read on LinkedIn</span>
-                    <ExternalLink className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
-                  </a>
-                )}
+                <a
+                  href={IFA_LECTURER_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Verify Official IFA Lecturer Profile post on LinkedIn"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors duration-200 whitespace-nowrap cursor-pointer"
+                >
+                  <FaLinkedin className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Official IFA Post</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} aria-hidden="true" />
+                </a>
               </div>
-            </BentoTiltCard>
+            </article>
           </ScrollSlideIn>
         </div>
       </div>
+
+      {/* Accessible Zoom Lightbox for Award Photo & Posters */}
+      <AnimatePresence>
+        {zoomPreview && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={zoomPreview.title}
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 bg-black/80"
+              onClick={() => setZoomPreview(null)}
+              aria-hidden="true"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2, ease: EASE_PRODUCT }}
+              className="relative z-10 w-full max-w-4xl rounded-[10px] border border-[var(--border-strong)] bg-[var(--panel)] overflow-hidden shadow-2xl"
+            >
+              <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[var(--border)]">
+                <h3 className="text-sm sm:text-base font-semibold text-[var(--text)] truncate">
+                  {zoomPreview.title}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setZoomPreview(null)}
+                  aria-label="Close image preview"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] text-[var(--text)] flex items-center justify-center hover:border-[var(--border-strong)] transition-colors duration-200 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.6} />
+                </button>
+              </div>
+
+              <div className="max-h-[70vh] w-full bg-slate-950/95 flex items-center justify-center p-2">
+                <SafeImage
+                  src={zoomPreview.src}
+                  alt={zoomPreview.alt}
+                  className="max-h-[66vh] w-auto max-w-full object-contain"
+                />
+              </div>
+
+              <div className="px-5 py-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+                <span>{zoomPreview.caption}</span>
+                {zoomPreview.postUrl && (
+                  <a
+                    href={zoomPreview.postUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 px-3 py-2 rounded-[8px] border border-[var(--accent-border)] bg-[var(--accent-soft)] font-mono-data text-xs font-semibold text-[var(--accent-text)] hover:bg-[var(--raised)] transition-colors cursor-pointer"
+                  >
+                    {zoomPreview.postUrl.includes('doi.org') ? (
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                    ) : (
+                      <FaLinkedin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{zoomPreview.postLabel ?? 'Verify Official Post'}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

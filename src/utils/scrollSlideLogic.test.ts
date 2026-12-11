@@ -4,47 +4,49 @@ import {
   clampDurationMs,
   computeHiddenTransform,
   getCappedStaggerMs,
+  MAX_DURATION_MS,
   MAX_STAGGER_DELAY_MS,
+  MIN_DURATION_MS,
   resolveScrollSlideState,
   type ScrollSlideState,
 } from './scrollSlideLogic';
 
-test('getCappedStaggerMs applies 70ms increments and caps at 280ms', () => {
+test('getCappedStaggerMs applies 45ms increments and caps at 160ms', () => {
   assert.equal(getCappedStaggerMs(0), 0);
-  assert.equal(getCappedStaggerMs(1), 70);
-  assert.equal(getCappedStaggerMs(2), 140);
-  assert.equal(getCappedStaggerMs(4), 280);
+  assert.equal(getCappedStaggerMs(1), 45);
+  assert.equal(getCappedStaggerMs(2), 90);
+  assert.equal(getCappedStaggerMs(4), MAX_STAGGER_DELAY_MS);
   assert.equal(getCappedStaggerMs(10), MAX_STAGGER_DELAY_MS);
   assert.equal(getCappedStaggerMs(-3), 0);
 });
 
-test('clampDurationMs keeps durations within the crisp 450ms–550ms window', () => {
-  assert.equal(clampDurationMs(200), 450);
-  assert.equal(clampDurationMs(500), 500);
-  assert.equal(clampDurationMs(900), 550);
+test('clampDurationMs keeps durations within the responsive 320ms–450ms window', () => {
+  assert.equal(clampDurationMs(120), MIN_DURATION_MS);
+  assert.equal(clampDurationMs(380), 380);
+  assert.equal(clampDurationMs(900), MAX_DURATION_MS);
 });
 
-test('resolveScrollSlideState supports smooth bi-directional scroll down and scroll back up', () => {
+test('resolveScrollSlideState stays visible once revealed (never hides on scroll-up) and handles direct scroll-up entry', () => {
   const initial: ScrollSlideState = { isVisible: false, hiddenEdge: 'below' };
 
-  // 1. Scroll down: card enters viewport with >= 12% intersection
+  // 1. Scroll down: card enters viewport -> revealed
   const enteredFromBelow = resolveScrollSlideState(
     {
       isIntersecting: true,
-      intersectionRatio: 0.25,
-      intersectionHeight: 90,
+      intersectionRatio: 0.2,
+      intersectionHeight: 72,
       boundingTop: 720,
       boundingBottom: 1080,
       rootTop: 0,
       rootBottom: 860,
     },
     initial,
-    0.12
+    0.02
   );
   assert.deepEqual(enteredFromBelow, { isVisible: true, hiddenEdge: 'below' });
 
-  // 2. Scroll down past card: exits above viewport -> resets to hidden at top edge ('above')
-  const exitedAbove = resolveScrollSlideState(
+  // 2. Scroll down past card: remains visible so scrolling back up shows data immediately with 0 lag
+  const stayedVisibleAfterExit = resolveScrollSlideState(
     {
       isIntersecting: false,
       intersectionRatio: 0,
@@ -55,99 +57,79 @@ test('resolveScrollSlideState supports smooth bi-directional scroll down and scr
       rootBottom: 860,
     },
     enteredFromBelow,
-    0.12
+    0.02
   );
-  assert.deepEqual(exitedAbove, { isVisible: false, hiddenEdge: 'above' });
+  assert.deepEqual(stayedVisibleAfterExit, { isVisible: true, hiddenEdge: 'below' });
 
-  // 3. Scroll back UP: card re-enters from top -> smoothly becomes visible again
-  const reEnteredFromAbove = resolveScrollSlideState(
-    {
-      isIntersecting: true,
-      intersectionRatio: 0.2,
-      intersectionHeight: 72,
-      boundingTop: -288,
-      boundingBottom: 72,
-      rootTop: 0,
-      rootBottom: 860,
-    },
-    exitedAbove,
-    0.12
-  );
-  assert.deepEqual(reEnteredFromAbove, { isVisible: true, hiddenEdge: 'above' });
-
-  // 4. Keep scrolling UP past card: exits below viewport -> resets to hidden at bottom edge ('below')
-  const exitedBelow = resolveScrollSlideState(
+  // 3. Unseen element loaded above viewport -> tracks above edge until scrolled up into view
+  const unseenAbove = resolveScrollSlideState(
     {
       isIntersecting: false,
       intersectionRatio: 0,
       intersectionHeight: 0,
-      boundingTop: 880,
-      boundingBottom: 1240,
+      boundingTop: -500,
+      boundingBottom: -150,
       rootTop: 0,
       rootBottom: 860,
     },
-    reEnteredFromAbove,
-    0.12
+    initial,
+    0.02
   );
-  assert.deepEqual(exitedBelow, { isVisible: false, hiddenEdge: 'below' });
-});
+  assert.deepEqual(unseenAbove, { isVisible: false, hiddenEdge: 'above' });
 
-test('resolveScrollSlideState prevents boundary flicker and ensures tall sections always reveal', () => {
-  // Partially intersecting below threshold while already visible -> stays visible (no jitter)
-  const stayVisible = resolveScrollSlideState(
+  // 4. Scroll back UP: unseen element crosses top root bound -> immediately reveals from above
+  const reEnteredFromAbove = resolveScrollSlideState(
     {
       isIntersecting: true,
-      intersectionRatio: 0.05,
-      intersectionHeight: 20,
-      boundingTop: 840,
-      boundingBottom: 1240,
+      intersectionRatio: 0.08,
+      intersectionHeight: 28,
+      boundingTop: -220,
+      boundingBottom: 28,
       rootTop: 0,
       rootBottom: 860,
     },
-    { isVisible: true, hiddenEdge: 'below' },
-    0.12
+    unseenAbove,
+    0.02
   );
-  assert.equal(stayVisible.isVisible, true);
+  assert.deepEqual(reEnteredFromAbove, { isVisible: true, hiddenEdge: 'above' });
+});
 
-  // Tall card/section (e.g. 1400px tall on mobile) with ratio 0.06 but 84px visible -> reveals cleanly
+test('resolveScrollSlideState ensures tall sections reveal immediately on partial overlap', () => {
   const tallRevealed = resolveScrollSlideState(
     {
       isIntersecting: true,
-      intersectionRatio: 0.06,
-      intersectionHeight: 84,
-      boundingTop: 720,
-      boundingBottom: 2120,
+      intersectionRatio: 0.015,
+      intersectionHeight: 22,
+      boundingTop: 780,
+      boundingBottom: 2280,
       rootTop: 0,
       rootBottom: 804,
     },
     { isVisible: false, hiddenEdge: 'below' },
-    0.12
+    0.02
   );
   assert.equal(tallRevealed.isVisible, true);
 });
 
 test('computeHiddenTransform adapts desktop directional slides and converts lateral slides to upward on mobile', () => {
-  // Desktop vertical bi-directional
   assert.deepEqual(computeHiddenTransform('up', 'below', false), {
     effectiveDirection: 'up',
-    transform: 'translate3d(0, 16px, 0)',
+    transform: 'translate3d(0, 14px, 0)',
   });
   assert.deepEqual(computeHiddenTransform('up', 'above', false), {
     effectiveDirection: 'up',
-    transform: 'translate3d(0, -16px, 0)',
+    transform: 'translate3d(0, -14px, 0)',
   });
 
-  // Desktop lateral slides
   assert.deepEqual(computeHiddenTransform('left', 'below', false), {
     effectiveDirection: 'left',
-    transform: 'translate3d(-20px, 0, 0)',
+    transform: 'translate3d(-18px, 0, 0)',
   });
   assert.deepEqual(computeHiddenTransform('right', 'below', false), {
     effectiveDirection: 'right',
-    transform: 'translate3d(20px, 0, 0)',
+    transform: 'translate3d(18px, 0, 0)',
   });
 
-  // Mobile (< 768px) converts left/right to clean 12px vertical slide (zero horizontal overflow)
   assert.deepEqual(computeHiddenTransform('left', 'below', true), {
     effectiveDirection: 'up',
     transform: 'translate3d(0, 12px, 0)',

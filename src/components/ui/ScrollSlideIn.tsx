@@ -21,23 +21,23 @@ export {
 export interface ScrollSlideInProps {
   children: React.ReactNode;
   className?: string;
-  /** Stagger delay in milliseconds (automatically capped at 280ms max) */
+  /** Stagger delay in milliseconds (automatically capped at 160ms max; 0ms when revealing from above) */
   delayMs?: number;
-  /** Animation duration in milliseconds (450ms–550ms crisp executive window) */
+  /** Animation duration in milliseconds (320ms–450ms crisp executive window) */
   durationMs?: number;
   /**
    * Entrance axis on desktop:
-   * - 'up': +16px -> 0 when scrolling down, -16px -> 0 when scrolling back up
-   * - 'down': -16px -> 0 when scrolling down, +16px -> 0 when scrolling back up
-   * - 'left': -20px -> 0 (auto-converts to 12px vertical slide on mobile < 768px)
-   * - 'right': +20px -> 0 (auto-converts to 12px vertical slide on mobile < 768px)
+   * - 'up': +14px -> 0 when scrolling down, -14px -> 0 if first seen scrolling up
+   * - 'down': -14px -> 0
+   * - 'left': -18px -> 0 (auto-converts to 12px vertical slide on mobile < 768px)
+   * - 'right': +18px -> 0 (auto-converts to 12px vertical slide on mobile < 768px)
    */
   direction?: ScrollDirection;
-  /** IntersectionObserver reveal threshold (defaults to 0.12) */
+  /** IntersectionObserver reveal threshold (defaults to 0.02) */
   threshold?: number;
-  /** IntersectionObserver rootMargin (defaults to "0px 0px -40px 0px") */
+  /** IntersectionObserver rootMargin (defaults to "140px 0px 80px 0px" for instant scroll-up readiness) */
   rootMargin?: string;
-  /** Set true to animate only once instead of bi-directionally (defaults to false) */
+  /** Once revealed, stay visible permanently so scrolling back up is 100% responsive (defaults to true) */
   once?: boolean;
   as?: 'div' | 'article' | 'li' | 'section' | 'footer';
 }
@@ -75,23 +75,21 @@ export function useIsMobileViewport(): boolean {
 }
 
 /**
- * ScrollSlideIn — Reusable bi-directional slide-in reveal powered by IntersectionObserver.
- * - Uses dual thresholds `[0, threshold]` + `rootMargin: "0px 0px -40px 0px"` so elements
- *   smoothly reveal on enter AND reliably reset when fully scrolled off either edge.
- * - Animates GPU-only `transform` + `opacity` using `cubic-bezier(0.22, 1, 0.36, 1)` over 450–550ms.
- * - Desktop lateral slides (-20px/+20px) convert to clean 12px vertical slides on mobile (< 768px).
- * - Caps stagger delay at 280ms max and applies `will-change` only during active transitions.
- * - Fully respects `prefers-reduced-motion: reduce`.
+ * ScrollSlideIn — Crisp, responsive GPU-accelerated slide-in reveal.
+ * - Pre-triggers via generous `140px 0px 80px 0px` rootMargin + passive scroll/mount safety check
+ *   so fast trackpad flicks, anchor jumps, and scrolling back UP always show data immediately.
+ * - Keeps content permanently visible once revealed (zero blank lag on scroll-up).
+ * - Animates GPU-only `transform` + `opacity` using `cubic-bezier(0.22, 1, 0.36, 1)`.
  */
 export function ScrollSlideIn({
   children,
   className = '',
   delayMs = 0,
-  durationMs = 500,
+  durationMs = 380,
   direction = 'up',
-  threshold = 0.12,
-  rootMargin = '0px 0px -40px 0px',
-  once = false,
+  threshold = 0.02,
+  rootMargin = '140px 0px 80px 0px',
+  once = true,
   as: Tag = 'div',
 }: ScrollSlideInProps) {
   const reduced = useReducedMotionPreference();
@@ -103,7 +101,10 @@ export function ScrollSlideIn({
   }));
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
 
-  const cappedDelayMs = Math.min(Math.max(0, delayMs), MAX_STAGGER_DELAY_MS);
+  const cappedDelayMs =
+    slideState.hiddenEdge === 'above'
+      ? 0
+      : Math.min(Math.max(0, delayMs), MAX_STAGGER_DELAY_MS);
   const clampedDurationMs = clampDurationMs(durationMs);
 
   useEffect(() => {
@@ -114,21 +115,43 @@ export function ScrollSlideIn({
     }
 
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
+    if (!el) {
+      setSlideState({ isVisible: true, hiddenEdge: 'below' });
+      return;
+    }
+
+    const revealIfReachedOrAbove = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      if (rect.top <= vh + 140) {
+        const passedAbove = rect.bottom < 0;
+        setSlideState((prev) =>
+          prev.isVisible
+            ? prev
+            : { isVisible: true, hiddenEdge: passedAbove ? 'above' : 'below' }
+        );
+        return true;
+      }
+      return false;
+    };
+
+    if (revealIfReachedOrAbove()) {
+      return;
+    }
+
+    if (typeof IntersectionObserver === 'undefined') {
       setSlideState({ isVisible: true, hiddenEdge: 'below' });
       return;
     }
 
     const normalizedThreshold = Math.min(1, Math.max(0.01, threshold));
-    const thresholds = normalizedThreshold > 0 ? [0, normalizedThreshold] : [0];
-
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
         if (!entry) return;
 
-        const rootTop = entry.rootBounds?.top ?? 0;
-        const rootBottom = entry.rootBounds?.bottom ?? window.innerHeight;
+        const rootTop = entry.rootBounds?.top ?? -140;
+        const rootBottom = entry.rootBounds?.bottom ?? (window.innerHeight || 900) + 80;
 
         setSlideState((prev) => {
           if (once && prev.isVisible) {
@@ -155,29 +178,52 @@ export function ScrollSlideIn({
           return prev;
         });
 
-        if (once && entry.isIntersecting && entry.intersectionRatio >= normalizedThreshold) {
+        if (once && entry.isIntersecting) {
           observer.unobserve(el);
         }
       },
-      { threshold: thresholds, rootMargin }
+      { threshold: [0, normalizedThreshold], rootMargin }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    let rafId = 0;
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        if (revealIfReachedOrAbove() && once) {
+          observer.disconnect();
+          window.removeEventListener('scroll', onScrollOrResize);
+          window.removeEventListener('resize', onScrollOrResize);
+        }
+      });
+    };
+
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
   }, [reduced, threshold, rootMargin, once]);
 
-  // Apply will-change only while actively revealing, then release to auto for smooth 60fps
+  const caughtFromAbove = slideState.isVisible && slideState.hiddenEdge === 'above';
+
   useEffect(() => {
-    if (reduced || !slideState.isVisible) {
+    if (reduced || !slideState.isVisible || caughtFromAbove) {
       setIsAnimating(false);
       return;
     }
     setIsAnimating(true);
     const timer = window.setTimeout(() => {
       setIsAnimating(false);
-    }, clampedDurationMs + cappedDelayMs + 80);
+    }, clampedDurationMs + cappedDelayMs + 60);
     return () => window.clearTimeout(timer);
-  }, [reduced, slideState.isVisible, clampedDurationMs, cappedDelayMs]);
+  }, [reduced, slideState.isVisible, caughtFromAbove, clampedDurationMs, cappedDelayMs]);
 
   if (reduced) {
     return (
@@ -201,10 +247,10 @@ export function ScrollSlideIn({
   const animatedStyle: React.CSSProperties = {
     opacity: slideState.isVisible ? 1 : 0,
     transform: slideState.isVisible ? 'translate3d(0, 0, 0)' : hiddenTransform,
-    transitionProperty: 'transform, opacity',
-    transitionDuration: `${clampedDurationMs}ms`,
+    transitionProperty: caughtFromAbove ? 'none' : 'transform, opacity',
+    transitionDuration: caughtFromAbove ? '0ms' : `${clampedDurationMs}ms`,
     transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-    transitionDelay: slideState.isVisible ? `${cappedDelayMs}ms` : '0ms',
+    transitionDelay: slideState.isVisible && !caughtFromAbove ? `${cappedDelayMs}ms` : '0ms',
     willChange: isAnimating ? 'transform, opacity' : 'auto',
   };
 
@@ -242,4 +288,3 @@ export function ScrollSlideIn({
 }
 
 export default ScrollSlideIn;
-

@@ -15,10 +15,14 @@
 
 import type { TechIconKey } from '../components/ui/BrandIcons';
 
-export const CV_URL = 'docs/SUON_LYSORNG_CV.pdf';
-export const REPORT_URL = 'docs/Cambodia_SME_Financial_Research_Portfolio.pdf';
+export const CV_URL = 'https://lysorngsuon.github.io/assets/docs/SUON_LYSORNG_CV.pdf';
+export const CV_LOCAL_FALLBACK = 'docs/SUON_LYSORNG_CV.pdf';
+export const REPORT_URL =
+  'https://lysorngsuon.github.io/assets/docs/Cambodia_SME_Financial_Research_Portfolio.pdf';
+export const REPORT_LOCAL_FALLBACK = 'docs/Cambodia_SME_Financial_Research_Portfolio.pdf';
 export const REPORT_THUMBNAIL_IMG = '';
-export const PROFILE_IMG = 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png';
+export const PROFILE_IMG = 'https://lysorngsuon.github.io/assets/img/profile.jpg';
+export const PROFILE_IMG_FALLBACK = 'assets/aistudio/Mr_Suon_Lysorng_3122866c.png';
 export const HERO_DASHBOARD_IMG = '';
 
 export const PROJECT_SCREENSHOTS: Record<string, string> = {
@@ -35,8 +39,42 @@ export interface SocialLink {
 }
 
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/lysorng-suon-563a44244';
-export const SEMINAR_LINKEDIN_URL = 'https://lnkd.in/p/e8Rzpktq';
-export const ROLLOUT_LINKEDIN_URL = 'https://lnkd.in/p/e6Yf7VJE';
+export const IFA_LECTURER_PROFILE_URL = 'https://lnkd.in/p/g_3XBHVd'; // Official IFA Lecturer Profile post
+export const ROMANIA_AWARD_URL = 'https://lnkd.in/p/gwvSTyv4'; // LSi Business School Second Prize award announcement
+export const SEMINAR_LINKEDIN_URL = 'https://lnkd.in/p/e8Rzpktq'; // Official IFA "Beyond ACAR Reporting" seminar post
+export const ERASMUS_GRADUATION_URL = 'https://lnkd.in/p/gArKZ8kV'; // Erasmus+ Romania graduation verification post
+export const IATSS_COMPLETION_URL = 'https://lnkd.in/p/gfAnetaw'; // IATSS Forum Japan completion & RMA Cambodia recognition
+export const ROLLOUT_LINKEDIN_URL = 'https://lnkd.in/p/e6Yf7VJE'; // Comin Khmere to Comin Laos rollout post
+
+export interface OfficialVerificationLink {
+  id: 'linkedin-activity' | 'facebook-official';
+  platform: 'linkedin' | 'facebook';
+  label: string;
+  sublabel: string;
+  href: string;
+}
+
+/**
+ * Official Social & Activity Verification links (reassign or link to specific cards anytime).
+ */
+export const OFFICIAL_SOCIAL_VERIFICATION: OfficialVerificationLink[] = [
+  {
+    // Verified LinkedIn activity post (Sept 2026) — reassign to a specific card when desired
+    id: 'linkedin-activity',
+    platform: 'linkedin',
+    label: 'LinkedIn Activity Post (Sept 2026)',
+    sublabel: 'Official LinkedIn post verification',
+    href: 'https://lnkd.in/p/g9RtCYnD',
+  },
+  {
+    // Verified official Facebook post — reassign to a specific card when desired
+    id: 'facebook-official',
+    platform: 'facebook',
+    label: 'Facebook Official Post',
+    sublabel: 'Official Facebook post verification',
+    href: 'https://m.facebook.com/story.php?story_fbid=pfbid0FBN6sEJVvMLtXvqckjoEhkQgbow92sJboHZGXbcGYvvfNcLwWZ6ztU8NGzBpQyiJl&id=100078671706305&mibextid=CDWPTG',
+  },
+];
 
 /**
  * Verified professional profiles.
@@ -87,6 +125,10 @@ export interface PublicationAward {
   paperTitle: string;
   representation: string;
   coordinator: string;
+  postUrl?: string;
+  postLabel?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 export interface PublicationItem {
@@ -101,6 +143,9 @@ export interface PublicationItem {
   bookTitle: string;
   bibtex: string;
   apaCitation: string;
+  coverImageSrc?: string;
+  coverImageAlt?: string;
+  coverImageCaption?: string;
   award?: PublicationAward;
 }
 
@@ -108,10 +153,14 @@ export interface SpeakingSeminarItem {
   id: string;
   title: string;
   role: string;
+  demoTitle: string;
   coSpeakers: string;
   date: string;
+  schedule: string;
   organizer: string;
   topics: string[];
+  posterSrc: string;
+  posterAlt: string;
   externalUrl: string;
   externalLabel: string;
 }
@@ -136,6 +185,9 @@ export interface CertificationItem {
   date: string;
   detail: string;
   category: Exclude<CertificationCategory, 'All'>;
+  certificateNumber?: string;
+  imageSrc?: string;
+  imageAlt?: string;
 }
 
 export interface CivicLeadershipItem {
@@ -209,29 +261,52 @@ export interface TimelineEntry {
   highlights?: string[];
   linkHref?: string;
   linkLabel?: string;
+  externalLink?: boolean;
+  imageSrc?: string;
+  imageAlt?: string;
+  imageFit?: 'cover' | 'contain';
+  secondaryImageSrc?: string;
+  secondaryImageAlt?: string;
   track: 'professional' | 'education';
 }
+
+export type GalleryCategory =
+  | 'All'
+  | 'Teaching & Speaking'
+  | 'Awards & Certifications'
+  | 'International Programs'
+  | 'Enterprise BI';
+
+export const GALLERY_CATEGORIES: GalleryCategory[] = [
+  'All',
+  'Teaching & Speaking',
+  'Awards & Certifications',
+  'International Programs',
+  'Enterprise BI',
+];
 
 export interface GalleryItem {
   id: string;
   title: string;
   location: string;
   caption: string;
+  category: Exclude<GalleryCategory, 'All'>;
   src: string;
+  fallbackSrc?: string;
   expectedFilename: string;
   alt: string;
   objectPosition?: string;
   fit?: 'cover' | 'contain';
   backdropClass?: string;
   postUrl?: string;
+  postLabel?: string;
 }
 
 export const NAV_LINKS = [
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'research', label: 'Research' },
-  { id: 'regional-rollout', label: 'Rollout' },
   { id: 'projects', label: 'Projects' },
+  { id: 'regional-rollout', label: 'Rollout' },
+  { id: 'research', label: 'Research' },
   { id: 'experience', label: 'Experience' },
   { id: 'gallery', label: 'Gallery' },
   { id: 'contact', label: 'Contact' },
@@ -277,7 +352,7 @@ export interface RolloutPhotoItem {
 export const REGIONAL_ROLLOUT = {
   id: 'regional-rollout',
   eyebrow: 'CROSS-BORDER ENTERPRISE ROLLOUT · AUG 2026',
-  headline: 'From Comin Khmere 🇰🇭 to Comin Laos 🇱🇦: Scaling Digital Finance Across Borders',
+  headline: 'From Comin Khmere (KH) to Comin Laos (LA): Scaling Digital Finance Across Borders',
   subheadline:
     'Expanded a proven Microsoft Power Platform Digital Request Form System from Cambodia to Laos—standardizing enterprise finance workflows, eliminating manual bottlenecks, and establishing audit-ready reporting across two countries.',
   ctaLabel: 'View LinkedIn Rollout Post',
@@ -286,7 +361,7 @@ export const REGIONAL_ROLLOUT = {
     {
       id: 'countries',
       value: '2 Countries',
-      detail: 'Cambodia 🇰🇭 → Laos 🇱🇦',
+      detail: 'Cambodia (KH) → Laos (LA)',
     },
     {
       id: 'modules',
@@ -313,7 +388,7 @@ export const REGIONAL_ROLLOUT = {
   blueprintSteps: [
     {
       step: 'Step 01',
-      region: 'Cambodia 🇰🇭',
+      region: 'Cambodia (KH)',
       title: 'Comin Khmere · Proven Foundation',
       subtitle: 'Validated Production Deployment',
       description:
@@ -337,7 +412,7 @@ export const REGIONAL_ROLLOUT = {
     },
     {
       step: 'Step 03',
-      region: 'Laos 🇱🇦',
+      region: 'Laos (LA)',
       title: 'Comin Laos · Regional Deployment',
       subtitle: 'On-Site Implementation & Onboarding',
       description:
@@ -524,13 +599,14 @@ export const IDENTITY = {
   monogram: 'SL',
   name: 'Suon Lysorng',
   signature: 'Lysorng Suon',
+  experienceYears: '7+ Years',
   fullTitle: 'Data Analyst in Finance Division, Comin Asia · Lecturer, Institute of Finance & Accounting (IFA)',
   heroTitle: 'Data Analyst in Finance Division, Comin Asia · Lecturer, IFA',
   valueStatement:
-    'Work at the intersection of corporate finance, business intelligence, and enterprise automation.',
+    '7+ years in financial & HR analytics, business intelligence, project management, and enterprise digital transformation across Cambodia and Laos.',
   location: 'Phnom Penh, Cambodia',
-  credentials: ['Phnom Penh, Cambodia', 'ACCA / FIA (FA1 passed)', 'BSc SME Management'],
-  credentialsLine: 'ACCA / FIA (FA1 passed) | BSc SME Management',
+  credentials: ['7+ Years Experience', 'Phnom Penh, Cambodia', 'ACCA / FIA (FA1 passed)', 'BSc SME Management'],
+  credentialsLine: '7+ Years Experience | ACCA / FIA (FA1 passed) | BSc SME Management',
   email: 'lysorngsuon@gmail.com',
   phoneDisplay: '(+855) 98 926 775',
   phoneHref: 'tel:+85598926775',
@@ -664,10 +740,12 @@ export const ABOUT = {
     {
       id: 'p1',
       segments: [
-        { text: 'I am a ' },
+        { text: 'With ' },
+        { text: '7+ years of experience in financial & HR analytics, business intelligence, project management, and digital transformation', emphasis: true },
+        { text: ', I serve as a ' },
         { text: 'Data Analyst in the Finance Division at Comin Asia', emphasis: true },
-        { text: ' and a ' },
-        { text: 'Lecturer in Advanced Excel, Power BI & Data Analytics', emphasis: true },
+        { text: ' (EPC sector across Cambodia & Laos; former Human Resource Analyst) and a ' },
+        { text: 'Lecturer in Power BI, Advanced Excel & Data Analytics', emphasis: true },
         { text: ' at the Institute of Finance and Accounting (IFA). Currently pursuing ' },
         { text: 'ACCA / FIA at BSA Cambodia (FA1 passed)', emphasis: true },
         {
@@ -888,8 +966,13 @@ export const RESEARCH = {
         date: 'May 19–20, 2025',
         institution: 'Universitatea Dimitrie Cantemir Târgu-Mureș, Romania',
         paperTitle: 'Romania and Cambodia in Global Trade: Similarities and Differences',
-        representation: 'Representing LSI Business School of Cambodia',
+        representation: 'Representing LSi Business School of Cambodia',
         coordinator: 'Scientific Coordinator: Reading univ. dr. Andreea Ignat',
+        postUrl: ROMANIA_AWARD_URL,
+        postLabel: 'Official Award Post',
+        imageSrc: 'images/romania-conference-2nd-prize.png',
+        imageAlt:
+          'LSi Business School Second Prize Award presentation at Universitatea Dimitrie Cantemir International Scientific Conference in Romania (May 2025)',
       },
     },
     {
@@ -914,6 +997,11 @@ export const RESEARCH = {
 }`,
       apaCitation:
         'Lysorng, S. (2026). Common English Errors Among University Students: A Comparative Analysis of Romania and Cambodia. In Digitalization and Knowledge: Ethical Challenges and Impact on Society (ISBN 978-606-28-2200-2). Editura Universitară, Romania. https://doi.org/10.5682/9786062822002',
+      coverImageSrc: 'assets/aistudio/image_08462f50.png',
+      coverImageAlt:
+        'Official Editura Universitară publication listing for Digitalization and knowledge: Ethical challenges and impact on society (ISBN 978-606-28-2200-2, DOI 10.5682/9786062822002)',
+      coverImageCaption:
+        'Editura Universitară Official Volume Listing · 458 Pages · ISBN 978-606-28-2200-2 · DOI 10.5682/9786062822002',
     },
   ] as PublicationItem[],
 };
@@ -926,18 +1014,24 @@ export const SPEAKING_AND_LEADERSHIP = {
     id: 'ifa-acar-seminar-2026',
     title:
       'Beyond ACAR Reporting — From Financial Statements to Business Intelligence (with AI, Excel & Power BI)',
-    role: 'Featured Speaker (IFA Lecturer)',
-    coSpeakers: 'Alongside IFA President Mr. Bun Sundrong and IFA faculty',
-    date: 'September 19, 2026',
+    role: 'Speaker — Mr. Suon Lysorng (IFA Lecturer)',
+    demoTitle: 'Live Demo: Financial Dashboard Reporting & Data Storytelling with Excel',
+    coSpeakers:
+      'Alongside IFA President Mr. Bun Sundrong, Mr. Ban Sethy (Power BI), and Mr. Mam Chandara (AI for Data Analytics)',
+    date: '19 September 2026',
+    schedule: 'Saturday, 19 September 2026 · 02:00–05:00 PM',
     organizer: 'Institute of Finance and Accounting (IFA)',
     topics: [
       'Beyond ACAR Reporting',
-      'Power BI Financial Dashboard Storytelling',
-      'Excel Financial Dashboarding',
-      'AI for Data Analytics',
+      'Live Demo: Financial Dashboard Reporting & Data Storytelling with Excel',
+      'Power BI Financial Dashboards (Mr. Ban Sethy)',
+      'AI for Data Analytics (Mr. Mam Chandara)',
     ],
+    posterSrc: 'images/ifa-seminar-beyond-acar-2026.png',
+    posterAlt:
+      'Official IFA Seminar poster for Beyond ACAR Reporting on Saturday, 19 September 2026 (02:00–05:00 PM) featuring Mr. Suon Lysorng, IFA President Mr. Bun Sundrong, Mr. Ban Sethy, and Mr. Mam Chandara',
     externalUrl: SEMINAR_LINKEDIN_URL,
-    externalLabel: 'View LinkedIn Announcement',
+    externalLabel: 'Official Seminar Post',
   } as SpeakingSeminarItem,
   highlights: [
     {
@@ -1251,7 +1345,7 @@ export const EXPERIENCE = {
     },
     {
       id: 'ifa-teaching',
-      title: 'Lecturer & Trainer: Advanced Power BI & Excel for Data Analytics',
+      title: 'Lecturer & Trainer: Power BI, Advanced Excel & Data Analytics',
       organization: 'Institute of Finance and Accounting (IFA)',
       location: 'Phnom Penh',
       period: 'May 2023 – Present',
@@ -1261,13 +1355,18 @@ export const EXPERIENCE = {
       endMonth: 12,
       ongoing: true,
       description:
-        'Designing project-based curricula connecting accounting, financial modeling, and business intelligence for 3,000+ students and working professionals.',
+        '7+ years of analytics, BI, project management, and digital transformation expertise translated into project-based Power BI, Advanced Excel & Data Analytics curricula for 3,000+ students and working professionals.',
       highlights: [
-        'Deliver hands-on training in Advanced Microsoft Power BI, Excel for Data Analytics, and executive data visualization and storytelling.',
-        'Serve as a featured speaker for corporate and public financial intelligence seminars hosted by IFA.',
+        'Course Specialization: Power BI, Advanced Excel, Power Query, Microsoft Power Platform & Power Automate.',
+        'Featured speaker at IFA public & corporate financial intelligence seminars including "Beyond ACAR Reporting" (19 Sept 2026).',
       ],
-      linkHref: '#speaking-leadership',
-      linkLabel: 'View Speaking & Seminars',
+      linkHref: IFA_LECTURER_PROFILE_URL,
+      linkLabel: 'Official IFA Post',
+      externalLink: true,
+      imageSrc: 'images/ifa-lecturer-profile.png',
+      imageAlt:
+        'Official Institute of Finance and Accounting (IFA) Lecturer Profile poster featuring Mr. Lysorng Suon — 7+ years experience in Power BI, Excel & Analytics',
+      imageFit: 'contain',
       track: 'professional',
     },
     {
@@ -1320,7 +1419,7 @@ export const EXPERIENCE = {
     },
     {
       id: 'erasmus-romania',
-      title: 'Erasmus+ Mobility for Higher Education (EU-Funded)',
+      title: 'Erasmus+ Mobility Graduation — Higher Education (EU-Funded)',
       organization: 'Universitatea Dimitrie Cantemir Târgu-Mureș',
       location: 'Târgu-Mureș, Romania',
       period: 'Mar 2025 – Jun 2025',
@@ -1329,13 +1428,20 @@ export const EXPERIENCE = {
       endYear: 2025,
       endMonth: 6,
       description:
-        'EU-funded higher education mobility semester in Romania, earning 2nd Prize at the International Scientific Conference.',
+        'Completed EU-funded Erasmus+ Higher Education Mobility in Romania, receiving official graduation certificate at Universitatea Dimitrie Cantemir and earning 2nd Prize at the International Scientific Conference.',
+      linkHref: ERASMUS_GRADUATION_URL,
+      linkLabel: 'Verify on LinkedIn',
+      externalLink: true,
+      imageSrc: 'images/erasmus-romania-graduation.png',
+      imageAlt:
+        'Suon Lysorng holding official Erasmus+ Mobility Certificate of Participation outside Universitatea Dimitrie Cantemir in Romania (2025)',
+      imageFit: 'cover',
       track: 'education',
     },
     {
       id: 'iatss-japan',
-      title: 'Leadership Development Program (65th Batch, 59 Days)',
-      organization: 'IATSS Forum',
+      title: 'IATSS Forum Completion Ceremony — 65th Batch (59 Days)',
+      organization: 'IATSS Forum · RMA Cambodia Recognition',
       location: 'Suzuka, Japan',
       period: 'May 2024 – Jul 2024',
       startYear: 2024,
@@ -1343,7 +1449,17 @@ export const EXPERIENCE = {
       endYear: 2024,
       endMonth: 7,
       description:
-        '59-day Leadership Development Program in Japan (65th Batch), recognized with the IATSS Forum President and the Royal Embassy of Cambodia.',
+        'Completed the 59-day IATSS Forum Leadership Development Program in Japan (65th Batch), delivering the stage presentation "Project Activities and Outputs" and recognized with the IATSS Forum President, Royal Embassy of Cambodia, and RMA Cambodia.',
+      linkHref: IATSS_COMPLETION_URL,
+      linkLabel: 'Verify on LinkedIn',
+      externalLink: true,
+      imageSrc: 'images/iatss-japan-completion-2024.png',
+      imageAlt:
+        'IATSS Forum 65th Batch Completion Ceremony in Suzuka, Japan with delegates, leadership, and RMA Cambodia recognition (2024)',
+      imageFit: 'cover',
+      secondaryImageSrc: 'images/iatss-japan-stage-presentation-2024.png',
+      secondaryImageAlt:
+        'Suon Lysorng presenting Project Activities and Outputs on stage during the IATSS Forum Leadership Program in Japan (2024)',
       track: 'education',
     },
     {
@@ -1369,6 +1485,19 @@ export const CERTIFICATION_CATEGORIES: CertificationCategory[] = [
 ];
 
 export const CERTIFICATIONS: CertificationItem[] = [
+  {
+    id: 'mofcom-data-security-2024',
+    title: 'Training Course on Data Security for Developing Countries (online)',
+    issuer:
+      "Ministry of Commerce, People's Republic of China (China Aid) · Development and Education Center of the Cyberspace Administration of China",
+    date: 'Oct 14–18, 2024',
+    detail: 'Certificate No. 24B4048023 (issued Oct 22, 2024) · Enterprise Data Security & Governance',
+    category: 'Policy & Tech',
+    certificateNumber: '24B4048023',
+    imageSrc: 'images/mofcom-data-security-cert-2024.png',
+    imageAlt:
+      "Official China Aid Ministry of Commerce Data Security Certificate No. 24B4048023 awarded to Mr. Lysorng Suon (Oct 14–18, 2024, issued Oct 22, 2024)",
+  },
   {
     id: 'sunrise-data-science',
     title: 'Data Science (Grade: A)',
@@ -1419,7 +1548,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
   },
 ];
 
-export const CERTIFICATIONS_HONORS = CERTIFICATIONS.slice(0, 5);
+export const CERTIFICATIONS_HONORS = CERTIFICATIONS.slice(0, 6);
 
 export const LINKEDIN_ADDITIONAL_CERTIFICATIONS: string[] = [
   'Power BI Financial Reporting & Financial Analysis: A to Z',
@@ -1466,76 +1595,72 @@ export const CIVIC_LEADERSHIP: CivicLeadershipItem[] = [
 ];
 
 export const GALLERY_SECTION = {
-  title: 'Gallery',
+  title: 'Field & BI Gallery',
   intro:
-    'Highlights from classroom lectures at IFA, enterprise digital adoption at Comin Asia, and Erasmus+ academic mobility in Romania.',
+    'Live classroom lecturing, corporate Power BI masterclasses, and digital finance rollout snapshots.',
 };
 
 export const GALLERY: GalleryItem[] = [
   {
     id: 'ifa-lecture',
-    title: 'IFA Institute Lecture',
-    location: 'IFA Institute of Finance & Accounting',
-    caption: 'Lecturing Power BI, DAX & Advanced Excel',
-    src: 'images/1_ifa_lecture_speaking.jpg',
-    expectedFilename: '/public/images/1_ifa_lecture_speaking.jpg',
-    alt: 'Suon Lysorng speaking at IFA Institute of Finance and Accounting while lecturing Power BI, DAX, and Advanced Excel',
+    title: 'IFA Classroom Lecture & Mentoring',
+    location: 'Institute of Finance & Accounting (IFA)',
+    caption:
+      'Project-based lecturing in Microsoft Power BI, DAX modeling, and Advanced Excel for finance professionals and university cohorts.',
+    category: 'Teaching & Speaking',
+    src: 'https://lysorngsuon.github.io/assets/img/training_ifa.jpg',
+    fallbackSrc: 'images/1_ifa_lecture_speaking.jpg',
+    expectedFilename: 'https://lysorngsuon.github.io/assets/img/training_ifa.jpg',
+    alt: 'Suon Lysorng lecturing Power BI, DAX, and Advanced Excel at the Institute of Finance and Accounting (IFA)',
     objectPosition: 'object-top',
+    fit: 'cover',
+  },
+  {
+    id: 'eurocham-corporate-training',
+    title: 'EuroCham & Corporate BI Masterclass',
+    location: 'EuroCham Cambodia & RMA Regional Teams',
+    caption:
+      'Hands-on executive Power BI enablement, data governance, and financial dashboard storytelling workshops for corporate teams.',
+    category: 'Teaching & Speaking',
+    src: 'https://lysorngsuon.github.io/assets/img/training_eurocham.jpg',
+    fallbackSrc: 'assets/aistudio/133_b7bbb1a4.jpg',
+    expectedFilename: 'https://lysorngsuon.github.io/assets/img/training_eurocham.jpg',
+    alt: 'Suon Lysorng leading an executive Power BI corporate training workshop for EuroCham and regional teams',
+    objectPosition: 'object-top',
+    fit: 'cover',
+    postUrl: 'https://lnkd.in/p/gv4REAyb',
+    postLabel: 'Verify on LinkedIn',
   },
   {
     id: 'digital-finance-transformation',
-    title: 'Digital Finance Transformation',
-    location: 'Comin Asia Enterprise Adoption',
-    caption: 'Presenting Finance Digital Forms on Power Apps',
-    src: 'images/2_comin_finance_digital_forms.jpg',
-    expectedFilename: '/public/images/2_comin_finance_digital_forms.jpg',
-    alt: 'Suon Lysorng presenting Finance Digital Forms built on Microsoft Power Apps at Comin Asia',
+    title: 'Digital Finance Transformation Rollout',
+    location: 'Comin Asia · Cambodia & Laos',
+    caption:
+      'Presenting standardized Power Apps Finance Digital Forms and automated approval governance across Comin Khmere and Comin Laos.',
+    category: 'Enterprise BI',
+    src: 'https://lysorngsuon.github.io/assets/img/digital_finance_transform.jpg',
+    fallbackSrc: 'images/2_comin_finance_digital_forms.jpg',
+    expectedFilename: 'https://lysorngsuon.github.io/assets/img/digital_finance_transform.jpg',
+    alt: 'Suon Lysorng presenting Finance Digital Forms on Microsoft Power Apps at Comin Asia',
     objectPosition: 'object-top',
+    fit: 'cover',
+    postUrl: ROLLOUT_LINKEDIN_URL,
+    postLabel: 'View Rollout Post',
   },
   {
-    id: 'erasmus-romania',
-    title: 'Erasmus+ Mobility in Romania',
-    location: 'Dimitrie Cantemir University, Târgu Mureș',
-    caption: 'International Academic Exchange (2025)',
-    src: 'images/3_erasmus_romania_university.jpg',
-    expectedFilename: '/public/images/3_erasmus_romania_university.jpg',
-    alt: 'Suon Lysorng during Erasmus+ Higher Education Mobility at Dimitrie Cantemir University in Târgu Mureș, Romania',
-    objectPosition: 'object-top',
-  },
-  {
-    id: 'rma-laos-powerbi-training',
-    title: 'Power BI Corporate Training',
-    location: 'RMA Cambodia & RMA Laos',
-    caption: 'Hands-on Microsoft Power BI enablement & dashboard mentoring session',
-    src: 'assets/aistudio/133_b7bbb1a4.jpg',
-    expectedFilename: '/public/assets/aistudio/133_b7bbb1a4.jpg',
-    alt: 'Suon Lysorng conducting a hands-on Power BI corporate training and dashboard mentoring session for RMA teams',
-    objectPosition: 'object-top',
-    postUrl: 'https://lnkd.in/p/gv4REAyb',
-  },
-  {
-    id: 'erasmus-romania-cohort',
-    title: 'Erasmus+ International Cohort',
-    location: 'Dimitrie Cantemir University, Romania',
-    caption: 'Erasmus+ graduation & cross-cultural academic exchange in Târgu Mureș',
-    src: 'assets/aistudio/6_443e6044.jpg',
-    expectedFilename: '/public/assets/aistudio/6_443e6044.jpg',
-    alt: 'Suon Lysorng with international faculty and Erasmus+ fellows at Dimitrie Cantemir University in Târgu Mureș, Romania',
-    objectPosition: 'object-top',
-    postUrl: 'https://lnkd.in/p/gY6FCxky',
-  },
-  {
-    id: 'ifa-beyond-acar-seminar',
-    title: 'Beyond ACAR Reporting Seminar',
-    location: 'Institute of Finance & Accounting (IFA)',
-    caption: 'Featured Speaker — Financial Dashboard Reporting & Data Storytelling with Excel, Power BI & AI (Sep 2026)',
-    src: 'assets/aistudio/13_8ab498c0.jpg',
-    expectedFilename: '/public/assets/aistudio/13_8ab498c0.jpg',
-    alt: 'Official IFA Seminar poster for Beyond ACAR Reporting: Transforming Financial Statements into Business Intelligence with AI, Excel, and Power BI featuring Mr. Suon Lysorng',
+    id: 'powerbi-dashboard-preview',
+    title: 'Executive Power BI & Digital Finance Suite',
+    location: 'Enterprise Financial Intelligence',
+    caption:
+      'Live executive reporting architecture unifying star-schema Power BI financial dashboards with Power Platform intake portals.',
+    category: 'Enterprise BI',
+    src: 'https://lysorngsuon.github.io/assets/img/powerbi_dashboard_preview.jpg',
+    fallbackSrc: 'assets/aistudio/enterprise_digital_request_form_clean_ae97fccf.png',
+    expectedFilename: 'https://lysorngsuon.github.io/assets/img/powerbi_dashboard_preview.jpg',
+    alt: 'Executive Power BI and Enterprise Digital Finance Portal preview built by Suon Lysorng',
     objectPosition: 'object-top',
     fit: 'contain',
-    backdropClass: 'bg-[#021242]',
-    postUrl: SEMINAR_LINKEDIN_URL,
+    backdropClass: 'bg-[var(--raised)]',
   },
 ];
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -28,7 +28,9 @@ import {
   type ScenarioKey,
   type ThemeMode,
 } from '../../utils/portfolioLogic';
-import ScenarioSurface3D, { type SelectedScenarioCell } from './ScenarioSurface3D';
+import type { SelectedScenarioCell } from './ScenarioSurface3D';
+
+const LazyScenarioSurface3D = lazy(() => import('./ScenarioSurface3D'));
 
 export interface SelectedScenarioRatio {
   code: 'LIQ' | 'SOL' | 'PROF' | 'EFF';
@@ -147,11 +149,33 @@ const CAMERA_PRESETS: { key: ScenarioCameraPreset; label: string }[] = [
 export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
   const caps = useMemo(() => detectRenderCapabilities(), []);
   const reducedMotion = prefersReducedMotion();
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobileViewport(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  const canRender3D =
+    caps.hasWebGL && !caps.isLowEndDevice && !reducedMotion && !isMobileViewport;
 
   const [scenario, setScenario] = useState<ScenarioKey>('Base');
   const [viewMode, setViewMode] = useState<'studio3d' | 'chart2d'>(() =>
-    caps.hasWebGL ? 'studio3d' : 'chart2d'
+    canRender3D ? 'studio3d' : 'chart2d'
   );
+
+  useEffect(() => {
+    if (!canRender3D && viewMode === 'studio3d') {
+      setViewMode('chart2d');
+    }
+  }, [canRender3D, viewMode]);
+
   const [chartMode, setChartMode] = useState<'trajectory' | 'comparison'>('trajectory');
   const [selectedRatio, setSelectedRatio] = useState<SelectedScenarioRatio | null>(null);
   const [selectedCell, setSelectedCell] = useState<SelectedScenarioCell | null>(null);
@@ -271,9 +295,15 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
     >
       {/* Panel Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[var(--border)] bg-[var(--panel)]">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="text-xs font-semibold text-[var(--text)]">
             3-Scenario Forecast Console
+          </span>
+          <span
+            data-testid="scenario-illustrative-label"
+            className="font-mono-data text-[10px] px-2 py-0.5 rounded border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium shrink-0"
+          >
+            Illustrative sample — 3-scenario model
           </span>
           <span className="font-mono-data text-[10px] px-1.5 py-0.5 rounded border border-[var(--border-strong)] bg-[var(--raised)] text-[var(--muted)] shrink-0">
             Table 6 · FY25–27F
@@ -307,8 +337,8 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
             })}
           </div>
 
-          {/* 3D Studio vs 2D Chart Mode Toggle */}
-          {caps.hasWebGL && (
+          {/* 3D Studio vs 2D Chart Mode Toggle (Desktop WebGL, Non-Low-End, Motion Allowed) */}
+          {canRender3D && (
             <div
               role="group"
               aria-label="Toggle between 3D Command Room and 2D Analytical Chart"
@@ -409,22 +439,31 @@ export function ScenarioChartPanel({ theme }: ScenarioChartPanelProps) {
 
       {/* Interactive 3D Command Room OR 2D Recharts Forecast Chart Viewport */}
       <div className="relative h-[300px] sm:h-[340px] w-full bg-[#0A101D]">
-        {viewMode === 'studio3d' && caps.hasWebGL ? (
+        {viewMode === 'studio3d' && canRender3D ? (
           <>
             <div data-testid="scenario-3d-viewport" className="h-full w-full">
-              <ScenarioSurface3D
-                scenario={scenario}
-                theme={theme}
-                cameraPreset={cameraPreset}
-                showRibbons={showRibbons}
-                autoOrbit={autoOrbit}
-                selectedCellKey={selectedCell?.key ?? null}
-                onSelectCell={handleSelect3DCell}
-                isVisible={isVisible && viewMode === 'studio3d'}
-                isSoftwareGl={caps.isSoftwareGl}
-                reducedMotion={reducedMotion}
-                burstTrigger={burstTrigger}
-              />
+              <Suspense
+                fallback={
+                  <div className="h-full w-full flex flex-col items-center justify-center gap-2 bg-[#0A101D] text-slate-300 font-mono-data text-xs">
+                    <div className="h-6 w-6 rounded-full border-2 border-emerald-400/30 border-t-emerald-400 animate-spin" />
+                    <span>Loading 3D scenario console…</span>
+                  </div>
+                }
+              >
+                <LazyScenarioSurface3D
+                  scenario={scenario}
+                  theme={theme}
+                  cameraPreset={cameraPreset}
+                  showRibbons={showRibbons}
+                  autoOrbit={autoOrbit}
+                  selectedCellKey={selectedCell?.key ?? null}
+                  onSelectCell={handleSelect3DCell}
+                  isVisible={isVisible && viewMode === 'studio3d'}
+                  isSoftwareGl={caps.isSoftwareGl}
+                  reducedMotion={reducedMotion}
+                  burstTrigger={burstTrigger}
+                />
+              </Suspense>
             </div>
 
             {/* Unified Collapsible Bottom Control Dock (Zero Backdrop-Filter Over WebGL) */}

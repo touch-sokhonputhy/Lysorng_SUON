@@ -1,127 +1,193 @@
-import { Building2, GraduationCap, LineChart, Quote } from 'lucide-react';
-import { ABOUT, IDENTITY } from '../../data/content';
-import { BentoTiltCard, SectionHeading } from '../ui/Primitives';
+import { Quote } from 'lucide-react';
+import { IDENTITY } from '../../data/content';
+import { TECH_ICONS, type TechIconKey } from '../ui/BrandIcons';
+import { SectionHeading } from '../ui/Primitives';
 import { HairlineDivider } from '../ui/ScrollReveal';
-import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
+import { ScrollSlideIn } from '../ui/ScrollSlideIn';
 
-const ABOUT_PILLARS = [
+interface SkillGroupItem {
+  name: string;
+  scope: string;
+  iconKey: TechIconKey;
+  brandColor: string;
+}
+
+const SKILL_GROUPS: {
+  id: string;
+  title: string;
+  items: SkillGroupItem[];
+}[] = [
   {
-    id: 'sap-power-platform',
-    tag: '01 · Comin Asia',
-    title: 'SAP & Power Platform',
-    summary: '36 workflows digitized across 8 EPC divisions with SAP B1 API.',
-    icon: Building2,
-    accentClass: 'text-[var(--accent-text)]',
+    id: 'finance-modeling',
+    title: 'Financial Intelligence & Modeling',
+    items: [
+      {
+        name: 'Advanced Excel',
+        scope: '12-tab financial models, 14 ratios, Base / Bull / Bear scenarios',
+        iconKey: 'excel',
+        brandColor: '#21A366',
+      },
+      {
+        name: 'Financial Reporting & P&L',
+        scope: 'Multi-entity P&L, Gross Profit, Project P&L, AR/AP aging & CFO ROI',
+        iconKey: 'financial-modeling',
+        brandColor: '#0F766E',
+      },
+      {
+        name: 'Credit Risk & ACCA / FIA',
+        scope: 'SME credit risk scorecards, FA1 passed & ACAR-ready governance',
+        iconKey: 'credit-risk',
+        brandColor: '#0F2942',
+      },
+    ],
   },
   {
-    id: 'corporate-finance-bi',
-    tag: '02 · ACCA / FIA (FA1)',
-    title: 'Financial Intelligence',
-    summary: 'Star-schema Power BI, credit risk engines, and automated P&L.',
-    icon: LineChart,
-    accentClass: 'text-[#3B82F6]',
+    id: 'bi-platform-erp',
+    title: 'BI, Power Platform & SAP ERP',
+    items: [
+      {
+        name: 'Power BI & DAX',
+        scope: 'Star-schema models, 35+ DAX measures & automated Power Query',
+        iconKey: 'power-bi',
+        brandColor: '#D97706',
+      },
+      {
+        name: 'Power Apps & Power Automate',
+        scope: 'In-house business portals, SLA approvals & SharePoint audit logs',
+        iconKey: 'power-apps',
+        brandColor: '#7C3AED',
+      },
+      {
+        name: 'SAP Business One',
+        scope: 'Service Layer REST API integration & automated Journal Entries',
+        iconKey: 'sap',
+        brandColor: '#0284C7',
+      },
+      {
+        name: 'Python & SAP SQL',
+        scope: 'ETL pipelines, 12 accounting identity checks & direct ERP querying',
+        iconKey: 'python',
+        brandColor: '#2563EB',
+      },
+    ],
   },
-  {
-    id: 'lecturer-author',
-    tag: '03 · IFA · EuroCham',
-    title: 'Lecturer & Author',
-    summary: '3,000+ trained across IFA & EuroCham; published in Romania.',
-    icon: GraduationCap,
-    accentClass: 'text-[var(--data-emerald)]',
-  },
-] as const;
+];
 
 export function AboutSection() {
   return (
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="relative py-10 sm:py-16 scroll-mt-24"
+      className="relative py-12 sm:py-16 scroll-mt-24"
     >
       <HairlineDivider className="absolute top-0 left-0 right-0" />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-5">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-7">
         <ScrollSlideIn direction="up">
           <SectionHeading
             id="about-heading"
-            eyebrow="01 · Profile"
-            title={ABOUT.title}
+            eyebrow="01 · Profile & Stack"
+            title="About & Core Skills"
+            subtitle="Corporate financial modeling, business intelligence, and enterprise SAP automation."
           />
         </ScrollSlideIn>
 
-        {/* Alternating Directional 2-Column Slide-In on Desktop (-20px / +20px), Upward 12px on Mobile */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch overflow-x-clip">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch overflow-x-clip">
+          {/* Left: Concise 2-Paragraph Bio + Signature Quote */}
           <div className="lg:col-span-6 h-full">
             <ScrollSlideIn direction="left" className="h-full">
-              <div className="exec-card h-full p-5 flex flex-col justify-between gap-3 bg-[var(--raised)]/60">
-                <div className="flex items-start gap-3">
-                  <Quote
-                    className="w-5 h-5 text-[var(--accent-text)] shrink-0 mt-1"
-                    strokeWidth={1.65}
-                    aria-hidden="true"
-                  />
-                  <blockquote className="text-base leading-[1.65] font-medium text-[var(--text)]">
-                    “{IDENTITY.quote}”
-                  </blockquote>
+              <div className="exec-card h-full p-6 flex flex-col justify-between gap-6">
+                <div className="space-y-4 text-[15px] leading-[1.7] text-[var(--muted)]">
+                  <p>
+                    With{' '}
+                    <strong className="font-semibold text-[var(--text)] font-mono-data tabular-nums">
+                      7+ years
+                    </strong>{' '}
+                    across financial &amp; HR analytics, business intelligence, project management,
+                    and digital transformation, I serve as a{' '}
+                    <strong className="font-semibold text-[var(--text)]">
+                      Data Analyst in the Finance Division at Comin Asia
+                    </strong>{' '}
+                    and a{' '}
+                    <strong className="font-semibold text-[var(--text)]">
+                      Lecturer in Power BI, Advanced Excel &amp; Data Analytics at IFA
+                    </strong>
+                    .
+                  </p>
+                  <p>
+                    Across Cambodia and Laos, my work replaces costly third-party ERP add-ons with
+                    in-house{' '}
+                    <strong className="font-semibold text-[var(--text)]">
+                      Microsoft Power Platform
+                    </strong>{' '}
+                    architectures integrated with{' '}
+                    <strong className="font-semibold text-[var(--text)]">
+                      SAP Business One
+                    </strong>{' '}
+                    via the Service Layer API—while training finance leaders and university cohorts
+                    in executive data storytelling.
+                  </p>
                 </div>
-                <figcaption className="font-mono-data text-xs text-[var(--muted)] pl-8">
-                  — {IDENTITY.quoteAttribution}
-                </figcaption>
-              </div>
-            </ScrollSlideIn>
-          </div>
 
-          <div className="lg:col-span-6 h-full">
-            <ScrollSlideIn direction="right" delayMs={70} className="h-full">
-              <div className="exec-card h-full p-5 flex items-center">
-                <p className="text-base leading-[1.65] text-[var(--muted)]">
-                  <strong className="font-semibold text-[var(--text)]">
-                    Finance Analyst at Comin Asia
-                  </strong>{' '}
-                  and{' '}
-                  <strong className="font-semibold text-[var(--text)]">
-                    Lecturer at IFA
-                  </strong>
-                  —bridging accounting rigor with Power Platform, SAP Business One, and executive BI
-                  across Cambodia and Laos.
-                </p>
-              </div>
-            </ScrollSlideIn>
-          </div>
-        </div>
-
-        {/* 3 Razor-Sharp Pillar Cards with 70ms Stagger (Capped at 280ms) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 overflow-x-clip">
-          {ABOUT_PILLARS.map((pillar, idx) => {
-            const Icon = pillar.icon;
-            return (
-              <ScrollSlideIn
-                key={pillar.id}
-                delayMs={getCappedStaggerMs(idx)}
-                className="h-full"
-              >
-                <BentoTiltCard maxTiltDeg={1.6} className="h-full p-5">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <span className="font-mono-data text-xs text-[var(--muted)]">
-                        {pillar.tag}
-                      </span>
-                      <span
-                        className={`flex h-9 w-9 items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--raised)] ${pillar.accentClass}`}
-                      >
-                        <Icon className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
-                      </span>
-                    </div>
-                    <h3 className="text-base font-semibold text-[var(--text)]">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-                      {pillar.summary}
-                    </p>
+                <figure className="pt-5 border-t border-[var(--border)]">
+                  <div className="flex items-start gap-3">
+                    <Quote
+                      className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-1"
+                      strokeWidth={1.7}
+                      aria-hidden="true"
+                    />
+                    <blockquote className="text-sm sm:text-[15px] leading-[1.6] font-medium text-[var(--text)]">
+                      “{IDENTITY.quote}”
+                    </blockquote>
                   </div>
-                </BentoTiltCard>
-              </ScrollSlideIn>
-            );
-          })}
+                  <figcaption className="mt-2 pl-7 font-mono-data text-xs text-[var(--muted)]">
+                    — {IDENTITY.quoteAttribution}
+                  </figcaption>
+                </figure>
+              </div>
+            </ScrollSlideIn>
+          </div>
+
+          {/* Right: Scannable 2-Group Skills & Tools List with Real Brand Icons */}
+          <div id="skills" className="lg:col-span-6 h-full scroll-mt-24">
+            <ScrollSlideIn direction="right" delayMs={70} className="h-full">
+              <div className="exec-card h-full p-6 flex flex-col justify-between gap-5">
+                {SKILL_GROUPS.map((group, groupIdx) => (
+                  <div
+                    key={group.id}
+                    className={groupIdx > 0 ? 'pt-5 border-t border-[var(--border)]' : ''}
+                  >
+                    <h3 className="font-mono-data text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)] mb-3">
+                      {group.title}
+                    </h3>
+                    <ul className="divide-y divide-[var(--border)]">
+                      {group.items.map((item) => (
+                        <li
+                          key={item.name}
+                          className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-3"
+                        >
+                          <span
+                            className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] border border-[var(--border)] bg-[var(--raised)]"
+                            style={{ color: item.brandColor }}
+                            aria-hidden="true"
+                          >
+                            {TECH_ICONS[item.iconKey].render('w-4 h-4')}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-[var(--text)] leading-snug">
+                              {item.name}
+                            </div>
+                            <p className="text-xs text-[var(--muted)] leading-relaxed mt-0.5">
+                              {item.scope}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </ScrollSlideIn>
+          </div>
         </div>
       </div>
     </section>

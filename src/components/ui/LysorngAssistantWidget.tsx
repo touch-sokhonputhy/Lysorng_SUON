@@ -91,7 +91,7 @@ export function LysorngAssistantWidget({ onNavigate }: LysorngAssistantWidgetPro
     if (!el || !isOpen) return;
     const rafId = window.requestAnimationFrame(() => {
       el.scrollTo({
-        top: el.scrollHeight,
+        top: messages.length <= 1 && !isTyping ? 0 : el.scrollHeight,
         behavior: prefersReducedMotion() ? 'auto' : 'smooth',
       });
     });

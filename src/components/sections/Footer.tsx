@@ -1,15 +1,16 @@
-import React from 'react';
-import { ArrowUp, Download, ExternalLink, Globe2, Linkedin, Mail, Mic } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { motion, useInView, useScroll, useSpring, useTransform } from 'framer-motion';
+import gsap from 'gsap';
+import { ArrowUp, Download, ExternalLink, Linkedin, Mail } from 'lucide-react';
 import {
   CV_URL,
   FOOTER,
   IDENTITY,
   LINKEDIN_URL,
   NAV_LINKS,
-  ROLLOUT_LINKEDIN_URL,
-  SEMINAR_LINKEDIN_URL,
 } from '../../data/content';
-import { getCappedStaggerMs, ScrollSlideIn } from '../ui/ScrollSlideIn';
+import { prefersReducedMotion } from '../../utils/device';
+import { SlBrandLogo } from '../ui/BrandIcons';
 
 interface FooterProps {
   onNavigate: (id: string) => void;
@@ -17,25 +18,101 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
+  const reduced = prefersReducedMotion();
+  const footerRef = useRef<HTMLElement>(null);
+  const logoSvgRef = useRef<SVGSVGElement>(null);
+  const logoInView = useInView(footerRef, { once: true, amount: 0.15 });
+
+  // Continuous scroll-linked footer choreography as visitor scrolls into and down the footer
+  const { scrollYProgress } = useScroll({
+    target: footerRef,
+    offset: ['start end', 'end end'],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 30,
+    mass: 0.45,
+  });
+
+  const accentScaleX = useTransform(smoothProgress, [0, 0.85, 1], [0.18, 1, 1]);
+  const identityY = useTransform(smoothProgress, [0, 0.82, 1], [28, 0, 0]);
+  const navY = useTransform(smoothProgress, [0.05, 0.86, 1], [38, 0, 0]);
+  const connectY = useTransform(smoothProgress, [0.1, 0.9, 1], [48, 0, 0]);
+  const bottomBarY = useTransform(smoothProgress, [0.18, 0.92, 1], [24, 0, 0]);
+  const contentOpacity = useTransform(smoothProgress, [0, 0.55, 1], [0.55, 1, 1]);
+
+  // Animate the custom SL brand icon once scrolled into view in the footer
+  useEffect(() => {
+    const svgEl = logoSvgRef.current;
+    if (!svgEl || !logoInView) return;
+
+    if (reduced) {
+      gsap.set(svgEl, { clearProps: 'all', opacity: 1, scale: 1 });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const biBars = svgEl.querySelectorAll('[data-logo-part="bi-bar"]');
+      const monograms = svgEl.querySelectorAll('[data-logo-part="monogram"], [data-logo-part="trend"]');
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      tl.fromTo(
+        svgEl,
+        { opacity: 0.6, scale: 0.86, rotate: -4, transformOrigin: '50% 50%' },
+        { opacity: 1, scale: 1, rotate: 0, duration: 0.5 }
+      );
+
+      if (biBars.length > 0) {
+        tl.fromTo(
+          biBars,
+          { scaleY: 0.25, transformOrigin: '50% 100%' },
+          { scaleY: 1, duration: 0.42, stagger: 0.05 },
+          0.1
+        );
+      }
+
+      if (monograms.length > 0) {
+        tl.fromTo(
+          monograms,
+          { opacity: 0.5, y: 2 },
+          { opacity: 1, y: 0, duration: 0.4, stagger: 0.04 },
+          0.14
+        );
+      }
+    }, svgEl);
+
+    return () => ctx.revert();
+  }, [logoInView, reduced]);
+
   return (
     <footer
+      ref={footerRef}
       aria-label="Site footer"
-      className="border-t border-[var(--border)] bg-[var(--panel)] backdrop-blur-md"
+      className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] backdrop-blur-md"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12 overflow-x-clip">
+      {/* Scroll-scrubbed top emerald accent hairline */}
+      <motion.div
+        aria-hidden="true"
+        style={reduced ? undefined : { scaleX: accentScaleX }}
+        className="h-[2px] w-full origin-left bg-gradient-to-r from-[var(--accent)] via-[var(--accent-border)] to-transparent"
+      />
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-10 pb-28 sm:pt-12 sm:pb-28">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-          {/* Identity Block */}
-          <ScrollSlideIn
-            delayMs={getCappedStaggerMs(0)}
-            rootMargin="0px 0px 0px 0px"
-            className="md:col-span-5 space-y-2.5"
+          {/* Identity Block — Single Custom SL Brand Icon */}
+          <motion.div
+            style={reduced ? undefined : { y: identityY, opacity: contentOpacity }}
+            className="md:col-span-5 space-y-3 will-change-transform"
           >
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] bg-[var(--cta-bg)] text-[var(--cta-text)] font-display text-xs font-bold tracking-tight">
-                {IDENTITY.monogram}
-              </span>
+            <div className="flex items-center gap-3">
+              <SlBrandLogo
+                svgRef={logoSvgRef}
+                dataTestId="footer-brand-logo-svg"
+                className="h-10 w-10 shrink-0"
+              />
               <div>
-                <div className="text-sm font-semibold text-[var(--text)] leading-tight">
+                <div className="font-display text-sm font-semibold text-[var(--text)] leading-tight">
                   {IDENTITY.name}
                 </div>
                 <div className="font-mono-data text-[11px] text-[var(--muted)]">
@@ -43,16 +120,15 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 </div>
               </div>
             </div>
-            <p className="text-xs sm:text-sm text-[var(--muted)] leading-[1.65] max-w-[44ch]">
-              {IDENTITY.heroTitle}. {IDENTITY.credentialsLine}.
+            <p className="text-xs sm:text-sm text-[var(--muted)] leading-[1.6] max-w-[40ch]">
+              {IDENTITY.heroTitle}
             </p>
-          </ScrollSlideIn>
+          </motion.div>
 
           {/* Quick Section Navigation */}
-          <ScrollSlideIn
-            delayMs={getCappedStaggerMs(1)}
-            rootMargin="0px 0px 0px 0px"
-            className="md:col-span-3"
+          <motion.div
+            style={reduced ? undefined : { y: navY, opacity: contentOpacity }}
+            className="md:col-span-3 will-change-transform"
           >
             <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
               Navigation
@@ -72,13 +148,12 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 </a>
               ))}
             </nav>
-          </ScrollSlideIn>
+          </motion.div>
 
           {/* Direct Links & Resources */}
-          <ScrollSlideIn
-            delayMs={getCappedStaggerMs(2)}
-            rootMargin="0px 0px 0px 0px"
-            className="md:col-span-4"
+          <motion.div
+            style={reduced ? undefined : { y: connectY, opacity: contentOpacity }}
+            className="md:col-span-4 will-change-transform"
           >
             <div className="font-mono-data text-[10px] uppercase tracking-wider text-[var(--muted)] mb-2">
               Connect &amp; Resources
@@ -106,30 +181,6 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
               </a>
 
               <a
-                href={SEMINAR_LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View IFA Public Seminar Announcement on LinkedIn"
-                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 w-fit cursor-pointer"
-              >
-                <Mic className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
-                <span>IFA Public Seminar Announcement</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} aria-hidden="true" />
-              </a>
-
-              <a
-                href={ROLLOUT_LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="View Cambodia to Laos Digital Finance Rollout Post on LinkedIn"
-                className="inline-flex items-center gap-2 min-h-[44px] text-[var(--muted)] hover:text-[var(--text)] transition-colors duration-200 w-fit cursor-pointer"
-              >
-                <Globe2 className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.6} aria-hidden="true" />
-                <span>KH–LA Digital Finance Rollout Post</span>
-                <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} aria-hidden="true" />
-              </a>
-
-              <a
                 href={CV_URL}
                 download="SUON_LYSORNG_CV.pdf"
                 onClick={(e) => {
@@ -143,14 +194,13 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
                 <span>{IDENTITY.primaryCtaLabel}</span>
               </a>
             </div>
-          </ScrollSlideIn>
+          </motion.div>
         </div>
 
         {/* Bottom Copyright Bar */}
-        <ScrollSlideIn
-          delayMs={getCappedStaggerMs(3)}
-          rootMargin="0px 0px 0px 0px"
-          className="mt-8 pt-5 border-t border-[var(--border)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[11px] text-[var(--muted)]"
+        <motion.div
+          style={reduced ? undefined : { y: bottomBarY, opacity: contentOpacity }}
+          className="mt-8 pt-5 border-t border-[var(--border)] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between text-[11px] text-[var(--muted)] will-change-transform"
         >
           <div className="space-y-0.5">
             <p className="font-mono-data">{FOOTER.copyright}</p>
@@ -161,12 +211,12 @@ export function Footer({ onNavigate, onDownloadCv }: FooterProps) {
             type="button"
             onClick={() => onNavigate('top')}
             aria-label="Scroll back to top of page"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] min-w-[44px] rounded-[8px] border border-[var(--border)] bg-[var(--raised)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text)] transition-colors duration-200 cursor-pointer self-start sm:self-auto whitespace-nowrap shrink-0"
           >
             <ArrowUp className="w-3.5 h-3.5" strokeWidth={1.6} aria-hidden="true" />
             <span>Back to top</span>
           </button>
-        </ScrollSlideIn>
+        </motion.div>
       </div>
     </footer>
   );
